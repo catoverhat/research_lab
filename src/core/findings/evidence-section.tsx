@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { badgeClass } from "@/shared/ui/badge";
 import { label } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { evidenceLevel, hypothesisStatus } from "./schema";
@@ -31,11 +32,11 @@ export async function EvidenceSection({ supabase, projectId }: { supabase: Clien
       {hs.length > 0 && (
         <div className="space-y-2">
           <h3>Hipótesis</h3>
-          <p className="text-sm text-stone-600">{byStatus.map(([s, n]) => `${label(hypothesisStatus, s)}: ${n}`).join(" · ")}</p>
+          <p className="text-sm text-on-surface-variant">{byStatus.map(([s, n]) => `${label(hypothesisStatus, s)}: ${n}`).join(" · ")}</p>
           <ul className="space-y-1 text-sm">
             {hs.map((h) => (
               <li key={h.id}>
-                <span className="badge mr-2">{label(hypothesisStatus, h.status)}</span>
+                <span className={`${badgeClass(h.status)} mr-2`}>{label(hypothesisStatus, h.status)}</span>
                 {h.statement}
               </li>
             ))}
@@ -46,7 +47,7 @@ export async function EvidenceSection({ supabase, projectId }: { supabase: Clien
         <div key={level} className="space-y-2">
           <h3>
             Conclusiones: {label(evidenceLevel, level).toLowerCase()}{" "}
-            <span className="text-sm font-normal text-stone-600">({list.length})</span>
+            <span className="text-sm font-normal text-on-surface-variant">({list.length})</span>
           </h3>
           <ul className="space-y-2 text-sm">
             {list.map((f) => {

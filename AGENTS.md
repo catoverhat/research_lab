@@ -24,13 +24,14 @@ Principios tomados de [ub-mode](https://github.com/unclebob/ub-mode) que este pr
 
 ## Alcance actual
 
-Fases 3 (frontend: auth y CRUD) y 4 (experimentación y análisis: informe de experimento, comparador y gráficas) publicadas en Vercel. Ahora, el rediseño visual con Stitch (4b): el kit y su estado están en [docs/design/stitch-kit.md](docs/design/stitch-kit.md); el sistema visual, en [docs/design/DESIGN.md](docs/design/DESIGN.md), y las pantallas de referencia, en `docs/design/stitch/` (no se copian a la app). **No** construyas integración con IA (fase 5) hasta que el plan lo indique. No añadas dependencias que la fase actual no necesite. Las gráficas siguen la skill de visualización de datos (`dataviz`): cárgala antes de tocar `src/shared/charts/`.
+Fases 3 (frontend: auth y CRUD) y 4 (experimentación y análisis: informe de experimento, comparador y gráficas) publicadas en Vercel. El rediseño visual con Stitch (4b) está aplicado en local: el kit y su estado, en [docs/design/stitch-kit.md](docs/design/stitch-kit.md); el sistema visual, en [docs/design/DESIGN.md](docs/design/DESIGN.md); las pantallas de referencia, en `docs/design/stitch/` (no se copian a la app). **No** construyas integración con IA (fase 5) hasta que el plan lo indique. No añadas dependencias que la fase actual no necesite. Las gráficas siguen la skill de visualización de datos (`dataviz`): cárgala antes de tocar `src/shared/charts/`.
 
 Versiones: usa siempre la última versión estable de cada herramienta y dependencia (Next.js, Supabase CLI, TypeScript, pnpm…). Antes de subir una versión mayor, lee su guía oficial de migración.
 
 ## Frontend
 
 - Estructura en [docs/architecture.md](docs/architecture.md#frontend): `core/` (núcleo común), `modules/<tipo>/` (alimentos) y `shared/`. Nada específico del chocolate en el código.
+- Estilos: solo los tokens de `src/app/globals.css`, que salen de [docs/design/DESIGN.md](docs/design/DESIGN.md) (`text-on-surface-variant`, `bg-surface-container-low`, `badge`…). La paleta por defecto de Tailwind está desactivada: una clase como `text-gray-600` no pinta nada. Un color nuevo se añade primero al `DESIGN.md`, con su pareja oscura.
 - Antes de usar una API de Next.js, lee su guía en `node_modules/next/dist/docs/`: esta versión cambia APIs y convenciones (`proxy.ts` en vez de `middleware.ts`, `refresh()`, TypeScript 7 con el CLI).
 - Cada página y cada Server Action empieza con `requireUser()`. Valida con Zod en el servidor (`src/shared/forms.ts`). No uses la clave secreta en la app.
 - Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm test` y `pnpm build`. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.

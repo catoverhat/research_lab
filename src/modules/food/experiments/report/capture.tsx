@@ -19,7 +19,7 @@ export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; exp
   return (
     <div className="table-scroll">
       <table className="tabular-nums">
-        <caption className="pb-2 text-left text-sm text-stone-600">Notas por evaluador</caption>
+        <caption className="pb-2 text-left text-sm text-on-surface-variant">Notas por evaluador</caption>
         <thead>
           <tr>
             <th>Evaluador</th>
@@ -87,11 +87,11 @@ export function EvaluationForm({ r, experimentId, me }: { r: ExperimentReport; e
       </datalist>
       <p className="muted sm:col-span-full">Notas de 0 a 10, de medio en medio punto. Vacío = no evaluado (no es un 0).</p>
       <fieldset className="grid gap-3 sm:col-span-full sm:grid-cols-2 lg:grid-cols-3">
-        <legend className="mb-1 text-sm font-medium">Agrado: cuánto gusta</legend>
+        <legend className="mb-1 text-sm font-semibold">Agrado: cuánto gusta</legend>
         {attributes.filter(isLiking).map(scoreField)}
       </fieldset>
       <fieldset className="grid gap-3 sm:col-span-full sm:grid-cols-2 lg:grid-cols-3">
-        <legend className="mb-1 text-sm font-medium">Intensidad: cuánto se nota</legend>
+        <legend className="mb-1 text-sm font-semibold">Intensidad: cuánto se nota</legend>
         <p className="muted sm:col-span-full">Más alto = más, no mejor. No importa si te gusta.</p>
         {attributes.filter((a) => !isLiking(a)).map(scoreField)}
       </fieldset>

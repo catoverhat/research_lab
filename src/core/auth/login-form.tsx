@@ -71,7 +71,7 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
 
   if (!siteKey)
     return (
-      <p role="alert" className="card text-sm text-red-700">
+      <p role="alert" className="card text-sm text-error">
         Falta configurar NEXT_PUBLIC_TURNSTILE_SITE_KEY: sin ella no se puede iniciar sesión.
       </p>
     );
@@ -92,7 +92,7 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
         </Field>
         <div ref={container} className="min-h-[65px]" />
         {captchaError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-error">
             No se pudo cargar la verificación anti-bots (Cloudflare Turnstile). Recarga la página; si usas un
             bloqueador de contenido, permite este sitio.
           </p>
@@ -103,7 +103,7 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
         Entrar con passkey{passkeyPending && "…"}
       </button>
       {passkeyError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-error">
           {passkeyError}
         </p>
       )}

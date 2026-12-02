@@ -400,6 +400,16 @@ assert.deepEqual(
 await screenshot("experiment-report-print");
 await page.emulateMediaType("screen");
 
+step("theme: the toggle switches to dark and the choice survives a reload");
+const toggle = 'button[aria-label="Cambiar entre modo claro y oscuro"]';
+const isDark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
+await page.click(toggle);
+await page.reload({ waitUntil: "networkidle0" });
+assert.equal(await isDark(), true, "dark after a reload (cookie read by the root layout)");
+await screenshot("experiment-report-dark");
+await page.click(toggle);
+assert.equal(await isDark(), false);
+
 step("comparator: grouped bars and the tables");
 await page.goto(`${projectUrl}/compare?e=${experimentId}&e=${referenceId}&e=not-a-uuid`, { waitUntil: "networkidle0" });
 await page.waitForSelector(".recharts-surface", { timeout: 10000 });

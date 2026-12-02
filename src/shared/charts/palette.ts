@@ -1,16 +1,16 @@
-// Chart colors (dataviz skill reference palette, light mode). Validated with the skill's
-// validate_palette.js on 2026-11-27: the four categorical slots pass every check; orange, aqua and
-// yellow sit under 3:1 on white, so every chart ships direct labels or its table (relief rule).
-// The app has no dark mode yet; when it does, add the dark steps and validate them.
+// Chart colors are the design system's (docs/design/DESIGN.md, src/app/globals.css) as CSS
+// variables, so charts follow light/dark like the rest of the app. Series: Okabe-Ito, validated
+// on 2026-12-01 with the dataviz skill's validate_palette.js on both card surfaces (light #FFFFFF,
+// dark #0B1C30): every check passes; series 3/4 sit at deutan ΔE 7.6, legal only with secondary
+// encoding, which every chart has (legend in series order, 2px gaps between bars, table twin).
 export const chartColors = {
-  series: ["#257de0", "#f47230", "#00b894", "#f2a600"],
-  /** Same hue as series[0], lighter step (250): the reference in a before -> after comparison. */
-  reference: "#84b9f3",
-  surface: "#ffffff",
-  ink: "#191919",
-  inkSecondary: "#666666",
-  grid: "#e7e7e7",
-  axis: "#c2c2c2",
+  series: ["var(--color-series-1)", "var(--color-series-2)", "var(--color-series-3)", "var(--color-series-4)"],
+  /** The card behind the chart: rings around marks and the hollow reference dot. */
+  surface: "var(--color-surface-container-lowest)",
+  ink: "var(--color-on-surface)",
+  inkSecondary: "var(--color-on-surface-variant)",
+  grid: "var(--color-outline-variant)",
+  axis: "var(--color-outline)",
 };
 
 /** Categorical series cap per chart: past it, fold or use small multiples (never a generated hue). */

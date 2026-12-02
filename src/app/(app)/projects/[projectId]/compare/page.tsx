@@ -54,9 +54,9 @@ export default async function ComparePage({
         // A GET form: the selection lives in the URL, so a comparison can be bookmarked or shared.
         <form className="card no-print space-y-3">
           <fieldset className="grid gap-1 sm:grid-cols-2">
-            <legend className="mb-2 text-sm font-medium">Experimentos (elige dos o más; en la gráfica, hasta cuatro)</legend>
+            <legend className="mb-2 text-sm font-semibold">Experimentos (elige dos o más; en la gráfica, hasta cuatro)</legend>
             {runs.map((r) => (
-              <label key={r.experiment_id} className="flex items-center gap-2 text-sm">
+              <label key={r.experiment_id} className="flex min-h-11 items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   name="e"

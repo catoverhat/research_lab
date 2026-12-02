@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { date, label, missing, money, num, signed } from "@/shared/format";
 import { displayName, sessionClaims } from "@/core/auth/user";
@@ -66,12 +67,12 @@ export default async function ExperimentPage({ params }: Props) {
       </p>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-sm font-medium tracking-wide text-stone-600 uppercase">Informe de experimento</p>
+          <p className="text-xs font-semibold text-on-surface-variant">Informe de experimento</p>
           <h1>
             {f.code} v{f.version} · {date(e.performed_on, "sin fecha")}{" "}
-            <span className="badge align-middle">{label(experimentStatus, e.status)}</span>
+            <span className={`${badgeClass(e.status)} align-middle`}>{label(experimentStatus, e.status)}</span>
           </h1>
-          {f.name && <p className="text-stone-700">{f.name}</p>}
+          {f.name && <p className="text-on-surface-variant">{f.name}</p>}
           <p className="muted">Proyecto: {r.projectTitle}</p>
         </div>
         <div className="no-print flex flex-wrap gap-2">
@@ -83,13 +84,13 @@ export default async function ExperimentPage({ params }: Props) {
       </header>
 
       {!recorded && (
-        <p role="status" className="card">
+        <p role="status" className="notice">
           <strong>{label(experimentStatus, e.status)}:</strong> aún no hay resultados.
           {e.status === "planned" && " Al marcarlo realizado o fallido se pueden registrar las evaluaciones."}
         </p>
       )}
 
-      <section aria-label="Cifras clave" className="grid gap-3 sm:grid-cols-4">
+      <section aria-label="Cifras clave" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile
           label="Nota global"
           value={overall ? `${num(overall.avg, 1)} / 10` : "—"}

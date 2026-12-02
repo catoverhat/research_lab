@@ -65,12 +65,12 @@ export function ActionForm({
     >
       <FieldErrors value={state?.fieldErrors}>{children}</FieldErrors>
       {state?.error && (
-        <p role="alert" className="text-sm text-red-700 sm:col-span-full">
+        <p role="alert" className="text-sm text-error sm:col-span-full">
           {state.error}
         </p>
       )}
       {state?.ok && (
-        <p role="status" className="text-sm text-green-800 sm:col-span-full">
+        <p role="status" className="text-sm text-success sm:col-span-full">
           Guardado.
         </p>
       )}
@@ -102,7 +102,7 @@ export function Field({
     : children;
   return (
     <div className={wide ? "field sm:col-span-full" : "field"}>
-      <label htmlFor={id} className="font-medium">
+      <label htmlFor={id} className="font-semibold">
         {label}
       </label>
       {control}
@@ -112,7 +112,7 @@ export function Field({
         </small>
       )}
       {errors && (
-        <small id={`${id}-error`} className="text-red-700">
+        <small id={`${id}-error`} className="text-error">
           {errors.join(" ")}
         </small>
       )}

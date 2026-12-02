@@ -32,7 +32,7 @@ export function TimeLine({
 
   return (
     <figure className="space-y-2">
-      <figcaption className="text-sm text-stone-600">
+      <figcaption className="text-sm text-on-surface-variant">
         {caption} · {observations} {observations === 1 ? "observación" : "observaciones"}
       </figcaption>
       <div className="h-60 w-full">

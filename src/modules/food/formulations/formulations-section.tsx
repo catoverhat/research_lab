@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { badgeClass } from "@/shared/ui/badge";
 import { label, missing as missingText, money, text } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
@@ -60,7 +61,9 @@ export async function FormulationsSection({ supabase, projectId }: { supabase: C
                       </Link>
                     </td>
                     <td>{text(f.name)}</td>
-                    <td>{label(formulationStatus, f.status)}</td>
+                    <td>
+                      <span className={badgeClass(f.status)}>{label(formulationStatus, f.status)}</span>
+                    </td>
                     <td>
                       <CostCell
                         value={cost?.cost_per_serving ?? cost?.total_cost ?? null}

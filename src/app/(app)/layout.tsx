@@ -2,38 +2,45 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/core/auth/actions";
 import { NavLink } from "@/shared/ui/nav-link";
+import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
 // Navigation only: each page checks the session itself (layouts don't re-run on navigation).
+// On a phone the sections wrap to a second row: always visible, no menu to open.
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:rounded focus:bg-white focus:px-3 focus:py-2"
+        className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
       >
         Saltar al contenido
       </a>
-      <header className="border-b border-stone-200 bg-white">
-        <nav aria-label="Principal" className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-3 text-sm">
-          <Link href="/" className="font-semibold text-stone-900">
+      <header className="border-b border-outline-variant bg-surface-container-lowest">
+        <nav aria-label="Principal" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 sm:px-6">
+          <Link href="/" className="mr-2 font-display text-lg font-semibold text-on-surface no-underline hover:no-underline">
             Research Lab
           </Link>
-          <NavLink href="/" sections={["/projects/"]}>
-            Proyectos
-          </NavLink>
-          <NavLink href="/products" sections={["/products/"]}>
-            Productos
-          </NavLink>
-          <NavLink href="/account">Cuenta</NavLink>
-          <form action={signOut} className="ml-auto">
-            <button type="submit" className="btn btn-secondary">
-              Salir
-            </button>
-          </form>
+          <div className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+            <NavLink href="/" sections={["/projects/"]}>
+              Proyectos
+            </NavLink>
+            <NavLink href="/products" sections={["/products/"]}>
+              Productos
+            </NavLink>
+          </div>
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle />
+            <NavLink href="/account">Cuenta</NavLink>
+            <form action={signOut}>
+              <button type="submit" className="nav-link cursor-pointer">
+                Salir
+              </button>
+            </form>
+          </div>
         </nav>
       </header>
       {/* tabIndex -1: the skip link moves the keyboard focus here, not only the scroll. */}
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-4 py-6 outline-none">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-4 py-6 outline-none sm:px-6">
         {children}
       </main>
     </>

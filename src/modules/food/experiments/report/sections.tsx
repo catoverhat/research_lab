@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { badgeClass } from "@/shared/ui/badge";
 import type { ReactNode } from "react";
 import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
 import { DotScale } from "@/shared/charts/dot-scale";
@@ -32,7 +33,7 @@ export function HypothesisSection({ r }: { r: ExperimentReport }) {
     <Section n={1} title="Objetivo e hipótesis">
       {h ? (
         <div className="space-y-1">
-          <p className="border-l-4 border-amber-600 pl-3 text-base">{h.statement}</p>
+          <p className="border-l-4 border-primary pl-3 text-base">{h.statement}</p>
           {h.rationale && <p className="muted whitespace-pre-line">{h.rationale}</p>}
         </div>
       ) : (
@@ -69,7 +70,7 @@ export function DesignSection({ r, projectId }: { r: ExperimentReport; projectId
         ) : (
           <div className="table-scroll">
             <table>
-              <caption className="pb-2 text-left text-sm text-stone-600">Qué cambia respecto a la referencia</caption>
+              <caption className="pb-2 text-left text-sm text-on-surface-variant">Qué cambia respecto a la referencia</caption>
               <thead>
                 <tr>
                   <th>Producto</th>
@@ -80,7 +81,7 @@ export function DesignSection({ r, projectId }: { r: ExperimentReport; projectId
               </thead>
               <tbody>
                 {diff.map((d) => (
-                  <tr key={d.productId} className={d.change === "same" ? "text-stone-500" : undefined}>
+                  <tr key={d.productId} className={d.change === "same" ? "text-on-surface-variant" : undefined}>
                     <td>{d.label}</td>
                     <td className="tabular-nums">{d.reference == null ? "—" : `${num(d.reference)} ${unitLabel(d.unit)}`}</td>
                     <td className="tabular-nums">{d.current == null ? "—" : `${num(d.current)} ${unitLabel(d.unit)}`}</td>
@@ -88,7 +89,7 @@ export function DesignSection({ r, projectId }: { r: ExperimentReport; projectId
                       {d.change === "same" ? (
                         changeLabel.same
                       ) : (
-                        <span className="badge">
+                        <span className="badge badge-warning">
                           {changeLabel[d.change]}
                           {d.change === "changed" && ` (${signed((d.current ?? 0) - (d.reference ?? 0))} ${unitLabel(d.unit)})`}
                         </span>
@@ -114,7 +115,7 @@ export function MethodSection({ r, projectId }: { r: ExperimentReport; projectId
   return (
     <Section n={3} title="Materiales y método">
       {isRecorded(r.experiment.status) && (
-        <p className="muted">
+        <p className="notice">
           La composición quedó congelada al registrar el experimento: un cambio se hace en una versión nueva de la receta.{" "}
           <Link href={`/projects/${projectId}/formulations/${f.id}`} className="no-print">
             Ver la receta
@@ -123,7 +124,7 @@ export function MethodSection({ r, projectId }: { r: ExperimentReport; projectId
       )}
       <div className="table-scroll">
         <table>
-          <caption className="pb-2 text-left text-sm text-stone-600">
+          <caption className="pb-2 text-left text-sm text-on-surface-variant">
             Receta {f.code} v{f.version}
             {f.name && ` · ${f.name}`}
             {f.servings && ` · ${num(f.servings)} ${f.servings === 1 ? "ración" : "raciones"}`}
@@ -192,7 +193,7 @@ function Diff({
   return (
     <>
       {abs}
-      {d.pct != null && <span className="text-stone-600"> ({percent(d.pct)})</span>}
+      {d.pct != null && <span className="text-on-surface-variant"> ({percent(d.pct)})</span>}
     </>
   );
 }
@@ -382,7 +383,7 @@ export function ConclusionsSection({ r, findingActions, verdictForm }: { r: Expe
           {r.findings.map((f) => (
             <li key={f.id} className="space-y-1">
               <p>
-                <span className="badge mr-2">{label(evidenceLevel, f.evidence_level)}</span>
+                <span className={`${badgeClass(f.evidence_level)} mr-2`}>{label(evidenceLevel, f.evidence_level)}</span>
                 {f.statement}
               </p>
               {f.hypotheses && (
@@ -398,7 +399,7 @@ export function ConclusionsSection({ r, findingActions, verdictForm }: { r: Expe
       {r.hypothesis && (
         <p>
           Estado actual de la hipótesis (considera todos los experimentos):{" "}
-          <strong>{label(hypothesisStatus, r.hypothesis.status)}</strong>
+          <span className={badgeClass(r.hypothesis.status)}>{label(hypothesisStatus, r.hypothesis.status)}</span>
         </p>
       )}
       {verdictForm}

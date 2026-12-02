@@ -24,7 +24,7 @@ export function GroupedBars({
   const height = rows.length * (shown.length * 14 + 22) + 64;
   return (
     <figure className="space-y-2">
-      <figcaption className="text-sm text-stone-600">{caption}</figcaption>
+      <figcaption className="text-sm text-on-surface-variant">{caption}</figcaption>
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} layout="vertical" barGap={2} margin={{ top: 4, right: 24, bottom: 4, left: 8 }}>

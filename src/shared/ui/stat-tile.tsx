@@ -7,14 +7,14 @@ export type Trend = { text: string; better: boolean | null };
  * never color alone; `better` says whether that change is good (null = neutral).
  */
 export function StatTile({ label, value, detail, trend }: { label: string; value: ReactNode; detail?: ReactNode; trend?: Trend }) {
-  const tone = trend?.better == null ? "text-stone-600" : trend.better ? "text-green-800" : "text-red-700";
+  const tone = trend?.better == null ? "text-on-surface-variant" : trend.better ? "text-success" : "text-error";
   return (
-    <div className="rounded-lg border border-stone-200 bg-white p-3">
-      <p className="text-sm text-stone-600">{label}</p>
-      <p className="text-2xl font-semibold text-stone-900">{value}</p>
-      {detail && <p className="text-xs text-stone-600">{detail}</p>}
+    <div className="space-y-1 rounded-md border border-outline-variant bg-surface-container-lowest p-4">
+      <p className="text-xs font-semibold text-on-surface-variant">{label}</p>
+      <p className="font-mono text-2xl font-medium text-on-surface tabular-nums">{value}</p>
+      {detail && <p className="text-xs text-on-surface-variant">{detail}</p>}
       {trend && (
-        <p className={`text-sm ${tone}`}>
+        <p className={`font-mono text-xs font-medium tabular-nums ${tone}`}>
           {trend.text}
           {trend.better != null && <span className="sr-only">{trend.better ? " (mejor)" : " (peor)"}</span>}
         </p>

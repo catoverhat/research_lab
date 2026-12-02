@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { badgeClass } from "@/shared/ui/badge";
 import { GroupedBars } from "@/shared/charts/grouped-bars";
 import { maxSeries } from "@/shared/charts/palette";
 import type { Tables } from "@/shared/database/database.types";
@@ -82,7 +83,9 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
                     <td>
                       <Link href={`/projects/${projectId}/experiments/${r.experiment_id}`}>{runName(r)}</Link>
                     </td>
-                    <td>{label(experimentStatus, r.status)}</td>
+                    <td>
+                      <span className={badgeClass(r.status)}>{label(experimentStatus, r.status)}</span>
+                    </td>
                     <td>
                       {overall
                         ? `${num(overall.avg_score, 1)} (n=${overall.evaluations}${(overall.evaluations ?? 0) >= 2 ? `, desv. ${num(overall.stddev_score, 2)}` : ""})`
@@ -166,7 +169,7 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
                   <tr key={row.productId} className={differs ? "font-semibold" : undefined}>
                     <td>
                       {row.label}
-                      {differs && <span className="badge ml-2 font-normal">Cambia</span>}
+                      {differs && <span className="badge badge-warning ml-2 font-normal">Cambia</span>}
                     </td>
                     {values.map((v, i) => (
                       <td key={runs[i].experiment_id}>{v == null ? "—" : `${num(v)} ${unitLabel(row.unit)}`}</td>

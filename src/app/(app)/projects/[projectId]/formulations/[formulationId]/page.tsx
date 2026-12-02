@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { date, label, num, productLabel, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
@@ -74,13 +75,13 @@ export default async function FormulationPage({
       </p>
       <h1>
         {f.code} v{f.version} {f.name ? `· ${f.name}` : null}{" "}
-        <span className="badge align-middle">{label(formulationStatus, f.status)}</span>
+        <span className={`${badgeClass(f.status)} align-middle`}>{label(formulationStatus, f.status)}</span>
       </h1>
 
       <section className="card">
         <h2>Ingredientes</h2>
         {frozen && (
-          <div className="warning flex flex-wrap items-center gap-3">
+          <div className="notice flex flex-wrap items-center justify-between gap-3">
             <span>Tiene experimentos realizados: cantidades y productos congelados. Las notas siguen editables.</span>
             <ActionForm action={createVersion.bind(null, f.id, projectId)}>
               <SubmitButton className="btn btn-secondary">Crear versión nueva</SubmitButton>

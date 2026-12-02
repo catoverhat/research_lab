@@ -2,7 +2,7 @@
 
 Para rediseñar la interfaz de Research Lab con [Google Stitch](https://stitch.withgoogle.com) (fase 4b). Solo texto: no hace falta subir capturas ni datos reales. Todos los ejemplos son inventados y de temas distintos, para que el diseño sirva a cualquier investigación.
 
-**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6). El diseño está completo; falta aplicarlo a la app.
+**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app (sección 7).
 
 ## Cómo usarlo
 
@@ -216,3 +216,11 @@ Verificado como en la ronda 1: los mismos 88 colores, los mismos recursos públi
 No vino la carpeta `components/` (era opcional). Al normalizar el `DESIGN.md`, quito esa referencia: los componentes ya están en las pantallas.
 
 Con esto el diseño está completo. El comparador, los productos y la cuenta en el móvil siguen el mismo patrón de tarjetas; no hace falta pedirlos.
+
+## 7. Aplicado (01/12/2026)
+
+- [`DESIGN.md`](DESIGN.md) normalizado al formato (lint: 0 errores, 0 avisos) y llevado a `src/app/globals.css`, la única fuente de los estilos: tokens semánticos con `light-dark()`, la paleta por defecto de Tailwind desactivada, fuentes con `next/font` y el modo claro/oscuro recordado en una cookie.
+- Dos cambios respecto a Stitch, a propósito:
+  - **Cabecera en el móvil:** dos filas siempre visibles en lugar del menú plegable. Con tres secciones, se llega con un toque menos y sin código de menú.
+  - **Tablas en el móvil:** desplazamiento horizontal dentro de su marco, con la primera columna fija, en lugar de tarjetas apiladas. Sirve para todas las tablas sin rehacer cada una. Las listas del proyecto podrían pasar a tarjetas más adelante.
+- Sin iconos (Material Symbols): el diseño los usa como adorno, y la fuente de iconos pesa más que lo que aporta.

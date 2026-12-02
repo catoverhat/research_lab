@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { badgeClass } from "@/shared/ui/badge";
 import { createProject } from "@/core/projects/actions";
 import { ProjectFields } from "@/core/projects/project-fields";
 import { projectStatus } from "@/core/projects/schema";
@@ -35,7 +36,9 @@ export default async function ProjectsPage() {
                 <td>
                   <Link href={`/projects/${p.id}`}>{p.title}</Link>
                 </td>
-                <td>{label(projectStatus, p.status)}</td>
+                <td>
+                  <span className={badgeClass(p.status)}>{label(projectStatus, p.status)}</span>
+                </td>
                 <td>{text(p.objective)}</td>
               </tr>
             ))}

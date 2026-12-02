@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { EvidenceSection } from "@/core/findings/evidence-section";
 import { updateProject } from "@/core/projects/actions";
@@ -25,7 +26,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
       </p>
       <div className="space-y-1">
         <h1>
-          {project.title} <span className="badge align-middle">{label(projectStatus, project.status)}</span>
+          {project.title} <span className={`${badgeClass(project.status)} align-middle`}>{label(projectStatus, project.status)}</span>
         </h1>
         {project.objective && <p className="whitespace-pre-line">{project.objective}</p>}
         {project.scope && <p className="muted whitespace-pre-line">{project.scope}</p>}

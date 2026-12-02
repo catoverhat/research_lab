@@ -12,7 +12,7 @@ export function NavLink({ href, sections = [], children }: { href: string; secti
   const pathname = usePathname();
   const current = pathname === href ? "page" : sections.some((s) => pathname.startsWith(s)) ? "true" : undefined;
   return (
-    <Link href={href} aria-current={current} className={current ? "font-semibold" : undefined}>
+    <Link href={href} aria-current={current} className="nav-link">
       {children}
     </Link>
   );

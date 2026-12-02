@@ -30,15 +30,15 @@ export function DotScale({
 
   return (
     <figure className="space-y-2">
-      <figcaption className="text-sm text-stone-600">{caption}</figcaption>
+      <figcaption className="text-sm text-on-surface-variant">{caption}</figcaption>
       {hasReference && (
-        <p className="flex flex-wrap gap-4 text-sm text-stone-700" aria-hidden="true">
+        <p className="flex flex-wrap gap-4 text-sm text-on-surface-variant" aria-hidden="true">
           <span className="inline-flex items-center gap-1.5">
             <svg width="12" height="12"><circle cx="6" cy="6" r="5" fill={c.series[0]} /></svg>
             Este experimento
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <svg width="12" height="12"><circle cx="6" cy="6" r="5" fill={c.reference} /></svg>
+            <svg width="12" height="12"><circle cx="6" cy="6" r="4" fill={c.surface} stroke={c.series[0]} strokeWidth={2} /></svg>
             Referencia{referenceLabel && `: ${referenceLabel}`}
           </span>
         </p>
@@ -64,12 +64,13 @@ export function DotScale({
                 {r.label}
               </text>
               {r.max > r.min && (
-                <line x1={x(r.min)} x2={x(r.max)} y1={y} y2={y} stroke={c.series[0]} strokeOpacity={0.35} strokeWidth={2} strokeLinecap="round" />
+                <line x1={x(r.min)} x2={x(r.max)} y1={y} y2={y} stroke={c.axis} strokeWidth={2} strokeLinecap="round" />
               )}
+              {/* Reference: a hollow dot of the same hue, told apart by shape (also in print). */}
               {r.reference != null && (
                 <>
-                  <line x1={x(r.reference)} x2={x(r.value)} y1={y} y2={y} stroke={c.axis} strokeWidth={2} />
-                  <circle cx={x(r.reference)} cy={y} r={5} fill={c.reference} stroke={c.surface} strokeWidth={2} />
+                  <line x1={x(r.reference)} x2={x(r.value)} y1={y} y2={y} stroke={c.series[0]} strokeWidth={2} />
+                  <circle cx={x(r.reference)} cy={y} r={5} fill={c.surface} stroke={c.series[0]} strokeWidth={2} />
                 </>
               )}
               <circle cx={x(r.value)} cy={y} r={6} fill={c.series[0]} stroke={c.surface} strokeWidth={2} />
