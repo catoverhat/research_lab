@@ -36,10 +36,10 @@ export default async function ProjectsPage() {
                 <td>
                   <Link href={`/projects/${p.id}`}>{p.title}</Link>
                 </td>
-                <td>
+                <td data-label="Estado">
                   <span className={badgeClass(p.status)}>{label(projectStatus, p.status)}</span>
                 </td>
-                <td>{text(p.objective)}</td>
+                <td data-label="Objetivo">{text(p.objective)}</td>
               </tr>
             ))}
           </tbody>

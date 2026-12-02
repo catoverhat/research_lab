@@ -45,8 +45,8 @@ export default async function ProductsPage() {
                   <td>
                     <Link href={`/products/${p.id}`}>{productLabel(p)}</Link>
                   </td>
-                  <td>{text(p.ingredients?.name)}</td>
-                  <td>
+                  <td data-label="Ingrediente">{text(p.ingredients?.name)}</td>
+                  <td data-label="Último precio">
                     {price ? (
                       <>
                         {money(price.price, price.currency ?? undefined)}
@@ -60,7 +60,7 @@ export default async function ProductsPage() {
                       dash
                     )}
                   </td>
-                  <td>
+                  <td data-label="Coste por unidad">
                     {price ? `${money(price.unit_cost, price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}` : dash}
                   </td>
                 </tr>

@@ -105,7 +105,7 @@ export default async function FormulationPage({
                   <tr key={i.id}>
                     <td>{name}</td>
                     <td colSpan={3}>
-                      <ActionForm action={updateIngredient.bind(null, i.id)} className="flex items-start gap-2">
+                      <ActionForm action={updateIngredient.bind(null, i.id)} className="flex flex-wrap items-start gap-2">
                         <div className="flex w-32 shrink-0 items-center gap-1">
                           <input
                             name="quantity"
@@ -119,7 +119,7 @@ export default async function FormulationPage({
                           />
                           <span className="muted">{unitLabel(i.products?.unit)}</span>
                         </div>
-                        <textarea name="notes" rows={1} aria-label={`Notas de ${name}`} defaultValue={i.notes ?? ""} />
+                        <textarea name="notes" rows={1} className="min-w-40 flex-1" aria-label={`Notas de ${name}`} defaultValue={i.notes ?? ""} />
                         <SubmitButton className="btn btn-secondary">{frozen ? "Guardar notas" : "Guardar"}</SubmitButton>
                       </ActionForm>
                       {!frozen && (

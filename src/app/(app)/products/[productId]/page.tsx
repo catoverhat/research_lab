@@ -79,9 +79,9 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
                 return (
                   <tr key={h.price_id}>
                     <td className="whitespace-nowrap">{date(h.observed_on)}</td>
-                    <td>{money(h.price, h.currency ?? undefined)}</td>
-                    <td>{money(h.unit_cost, h.currency ?? undefined, 4)}</td>
-                    <td>
+                    <td data-label="Precio">{money(h.price, h.currency ?? undefined)}</td>
+                    <td data-label={`Por ${unitLabel(p.unit)}`}>{money(h.unit_cost, h.currency ?? undefined, 4)}</td>
+                    <td data-label="Proveedor">
                       {url ? (
                         <a href={url} target="_blank" rel="noreferrer">
                           {text(h.supplier)}
@@ -90,8 +90,8 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
                         text(h.supplier)
                       )}
                     </td>
-                    <td>{stock(h.in_stock)}</td>
-                    <td className="whitespace-pre-line">{text(extra?.notes)}</td>
+                    <td data-label="Disponible">{stock(h.in_stock)}</td>
+                    <td data-label="Notas" className="whitespace-pre-line">{text(extra?.notes)}</td>
                   </tr>
                 );
               })}

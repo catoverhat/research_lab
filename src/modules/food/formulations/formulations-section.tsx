@@ -60,11 +60,11 @@ export async function FormulationsSection({ supabase, projectId }: { supabase: C
                         {f.code} v{f.version}
                       </Link>
                     </td>
-                    <td>{text(f.name)}</td>
-                    <td>
+                    <td data-label="Nombre">{text(f.name)}</td>
+                    <td data-label="Estado">
                       <span className={badgeClass(f.status)}>{label(formulationStatus, f.status)}</span>
                     </td>
-                    <td>
+                    <td data-label="Coste por ración">
                       <CostCell
                         value={cost?.cost_per_serving ?? cost?.total_cost ?? null}
                         batch={cost?.cost_per_serving == null}

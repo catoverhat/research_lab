@@ -32,6 +32,7 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 
 - Estructura en [docs/architecture.md](docs/architecture.md#frontend): `core/` (núcleo común), `modules/<tipo>/` (alimentos) y `shared/`. Nada específico del chocolate en el código.
 - Estilos: solo los tokens de `src/app/globals.css`, que salen de [docs/design/DESIGN.md](docs/design/DESIGN.md) (`text-on-surface-variant`, `bg-surface-container-low`, `badge`…). La paleta por defecto de Tailwind está desactivada: una clase como `text-gray-600` no pinta nada. Un color nuevo se añade primero al `DESIGN.md`, con su pareja oscura.
+- Tablas: dentro de `.table-scroll`, y cada `<td>` con `data-label` = su columna, salvo la celda que identifica la fila (título de la tarjeta en el móvil) y la de acciones.
 - Antes de usar una API de Next.js, lee su guía en `node_modules/next/dist/docs/`: esta versión cambia APIs y convenciones (`proxy.ts` en vez de `middleware.ts`, `refresh()`, TypeScript 7 con el CLI).
 - Cada página y cada Server Action empieza con `requireUser()`. Valida con Zod en el servidor (`src/shared/forms.ts`). No uses la clave secreta en la app.
 - Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm test` y `pnpm build`. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.

@@ -66,6 +66,23 @@ const step = (name) => console.log(`- ${name}`);
 // E2E_SCREENSHOTS=<dir> saves full-page screenshots of the report, comparator and price chart.
 const screenshot = async (name) =>
   process.env.E2E_SCREENSHOTS && page.screenshot({ path: join(process.env.E2E_SCREENSHOTS, `${name}.png`), fullPage: true });
+// Loads the page at phone width (390px) as a phone would, checks nothing scrolls sideways, runs fn,
+// then reloads at the previous size: card tables, the phone chart geometry.
+const phone = async (fn) => {
+  const viewport = page.viewport() ?? { width: 800, height: 600 };
+  await page.setViewport({ width: 390, height: 844 });
+  await page.reload({ waitUntil: "networkidle0" });
+  try {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.equal(overflow, 0, "no sideways scroll on a phone: " + new URL(page.url()).pathname);
+    await fn();
+  } finally {
+    await page.setViewport(viewport);
+    await page.reload({ waitUntil: "networkidle0" });
+  }
+};
+// Screenshots right after a theme switch wait for the 100ms color transitions to end.
+const settled = () => page.waitForFunction(() => document.getAnimations().length === 0);
 const text = () => page.evaluate(() => document.body.innerText);
 const waitText = (t, timeout = 15000) =>
   page.waitForFunction((t) => document.body.innerText.includes(t), { timeout }, t);
@@ -181,6 +198,7 @@ await page.reload({ waitUntil: "networkidle0" });
 assert.equal(await page.$$eval("section tbody tr", (r) => r.length), rowsBefore + 1, "exactly one new price");
 await page.waitForSelector("section .recharts-surface", { timeout: 10000 });
 await screenshot("product-price-history");
+await phone(() => screenshot("product-price-history-movil"));
 
 step("edit product notes");
 await openDetails("Editar producto");
@@ -213,6 +231,7 @@ const recipeRows = await page.$$eval("#recetas tbody tr", (r) => r.length);
 const experimentRows = await page.$$eval("#experimentos tbody tr", (r) => r.length);
 assert.ok(recipeRows > 0 && experimentRows > 0, "the project lists its recipes and experiments");
 await waitText("Hipótesis y conclusiones");
+await phone(() => screenshot("project-movil"));
 
 step("tested recipe is frozen; create a new version");
 const completedExperiment = await page.evaluate(() =>
@@ -365,10 +384,24 @@ assert.doesNotMatch(
   /\((mejor|peor)\)/,
   "one evaluation on the reference: the score difference is not called better or worse",
 );
-assert.equal(await page.$$eval("figure svg[role=img] g > title", (t) => t.length), 2, "dot scale: Global and dulzor");
+// The dot scale is drawn twice (phone and desktop geometry); only the shown one counts.
+assert.equal(await page.$$eval("figure svg[role=img]", (s) => s.find((x) => x.checkVisibility()).querySelectorAll("g > title").length), 2, "dot scale: Global and dulzor");
 assert.match(await page.$eval("figure svg[role=img]", (s) => s.getAttribute("aria-label")), /Global: media 7[.,]5.*referencia 6/);
 assert.match(report, /Evaluado por 2 personas/);
 await screenshot("experiment-report");
+await phone(async () => {
+  assert.equal(
+    await page.$$eval("figure svg[role=img]", (s) => s.find((x) => x.checkVisibility()).getAttribute("viewBox").split(" ")[2]),
+    "300",
+    "on a phone the chart uses its narrow geometry (labels stay readable)",
+  );
+  assert.equal(
+    await page.$eval(".table-scroll td[data-label]", (td) => getComputedStyle(td, "::before").content === JSON.stringify(td.dataset.label)),
+    true,
+    "on a phone each table row is a card whose cells show their column",
+  );
+  await screenshot("experiment-report-movil");
+});
 
 step("report: a conclusion and the hypothesis verdict");
 await openDetails("Editar datos del experimento");
@@ -406,6 +439,7 @@ const isDark = () => page.evaluate(() => document.documentElement.classList.cont
 await page.click(toggle);
 await page.reload({ waitUntil: "networkidle0" });
 assert.equal(await isDark(), true, "dark after a reload (cookie read by the root layout)");
+await settled();
 await screenshot("experiment-report-dark");
 await page.click(toggle);
 assert.equal(await isDark(), false);
@@ -419,6 +453,11 @@ assert.match(comparison, /7[.,]5 \(n=2, desv\. 0[.,]71\)/, "overall with its n a
 assert.match(comparison, /6 \(n=1\)/, "one evaluation: no spread");
 assert.ok(await page.$("tr.font-semibold .badge"), "rows that change are marked «Cambia»");
 await screenshot("compare");
+await phone(() => screenshot("compare-movil"));
+await page.click(toggle);
+await settled();
+await screenshot("compare-dark");
+await page.click(toggle);
 
 step("clean up: verdict, conclusion and the reference's scores");
 await page.goto(experimentUrl, { waitUntil: "networkidle0" });

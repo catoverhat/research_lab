@@ -37,9 +37,9 @@ export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; exp
             <tr key={ev}>
               <td>{ev}</td>
               {attributes.map((a) => (
-                <td key={a}>{num(score(ev, a), 1)}</td>
+                <td data-label={attributeLabel(a)} key={a}>{num(score(ev, a), 1)}</td>
               ))}
-              <td className="whitespace-pre-line">{text(r.evaluations.find((e) => e.evaluator === ev && e.comment)?.comment)}</td>
+              <td data-label="Comentario" className="whitespace-pre-line">{text(r.evaluations.find((e) => e.evaluator === ev && e.comment)?.comment)}</td>
               <td className="no-print text-right">
                 <ActionForm
                   action={deleteEvaluation.bind(null, experimentId, ev)}

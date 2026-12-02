@@ -34,38 +34,42 @@ export function Passkeys() {
       {passkeys === undefined && !error && <p className="muted">Cargando…</p>}
       {passkeys?.length === 0 && <p className="muted">Aún no tienes passkeys.</p>}
       {passkeys && passkeys.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Creada</th>
-              <th>Último uso</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {passkeys.map((p) => (
-              <tr key={p.id}>
-                <td>{p.friendly_name || "Passkey"}</td>
-                <td>{when(p.created_at)}</td>
-                <td>{when(p.last_used_at)}</td>
-                <td className="text-right">
-                  <button
-                    className="btn btn-danger"
-                    disabled={pending}
-                    aria-label={`Borrar ${p.friendly_name || "passkey"} (creada ${when(p.created_at)})`}
-                    onClick={() =>
-                      window.confirm(`¿Borrar ${p.friendly_name || "la passkey"} creada el ${when(p.created_at)}?`) &&
-                      run(() => createClient().auth.passkey.delete({ passkeyId: p.id }))
-                    }
-                  >
-                    Borrar
-                  </button>
-                </td>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Creada</th>
+                <th>Último uso</th>
+                <th>
+                  <span className="sr-only">Acciones</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {passkeys.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.friendly_name || "Passkey"}</td>
+                  <td data-label="Creada">{when(p.created_at)}</td>
+                  <td data-label="Último uso">{when(p.last_used_at)}</td>
+                  <td className="text-right">
+                    <button
+                      className="btn btn-danger"
+                      disabled={pending}
+                      aria-label={`Borrar ${p.friendly_name || "passkey"} (creada ${when(p.created_at)})`}
+                      onClick={() =>
+                        window.confirm(`¿Borrar ${p.friendly_name || "la passkey"} creada el ${when(p.created_at)}?`) &&
+                        run(() => createClient().auth.passkey.delete({ passkeyId: p.id }))
+                      }
+                    >
+                      Borrar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <button className="btn" disabled={pending} onClick={() => run(() => createClient().auth.registerPasskey())}>
         Añadir passkey

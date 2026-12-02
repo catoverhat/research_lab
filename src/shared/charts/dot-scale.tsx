@@ -19,32 +19,20 @@ export function DotScale({
   caption: string;
   scale?: number;
 }) {
-  const W = 640, L = 130, R = 48, rowH = 40, axisH = 26;
-  const plotW = W - L - R;
+  const rowH = 40, axisH = 26;
   const H = rows.length * rowH + axisH;
-  const x = (v: number) => L + (v / scale) * plotW;
   const ticks = Array.from({ length: scale / 2 + 1 }, (_, i) => i * 2);
   const hasReference = rows.some((r) => r.reference != null);
   const summary = (r: DotRow) =>
     `${r.label}: media ${num(r.value, 1)} (de ${num(r.min, 1)} a ${num(r.max, 1)})${r.reference != null ? `, referencia ${num(r.reference, 1)}` : ""}`;
 
-  return (
-    <figure className="space-y-2">
-      <figcaption className="text-sm text-on-surface-variant">{caption}</figcaption>
-      {hasReference && (
-        <p className="flex flex-wrap gap-4 text-sm text-on-surface-variant" aria-hidden="true">
-          <span className="inline-flex items-center gap-1.5">
-            <svg width="12" height="12"><circle cx="6" cy="6" r="5" fill={c.series[0]} /></svg>
-            Este experimento
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <svg width="12" height="12"><circle cx="6" cy="6" r="4" fill={c.surface} stroke={c.series[0]} strokeWidth={2} /></svg>
-            Referencia{referenceLabel && `: ${referenceLabel}`}
-          </span>
-        </p>
-      )}
-      {/* One image for assistive tech: its label reads every row (children of role=img are not reachable). */}
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${caption}. ${rows.map(summary).join("; ")}.`}>
+  // The SVG scales with its width: one geometry per screen size keeps the labels at 12-13px (the
+  // 640-wide one would shrink them by half on a phone). The hidden one is out of the a11y tree.
+  // One image for assistive tech: its label reads every row (children of role=img are not reachable).
+  const plot = (W: number, L: number, R: number, className: string) => {
+    const x = (v: number) => L + (v / scale) * (W - L - R);
+    return (
+      <svg viewBox={`0 0 ${W} ${H}`} className={`w-full ${className}`} role="img" aria-label={`${caption}. ${rows.map(summary).join("; ")}.`}>
         {ticks.map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={0} y2={H - axisH} stroke={c.grid} strokeWidth={1} />
@@ -81,6 +69,26 @@ export function DotScale({
           );
         })}
       </svg>
+    );
+  };
+
+  return (
+    <figure className="space-y-2">
+      <figcaption className="text-sm text-on-surface-variant">{caption}</figcaption>
+      {hasReference && (
+        <p className="flex flex-wrap gap-4 text-sm text-on-surface-variant" aria-hidden="true">
+          <span className="inline-flex items-center gap-1.5">
+            <svg width="12" height="12"><circle cx="6" cy="6" r="5" fill={c.series[0]} /></svg>
+            Este experimento
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <svg width="12" height="12"><circle cx="6" cy="6" r="4" fill={c.surface} stroke={c.series[0]} strokeWidth={2} /></svg>
+            Referencia{referenceLabel && `: ${referenceLabel}`}
+          </span>
+        </p>
+      )}
+      {plot(300, 84, 36, "sm:hidden")}
+      {plot(640, 130, 48, "hidden sm:block")}
     </figure>
   );
 }

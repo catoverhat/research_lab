@@ -83,15 +83,15 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
                     <td>
                       <Link href={`/projects/${projectId}/experiments/${r.experiment_id}`}>{runName(r)}</Link>
                     </td>
-                    <td>
+                    <td data-label="Estado">
                       <span className={badgeClass(r.status)}>{label(experimentStatus, r.status)}</span>
                     </td>
-                    <td>
+                    <td data-label="Nota global">
                       {overall
                         ? `${num(overall.avg_score, 1)} (n=${overall.evaluations}${(overall.evaluations ?? 0) >= 2 ? `, desv. ${num(overall.stddev_score, 2)}` : ""})`
                         : "—"}
                     </td>
-                    <td>
+                    <td data-label="Coste por ración">
                       {money(r.cost_per_serving)}
                       {!!r.ingredients_without_price && <span className="warning"> · {missing(r.ingredients_without_price, "precio")}</span>}
                     </td>
@@ -137,7 +137,7 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
                       <td>{attributeLabel(a)}</td>
                       {runs.map((r) => {
                         const s = stat(r.experiment_id, a);
-                        return <td key={r.experiment_id}>{s ? `${num(s.avg_score, 1)} (n=${s.evaluations})` : "—"}</td>;
+                        return <td data-label={runName(r)} key={r.experiment_id}>{s ? `${num(s.avg_score, 1)} (n=${s.evaluations})` : "—"}</td>;
                       })}
                     </tr>
                   ))}
@@ -172,7 +172,7 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
                       {differs && <span className="badge badge-warning ml-2 font-normal">Cambia</span>}
                     </td>
                     {values.map((v, i) => (
-                      <td key={runs[i].experiment_id}>{v == null ? "—" : `${num(v)} ${unitLabel(row.unit)}`}</td>
+                      <td data-label={runName(runs[i])} key={runs[i].experiment_id}>{v == null ? "—" : `${num(v)} ${unitLabel(row.unit)}`}</td>
                     ))}
                   </tr>
                 );
@@ -204,7 +204,7 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
                   {runs.map((r) => {
                     const v = nutrition.find((n) => n.formulation_id === r.formulation_id)?.[k] ?? null;
                     return (
-                      <td key={r.experiment_id}>
+                      <td data-label={runName(r)} key={r.experiment_id}>
                         {num(v, 1)} {v != null && unit}
                       </td>
                     );
@@ -215,7 +215,7 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
               <tr>
                 <th>Ingredientes sin ficha</th>
                 {runs.map((r) => (
-                  <td key={r.experiment_id}>
+                  <td data-label={runName(r)} key={r.experiment_id}>
                     {num(nutrition.find((n) => n.formulation_id === r.formulation_id)?.ingredients_without_nutrition, 0)}
                   </td>
                 ))}

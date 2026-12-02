@@ -54,16 +54,16 @@ export async function ExperimentsSection({ supabase, projectId }: { supabase: Cl
                       {date(e.performed_on, "Sin fecha")}
                     </Link>
                   </td>
-                  <td>
+                  <td data-label="Receta">
                     {e.code} v{e.version}
                   </td>
-                  <td>
+                  <td data-label="Estado">
                     <span className={badgeClass(e.status)}>{label(experimentStatus, e.status)}</span>
                   </td>
-                  <td>
+                  <td data-label="Coste del lote">
                     <CostCell value={e.total_cost} missing={e.ingredients_without_price} />
                   </td>
-                  <td>{num(e.overall_score, 1)}</td>
+                  <td data-label="Nota global">{num(e.overall_score, 1)}</td>
                 </tr>
               ))}
             </tbody>

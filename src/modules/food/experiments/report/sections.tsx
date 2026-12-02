@@ -83,9 +83,9 @@ export function DesignSection({ r, projectId }: { r: ExperimentReport; projectId
                 {diff.map((d) => (
                   <tr key={d.productId} className={d.change === "same" ? "text-on-surface-variant" : undefined}>
                     <td>{d.label}</td>
-                    <td className="tabular-nums">{d.reference == null ? "—" : `${num(d.reference)} ${unitLabel(d.unit)}`}</td>
-                    <td className="tabular-nums">{d.current == null ? "—" : `${num(d.current)} ${unitLabel(d.unit)}`}</td>
-                    <td>
+                    <td data-label="Referencia" className="tabular-nums">{d.reference == null ? "—" : `${num(d.reference)} ${unitLabel(d.unit)}`}</td>
+                    <td data-label="Este" className="tabular-nums">{d.current == null ? "—" : `${num(d.current)} ${unitLabel(d.unit)}`}</td>
+                    <td data-label="Cambio">
                       {d.change === "same" ? (
                         changeLabel.same
                       ) : (
@@ -141,10 +141,10 @@ export function MethodSection({ r, projectId }: { r: ExperimentReport; projectId
             {r.composition.map((l) => (
               <tr key={l.product_id}>
                 <td>{l.products ? productLabel(l.products) : "—"}</td>
-                <td className="tabular-nums whitespace-nowrap">
+                <td data-label="Cantidad" className="tabular-nums whitespace-nowrap">
                   {num(l.quantity)} {unitLabel(l.products?.unit)}
                 </td>
-                <td className="whitespace-pre-line">{text(l.notes)}</td>
+                <td data-label="Notas" className="whitespace-pre-line">{text(l.notes)}</td>
               </tr>
             ))}
           </tbody>
@@ -239,15 +239,15 @@ export function ResultsSection({ r, evaluationsTable }: { r: ExperimentReport; e
                   {rows.map((s) => (
                     <tr key={s.attribute}>
                       <td>{attributeLabel(s.attribute)}</td>
-                      <td>{s.evaluations}</td>
-                      <td>{num(s.avg, 1)}</td>
-                      <td>
+                      <td data-label="Evaluaciones">{s.evaluations}</td>
+                      <td data-label="Media">{num(s.avg, 1)}</td>
+                      <td data-label="Rango">
                         {num(s.min, 1)}–{num(s.max, 1)}
                       </td>
-                      <td>{num(s.stddev, 2)}</td>
-                      {ref && <td>{num(s.reference, 1)}</td>}
+                      <td data-label="Desv. típica">{num(s.stddev, 2)}</td>
+                      {ref && <td data-label="Referencia">{num(s.reference, 1)}</td>}
                       {ref && (
-                        <td>
+                        <td data-label="Diferencia">
                           <Diff current={s.avg} reference={s.reference} />
                         </td>
                       )}
@@ -283,28 +283,28 @@ export function ResultsSection({ r, evaluationsTable }: { r: ExperimentReport; e
             <tbody>
               <tr>
                 <th>Lote</th>
-                <td>{money(r.summary.total_cost)}</td>
-                {ref && <td>{money(ref.total_cost)}</td>}
+                <td data-label="Este experimento">{money(r.summary.total_cost)}</td>
+                {ref && <td data-label="Referencia">{money(ref.total_cost)}</td>}
                 {ref && (
-                  <td>
+                  <td data-label="Diferencia">
                     <Diff current={r.summary.total_cost} reference={ref.total_cost} money />
                   </td>
                 )}
               </tr>
               <tr>
                 <th>Por ración</th>
-                <td>{money(r.summary.cost_per_serving)}</td>
-                {ref && <td>{money(ref.cost_per_serving)}</td>}
+                <td data-label="Este experimento">{money(r.summary.cost_per_serving)}</td>
+                {ref && <td data-label="Referencia">{money(ref.cost_per_serving)}</td>}
                 {ref && (
-                  <td>
+                  <td data-label="Diferencia">
                     <Diff current={r.summary.cost_per_serving} reference={ref.cost_per_serving} money />
                   </td>
                 )}
               </tr>
               <tr>
                 <th>Precios</th>
-                <td>{prices(r.summary.ingredients_without_price)}</td>
-                {ref && <td>{prices(ref.ingredients_without_price)}</td>}
+                <td data-label="Este experimento">{prices(r.summary.ingredients_without_price)}</td>
+                {ref && <td data-label="Referencia">{prices(ref.ingredients_without_price)}</td>}
                 {ref && <td />}
               </tr>
             </tbody>
@@ -335,16 +335,16 @@ export function ResultsSection({ r, evaluationsTable }: { r: ExperimentReport; e
                   return (
                     <tr key={key}>
                       <th>{name}</th>
-                      <td>
+                      <td data-label="Este experimento">
                         {num(cur, 1)} {cur != null && unit}
                       </td>
                       {ref && (
-                        <td>
+                        <td data-label="Referencia">
                           {num(refValue, 1)} {refValue != null && unit}
                         </td>
                       )}
                       {ref && (
-                        <td>
+                        <td data-label="Diferencia">
                           <Diff current={cur} reference={refValue} unit={unit} />
                         </td>
                       )}
