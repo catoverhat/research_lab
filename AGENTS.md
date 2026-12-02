@@ -5,11 +5,14 @@
 Research Lab es una plataforma para investigar y decidir con evidencia: productos, precios, fuentes, hipótesis, experimentos y hallazgos, con un módulo por tipo de investigación (alimentos ahora; compras en el futuro, ver [docs/architecture.md](docs/architecture.md)). El primer caso es el chocolate caliente estilo español. Supabase es la fuente central de datos.
 
 Lee antes de trabajar:
+- [docs/vision.md](docs/vision.md): para qué es el proyecto y cómo ha cambiado. Si cambia el rumbo, añade una fila a su "Evolución".
 - [docs/requirements.md](docs/requirements.md)
 - [docs/architecture.md](docs/architecture.md)
 - [docs/database-design.md](docs/database-design.md) (obligatorio antes de tocar el esquema)
 - [docs/implementation-plan.md](docs/implementation-plan.md) (fase actual)
 - [docs/glossary.md](docs/glossary.md): los términos del dominio. Úsalos igual en la UI, el código y los documentos.
+- [docs/scales.md](docs/scales.md): qué escala responde cada pregunta (agrado, ajuste, decisión). Léelo antes de tocar la evaluación sensorial.
+- [docs/examples.md](docs/examples.md): un ejercicio completo por tipo de investigación (inventado, no son datos).
 
 ## Forma de trabajar
 

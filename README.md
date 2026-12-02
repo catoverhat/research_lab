@@ -1,6 +1,6 @@
 # Research Lab
 
-Plataforma para investigar y decidir con evidencia: optimizar recetas (precio, calidad, sabor, nutrición) y, en el futuro, comparar productos antes de comprarlos. El primer caso es el chocolate caliente estilo español. Módulos: [docs/architecture.md](docs/architecture.md).
+Plataforma para investigar y decidir con evidencia: optimizar recetas (precio, calidad, sabor, nutrición) y, en el futuro, comparar productos antes de comprarlos. El primer caso es el chocolate caliente estilo español. Visión: [docs/vision.md](docs/vision.md). Módulos: [docs/architecture.md](docs/architecture.md).
 
 ## Requisitos
 
