@@ -2,13 +2,15 @@
 
 Para rediseñar la interfaz de Research Lab con [Google Stitch](https://stitch.withgoogle.com) (fase 4b). Solo texto: no hace falta subir capturas ni datos reales. Todos los ejemplos son inventados y de temas distintos, para que el diseño sirva a cualquier investigación.
 
+**Estado (01/12/2026):** ronda 1 recibida y verificada (sección 5). Faltan las pantallas de la **ronda 2** (sección 6).
+
 ## Cómo usarlo
 
 1. En Stitch, crea un proyecto **web** y pega el **prompt base** (sección 1).
 2. Pega los **prompts de pantalla** (sección 2) de uno en uno, en ese orden. Empieza por el informe de experimento: es la pantalla que más exige al sistema visual.
 3. Itera con cambios pequeños, uno por mensaje («más contraste en las tablas», «menos espacio entre filas»). Si Stitch propone algo fuera de alcance, usa la sección 3.
 4. Cuando te guste, **exporta el `DESIGN.md`** del proyecto. Si puedes, exporta también el HTML de 2 o 3 pantallas, solo como referencia visual.
-5. Guárdalo en `docs/design/DESIGN.md` (o pásamelo). Yo lo valido con el linter de Google (`@google/design.md`), lo ajusto a las reglas del glosario y lo aplico a los estilos y componentes compartidos. Así cambian todas las pantallas a la vez, sin tocar la lógica.
+5. Guárdalo en `docs/design/DESIGN.md` y el HTML de cada pantalla en `docs/design/stitch/` (o pásamelo). Yo lo valido con el linter de Google (`@google/design.md`), lo ajusto a las reglas del glosario y lo aplico a los estilos y componentes compartidos. Así cambian todas las pantallas a la vez, sin tocar la lógica.
 
 ---
 
@@ -168,8 +170,81 @@ Fuera de alcance, no lo incluyas: funciones de IA o chat, varios usuarios o equi
 Mantén las reglas de datos: «—» para lo desconocido, totales parciales marcados, estados en insignias de texto, y la diferencia neutra cuando no hay datos suficientes.
 ```
 
+```text
+No añadas «Borrar proyecto»: los proyectos no se borran. Al añadir un precio no hay campo de presentación ni de tamaño: un producto no cambia de tamaño (otra presentación es otro producto). La fecha se elige con un selector de fecha, no se escribe a mano.
+```
+
 ## 4. Lo que no hará Stitch (y hago yo)
 
 - Conectar el diseño con la app: los datos, las acciones del servidor, las reglas de la base y la seguridad ya existen y no cambian.
 - Validar la paleta de las gráficas con el script de daltonismo y contraste.
 - Comprobar que el `DESIGN.md` pasa el linter y aplicarlo a los componentes compartidos, con la revisión de UI/UX y la prueba de punta a punta.
+
+## 5. Ronda 1: recibido (01/12/2026)
+
+En el repositorio:
+- [`DESIGN.md`](DESIGN.md): el sistema visual («Cuaderno de laboratorio»): azul cobalto de acento, neutros fríos, Archivo, Commissioner y Spline Sans Mono, modo claro y oscuro.
+- [`stitch/`](stitch/): el HTML de 13 pantallas. Son referencia visual: no se copian a la app.
+  - Escritorio: `entrar`, `proyectos`, `proyectos-vacio`, `proyecto`, `receta`, `informe`, `informe-impresion`, `comparador`, `productos`, `producto`, `cuenta`.
+  - Móvil: `evaluacion-movil`, `precio-movil`.
+
+Verificado:
+- Las 13 pantallas usan exactamente los 88 colores del `DESIGN.md`. No hay scripts propios (solo el cambio de modo y el de imprimir) ni imágenes. Solo dependen de recursos públicos: Tailwind por CDN, Google Fonts y Material Symbols.
+- Todas se renderizan sin errores, en claro y en oscuro.
+- Linter `@google/design.md` 0.4.0: 0 errores y 2 avisos. Los corrijo al aplicarlo:
+  - los colores van anidados en `light`/`dark`, y el formato espera un mapa plano;
+  - `motion` no es una sección del formato.
+- Paleta de las gráficas (Okabe-Ito): pasa en claro y en oscuro. La pareja verde/rosa queda justa para el daltonismo deutan (ΔE 7.6), así que solo vale con codificación secundaria: leyenda, orden fijo y tabla gemela. Las gráficas ya la tienen.
+
+Al aplicarlo, conservo lo que la app ya hace y Stitch simplificó o inventó:
+- Coste y nutrición del informe con columnas de referencia y diferencia; el diseño solo muestra «este».
+- La gráfica del comparador muestra los 4 primeros elegidos, no «los 4 más recientes».
+- «Ingredientes sin ficha» es un número («1»), no «1 ud».
+- Sin «Borrar proyecto» (no existe) y sin el campo «Presentación» al añadir un precio.
+- `precio-movil` sirve de modelo para el formulario «Añadir precio» en el móvil, sin el registro aparte ni «Último registro aquí».
+
+## 6. Ronda 2: pendiente
+
+Pégalos en el mismo proyecto de Stitch, uno por mensaje. Exporta igual que en la ronda 1: el HTML de cada pantalla nueva y el `DESIGN.md` solo si cambió.
+
+### 6.1 Navegación y tablas en el móvil
+
+```text
+Pantalla (móvil, 390 px): Proyecto «Pan de masa madre más esponjoso».
+Muestra cómo se pliega la barra superior (Proyectos, Productos, Cuenta, Salir y el cambio de modo claro/oscuro) en el móvil, con objetivos táctiles de 44 px.
+Las tablas de «Recetas» y «Experimentos» deben leerse sin salirse de la pantalla: decide entre filas apiladas como tarjetas o desplazamiento horizontal dentro de la tabla con la primera columna fija, y aplica el mismo patrón a las dos.
+Incluye «Hipótesis y conclusiones» y los paneles plegables «Nueva receta» y «Nuevo experimento».
+```
+
+### 6.2 Informe de experimento en el móvil
+
+```text
+Pantalla (móvil, 390 px): Informe de experimento P1 v2 · 27/11/2026, con el mismo contenido que en escritorio.
+Las cuatro cifras clave en 2×2. La escala de puntos 0-10 a todo el ancho, con las etiquetas de atributo legibles. Las tablas anchas (Qué cambia, estadísticas sensoriales, notas por evaluador, coste y nutrición con columnas Este, Referencia y Diferencia) con el mismo patrón que elegiste para el proyecto en el móvil.
+```
+
+### 6.3 Receta en borrador (editable)
+
+```text
+Pantalla: Receta «P1 v3 · Hidratación al 78% con malta», insignia «Borrador». Aún no tiene experimentos realizados, así que su composición se puede cambiar (sin el aviso de receta congelada).
+- Tabla de ingredientes con la cantidad editable y una acción «Quitar» por fila.
+- Formulario «Añadir ingrediente»: producto (lista), cantidad en la unidad del producto (g, ml o ud.) y notas. Muéstralo con un error junto al campo («Cantidad: debe ser mayor que 0») y el aviso arriba «Revisa los campos marcados.».
+- Tras guardar con éxito, el mensaje «Guardado.» junto al botón.
+- Resumen: «Coste del lote (precios actuales) RD$162.00 · faltan 2 precios» y nutrición por ración con «—» donde falta un dato.
+```
+
+### 6.4 Experimento planificado y sin referencia
+
+```text
+Pantalla: Informe de experimento «P1 v3 · 04/12/2026», insignia «Planificado».
+- Aviso arriba: «Planificado: aún no hay resultados. Al marcarlo realizado o fallido se pueden registrar las evaluaciones.»
+- Cifras clave con «—»: «Sin evaluar», «Sin referencia».
+- Diseño sin referencia: «Sin referencia: los resultados no se comparan con un control. Sugerencia: P1 v2 · 27/11/2026 (versión anterior de esta receta).»
+- Resultados, observaciones y conclusiones vacías, con una frase cada una («Sin evaluaciones todavía.», «No registradas.», «Sin conclusiones todavía.»).
+- En «Registrar datos», en lugar del formulario de evaluación: «La evaluación sensorial se registra cuando el experimento está realizado o fallido.»
+- Panel «Editar datos del experimento» abierto, con sus campos: Hipótesis que pone a prueba (lista, «Ninguna»), Comparar con (lista de experimentos del proyecto, «Sin referencia» por defecto, con la sugerencia como ayuda), Estado, Fecha de realización, Condiciones, Observaciones y «Guardar»; debajo, la zona de peligro con «Borrar experimento».
+```
+
+### 6.5 Opcional: hojas de componentes
+
+El `DESIGN.md` menciona una carpeta `components/` (alert, badge, button, input-field, table) que no vino en el export. Si Stitch permite exportarla, añádela a `docs/design/components/`. Si no, no hace falta: los componentes ya están en las pantallas y quito esa referencia al normalizar el `DESIGN.md`.

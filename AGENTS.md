@@ -24,7 +24,7 @@ Principios tomados de [ub-mode](https://github.com/unclebob/ub-mode) que este pr
 
 ## Alcance actual
 
-Fases 3 (frontend: auth y CRUD) y 4 (experimentación y análisis: informe de experimento, comparador y gráficas) publicadas en Vercel. Ahora, el rediseño visual con Stitch (4b): el kit está en [docs/design/stitch-kit.md](docs/design/stitch-kit.md) y falta el `DESIGN.md`. **No** construyas integración con IA (fase 5) hasta que el plan lo indique. No añadas dependencias que la fase actual no necesite. Las gráficas siguen la skill de visualización de datos (`dataviz`): cárgala antes de tocar `src/shared/charts/`.
+Fases 3 (frontend: auth y CRUD) y 4 (experimentación y análisis: informe de experimento, comparador y gráficas) publicadas en Vercel. Ahora, el rediseño visual con Stitch (4b): el kit y su estado están en [docs/design/stitch-kit.md](docs/design/stitch-kit.md); el sistema visual, en [docs/design/DESIGN.md](docs/design/DESIGN.md), y las pantallas de referencia, en `docs/design/stitch/` (no se copian a la app). **No** construyas integración con IA (fase 5) hasta que el plan lo indique. No añadas dependencias que la fase actual no necesite. Las gráficas siguen la skill de visualización de datos (`dataviz`): cárgala antes de tocar `src/shared/charts/`.
 
 Versiones: usa siempre la última versión estable de cada herramienta y dependencia (Next.js, Supabase CLI, TypeScript, pnpm…). Antes de subir una versión mayor, lee su guía oficial de migración.
 
@@ -111,6 +111,10 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 - PowerShell 5.1 parte los argumentos con comillas de los programas nativos: un `git commit -m` de varias líneas falla. Escribe el mensaje en un archivo y usa `git commit -F <archivo>`.
 - Parar `pnpm start` matando solo el proceso de pnpm deja vivo `next start` en el puerto 3000: el siguiente `pnpm start` falla con `EADDRINUSE` y la e2e prueba la compilación anterior. Para el proceso que escucha en el 3000 (`Get-NetTCPConnection -LocalPort 3000 -State Listen`, luego `Stop-Process` con su `OwningProcess`).
 - Con `core.autocrlf=true`, Git convierte a CRLF al hacer checkout. El SHA-256 de un archivo clonado no coincide con el publicado: calcúlalo sobre `git show HEAD:<ruta>`.
+
+### Linter de DESIGN.md (`@google/design.md`)
+
+- En Windows, `pnpm dlx @google/design.md` falla con `%1 is not a valid Win32 application` y `npx` no imprime nada: el binario se llama `design.md` y Windows lo trata como un archivo Markdown. Usa el alias del mismo paquete: `pnpm --package=@google/design.md dlx designmd lint docs/design/DESIGN.md`.
 
 ### PostgreSQL
 

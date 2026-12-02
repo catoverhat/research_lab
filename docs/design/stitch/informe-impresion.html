@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="es-DO"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vista de impresión · P1 v2 · 27/11/2026 — Research Lab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'series-1': '#0072B2',
+        'series-2': '#D55E00',
+        'series-3': '#009E73',
+        'series-4': '#CC79A7',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#525C87',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C3CCFE',
+        'light-on-secondary-container': '#4C5680',
+        'light-tertiary': '#611E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#872D00',
+        'light-on-tertiary-container': '#FFA583',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-success': '#006D30',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#95F8A7',
+        'light-on-success-container': '#00210A',
+        'light-warning': '#9B4500',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCA',
+        'light-on-warning-container': '#331200',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B8C4FF',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#BBC4F6',
+        'dark-on-secondary': '#242E56',
+        'dark-secondary-container': '#3B446E',
+        'dark-on-secondary-container': '#A9B3E3',
+        'dark-tertiary': '#FFB59A',
+        'dark-on-tertiary': '#5A1B00',
+        'dark-tertiary-container': '#872D00',
+        'dark-on-tertiary-container': '#FFA583',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#79DB8D',
+        'dark-on-success': '#003916',
+        'dark-success-container': '#005323',
+        'dark-on-success-container': '#95F8A7',
+        'dark-warning': '#FFB68E',
+        'dark-on-warning': '#532200',
+        'dark-warning-container': '#763300',
+        'dark-on-warning-container': '#FFDBCA',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#3755C3',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface-container-lowest text-light-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Hoja de impresión limpia en blanco y negro: sin barra de navegación, sin botones ni formularios -->
+  <main class="max-w-[960px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+
+    <!-- Cabecera de documento impreso -->
+    <header class="border-b border-light-on-surface pb-gutter-md flex flex-wrap items-end justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">
+          Research Lab · Informe de experimento
+        </span>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">
+            P1 v2 · 27/11/2026
+          </h1>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-on-surface font-label text-label-md text-light-on-surface">
+            <span data-design-text-token="label-md">Realizado</span>
+          </span>
+        </div>
+        <p data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">
+          Hidratación al 75%
+        </p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+          Proyecto: Pan de masa madre más esponjoso
+        </p>
+      </div>
+      <div class="text-right font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
+        <div>Impreso: 01/12/2026</div>
+        <div>Referencia: P1 v1 (26/10/2026)</div>
+      </div>
+    </header>
+
+    <!-- Cuatro cifras clave en blanco y negro -->
+    <section aria-label="Indicadores clave" class="grid grid-cols-2 md:grid-cols-4 gap-gutter-md">
+      <div class="p-gutter-md rounded border border-light-outline-variant flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Nota global</span>
+        <span data-design-text-token="headline-md" class="font-mono text-headline-md tabular-nums">7.5 / 10</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">2 evaluaciones · desv. 0.71</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">▲ +1.5 vs referencia</span>
+      </div>
+      <div class="p-gutter-md rounded border border-light-outline-variant flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Coste por ración</span>
+        <span data-design-text-token="headline-md" class="font-mono text-headline-md tabular-nums">RD$18.40</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Precios del 27/11/2026</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums font-semibold">▼ RD$1.10 vs ref. · Mejor</span>
+      </div>
+      <div class="p-gutter-md rounded border border-light-outline-variant flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Evaluadores</span>
+        <span data-design-text-token="headline-md" class="font-mono text-headline-md tabular-nums">2</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">8 notas registradas</span>
+      </div>
+      <div class="p-gutter-md rounded border border-light-outline-variant flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Referencia</span>
+        <span data-design-text-token="headline-md" class="font-mono text-headline-md tabular-nums">P1 v1</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">26/10/2026</span>
+      </div>
+    </section>
+
+    <!-- 1. Objetivo e hipótesis -->
+    <section class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">1. Objetivo e hipótesis</h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md max-w-prose">
+        Evaluar el efecto de incrementar la hidratación del 70% al 75% sobre la apertura de la miga, la acidez percibida y el coste por ración manteniendo constantes harina, sal y fermentación.
+      </p>
+      <blockquote class="p-gutter-md rounded border border-light-on-surface">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Hipótesis: </span>
+        <span data-design-text-token="body-md" class="font-body text-body-md font-semibold">«Más hidratación da una miga más abierta».</span>
+      </blockquote>
+    </section>
+
+    <!-- 2. Diseño -->
+    <section class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+      <div class="flex items-baseline justify-between">
+        <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">2. Diseño</h2>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">Comparado con P1 v1 · 26/10/2026</span>
+      </div>
+      <table class="w-full border-collapse text-left border border-light-outline-variant">
+        <thead class="border-b border-light-on-surface">
+          <tr>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md">Producto</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Referencia</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Este</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md">Cambio</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant">
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Agua filtrada</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">350 ml</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">375 ml</td>
+            <td class="px-gutter-md py-gutter-xs font-label text-label-md">Cambia (+25 ml)</td>
+          </tr>
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface-variant">Harina de trigo todo uso</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right text-light-on-surface-variant">500 g</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right text-light-on-surface-variant">500 g</td>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface-variant">Sin cambio</td>
+          </tr>
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface-variant">Sal marina fina</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right text-light-on-surface-variant">10 g</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right text-light-on-surface-variant">10 g</td>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface-variant">Sin cambio</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. Materiales y método -->
+    <section class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">3. Materiales y método</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm border border-light-outline-variant px-gutter-md py-gutter-xs rounded">
+        Aviso: La composición quedó congelada al registrar el experimento.
+      </p>
+      <table class="w-full border-collapse text-left border border-light-outline-variant">
+        <thead class="border-b border-light-on-surface">
+          <tr>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md">Ingrediente</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Cantidad</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md">Notas</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant">
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Harina de trigo todo uso</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">500 g</td>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Tamizada; proteína 11.2 %</td>
+          </tr>
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Agua filtrada</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">375 ml</td>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Temperatura inicial 25 °C</td>
+          </tr>
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Masa madre activa</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">100 g</td>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Refrescada 4 h antes</td>
+          </tr>
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Sal marina fina</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">10 g</td>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Tras 30 min de autólisis</td>
+          </tr>
+        </tbody>
+      </table>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm">
+        <strong>Preparación y condiciones:</strong> Autólisis 30 min, 3 pliegues cada 35 min, bloque 4 h a 26.5 °C (HR 68 %), frío 14 h a 4 °C, horneado en olla de hierro (245 °C / 220 °C). Rendimiento: 10 raciones (~95 g).
+      </p>
+    </section>
+
+    <!-- 4. Resultados (gráfica B/N + tablas) -->
+    <section class="flex flex-col gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+      <div class="flex items-baseline justify-between">
+        <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">4. Resultados</h2>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">● P1 v2 (Este) · ○ P1 v1 (Referencia)</span>
+      </div>
+
+      <!-- Escala de puntos 0-10 en blanco y negro -->
+      <svg viewBox="0 0 760 190" role="img" aria-label="Escala de puntos de 0 a 10 en blanco y negro" class="w-full h-auto">
+        <g stroke="#999999" stroke-width="1">
+          <line x1="180" y1="16" x2="180" y2="160"></line>
+          <line x1="288" y1="16" x2="288" y2="160" stroke-dasharray="2,3"></line>
+          <line x1="396" y1="16" x2="396" y2="160" stroke-dasharray="2,3"></line>
+          <line x1="504" y1="16" x2="504" y2="160" stroke-dasharray="2,3"></line>
+          <line x1="612" y1="16" x2="612" y2="160" stroke-dasharray="2,3"></line>
+          <line x1="720" y1="16" x2="720" y2="160"></line>
+        </g>
+        <g fill="#333333" class="font-mono" font-size="12" text-anchor="middle">
+          <text x="180" y="180">0</text>
+          <text x="288" y="180">2</text>
+          <text x="396" y="180">4</text>
+          <text x="504" y="180">6</text>
+          <text x="612" y="180">8</text>
+          <text x="720" y="180">10</text>
+        </g>
+        <text x="164" y="38" text-anchor="end" fill="#000000" class="font-body" font-size="13">Global</text>
+        <line x1="558" y1="33" x2="612" y2="33" stroke="#666666" stroke-width="2"></line>
+        <line x1="504" y1="33" x2="585" y2="33" stroke="#000000" stroke-width="2.5"></line>
+        <circle cx="504" cy="33" r="5.5" fill="#FFFFFF" stroke="#000000" stroke-width="2"></circle>
+        <circle cx="585" cy="33" r="6" fill="#000000"></circle>
+
+        <text x="164" y="74" text-anchor="end" fill="#000000" class="font-body" font-size="13">Apariencia</text>
+        <line x1="612" y1="69" x2="666" y2="69" stroke="#666666" stroke-width="2"></line>
+        <line x1="531" y1="69" x2="639" y2="69" stroke="#000000" stroke-width="2.5"></line>
+        <circle cx="531" cy="69" r="5.5" fill="#FFFFFF" stroke="#000000" stroke-width="2"></circle>
+        <circle cx="639" cy="69" r="6" fill="#000000"></circle>
+
+        <text x="164" y="110" text-anchor="end" fill="#000000" class="font-body" font-size="13">Aroma</text>
+        <line x1="558" y1="105" x2="612" y2="105" stroke="#666666" stroke-width="2"></line>
+        <line x1="558" y1="105" x2="585" y2="105" stroke="#000000" stroke-width="2.5"></line>
+        <circle cx="558" cy="105" r="5.5" fill="#FFFFFF" stroke="#000000" stroke-width="2"></circle>
+        <circle cx="585" cy="105" r="6" fill="#000000"></circle>
+
+        <text x="164" y="146" text-anchor="end" fill="#000000" class="font-body" font-size="13">Acidez</text>
+        <line x1="504" y1="141" x2="558" y2="141" stroke="#666666" stroke-width="2"></line>
+        <line x1="504" y1="141" x2="531" y2="141" stroke="#000000" stroke-width="2.5"></line>
+        <circle cx="504" cy="141" r="5.5" fill="#FFFFFF" stroke="#000000" stroke-width="2"></circle>
+        <circle cx="531" cy="141" r="6" fill="#000000"></circle>
+      </svg>
+
+      <table class="w-full border-collapse text-left border border-light-outline-variant">
+        <thead class="border-b border-light-on-surface">
+          <tr>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md">Atributo</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Eval.</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Media</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Rango</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Desv.</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Ref.</th>
+            <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Diferencia</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant">
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Global</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">2</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">7.5</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">7.0–8.0</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">0.71</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">6.0</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">+1.5 (+25%)</td>
+          </tr>
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Apariencia</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">2</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">8.5</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">8.0–9.0</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">0.71</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">6.5</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">+2.0 (+31%)</td>
+          </tr>
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Aroma</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">2</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">7.5</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">7.0–8.0</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">0.71</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">7.0</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">+0.5 (+7%)</td>
+          </tr>
+          <tr>
+            <td class="px-gutter-md py-gutter-xs font-body text-body-md">Acidez</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">2</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">6.5</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">6.0–7.0</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">0.71</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">6.0</td>
+            <td class="px-gutter-md py-gutter-xs font-mono text-mono-md tabular-nums text-right">+0.5 (+8%)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+        <table class="w-full border-collapse text-left border border-light-outline-variant">
+          <thead class="border-b border-light-on-surface">
+            <tr>
+              <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md">Coste</th>
+              <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Valor</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant">
+            <tr>
+              <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Por lote (10 raciones)</td>
+              <td class="px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums text-right">RD$184.00</td>
+            </tr>
+            <tr>
+              <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Por ración</td>
+              <td class="px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums text-right">RD$18.40</td>
+            </tr>
+            <tr>
+              <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Precios</td>
+              <td class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Completos</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="w-full border-collapse text-left border border-light-outline-variant">
+          <thead class="border-b border-light-on-surface">
+            <tr>
+              <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md">Nutrición / ración</th>
+              <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-md text-right">Valor</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant">
+            <tr>
+              <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Energía · Proteínas · Carbs.</td>
+              <td class="px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums text-right">198 kcal · 6.2 g · 41.5 g</td>
+            </tr>
+            <tr>
+              <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Fibra dietética</td>
+              <td class="px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums text-right">—</td>
+            </tr>
+            <tr>
+              <td class="px-gutter-md py-gutter-xs font-body text-body-sm">Sodio</td>
+              <td class="px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums text-right">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Observaciones, 6. Conclusiones, 7. Limitaciones -->
+    <section class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">5. Observaciones</h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md max-w-prose">
+        La masa mostró mayor extensibilidad tras el segundo pliegue y mantuvo tensión superficial adecuada al pasar a la cesta. Al corte en frío se observó alveolado más uniforme en el centro que en P1 v1.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">6. Conclusiones</h2>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm font-semibold">Estado actual de la hipótesis: Respaldada</span>
+      </div>
+      <div class="flex items-start justify-between gap-gutter-md">
+        <p data-design-text-token="body-md" class="font-body text-body-md max-w-prose">
+          Subir la hidratación de 70 % a 75 % (+25 ml de agua) mejoró la apariencia de la miga (+2.0 puntos) sin elevar el coste por ración.
+        </p>
+        <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-on-surface font-label text-label-md shrink-0">
+          <span data-design-text-token="label-md">Preliminar</span>
+        </span>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-gutter-xs">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">7. Limitaciones</h2>
+      <ul class="list-disc pl-6 font-body text-body-md">
+        <li>Evaluado por 2 personas.</li>
+        <li>La referencia tiene atributos con una sola evaluación.</li>
+      </ul>
+    </section>
+
+  </main>
+
+
+
+</body></html>
