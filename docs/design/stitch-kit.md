@@ -2,7 +2,7 @@
 
 Para rediseñar la interfaz de Research Lab con [Google Stitch](https://stitch.withgoogle.com) (fase 4b). Solo texto: no hace falta subir capturas ni datos reales. Todos los ejemplos son inventados y de temas distintos, para que el diseño sirva a cualquier investigación.
 
-**Estado (01/12/2026):** ronda 1 recibida y verificada (sección 5). Faltan las pantallas de la **ronda 2** (sección 6).
+**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6). El diseño está completo; falta aplicarlo a la app.
 
 ## Cómo usarlo
 
@@ -184,7 +184,7 @@ No añadas «Borrar proyecto»: los proyectos no se borran. Al añadir un precio
 
 En el repositorio:
 - [`DESIGN.md`](DESIGN.md): el sistema visual («Cuaderno de laboratorio»): azul cobalto de acento, neutros fríos, Archivo, Commissioner y Spline Sans Mono, modo claro y oscuro.
-- [`stitch/`](stitch/): el HTML de 13 pantallas. Son referencia visual: no se copian a la app.
+- [`stitch/`](stitch/): el HTML de 13 pantallas (17 con la ronda 2). Son referencia visual: no se copian a la app.
   - Escritorio: `entrar`, `proyectos`, `proyectos-vacio`, `proyecto`, `receta`, `informe`, `informe-impresion`, `comparador`, `productos`, `producto`, `cuenta`.
   - Móvil: `evaluacion-movil`, `precio-movil`.
 
@@ -203,48 +203,16 @@ Al aplicarlo, conservo lo que la app ya hace y Stitch simplificó o inventó:
 - Sin «Borrar proyecto» (no existe) y sin el campo «Presentación» al añadir un precio.
 - `precio-movil` sirve de modelo para el formulario «Añadir precio» en el móvil, sin el registro aparte ni «Último registro aquí».
 
-## 6. Ronda 2: pendiente
+## 6. Ronda 2: recibido (01/12/2026)
 
-Pégalos en el mismo proyecto de Stitch, uno por mensaje. Exporta igual que en la ronda 1: el HTML de cada pantalla nueva y el `DESIGN.md` solo si cambió.
+Los prompts de esta ronda están en el historial de git. Llegaron las 4 pantallas pedidas, en [`stitch/`](stitch/):
+- `proyecto-movil`: el patrón del móvil. La barra superior se pliega en un menú (botón con `aria-expanded`), y las tablas pasan a tarjetas apiladas con etiqueta y valor.
+- `informe-movil`: el mismo patrón en el informe, ya con las columnas Este, Referencia y Diferencia en coste y nutrición.
+- `receta-borrador`: la composición editable con «Quitar», «Añadir ingrediente» con su error de campo y el mensaje «Guardado.».
+- `informe-planificado`: sin resultados ni referencia, con el formulario «Editar datos del experimento» completo.
 
-### 6.1 Navegación y tablas en el móvil
+Verificado como en la ronda 1: los mismos 88 colores, los mismos recursos públicos y renderizado sin errores. El único código nuevo abre y cierra el menú móvil.
 
-```text
-Pantalla (móvil, 390 px): Proyecto «Pan de masa madre más esponjoso».
-Muestra cómo se pliega la barra superior (Proyectos, Productos, Cuenta, Salir y el cambio de modo claro/oscuro) en el móvil, con objetivos táctiles de 44 px.
-Las tablas de «Recetas» y «Experimentos» deben leerse sin salirse de la pantalla: decide entre filas apiladas como tarjetas o desplazamiento horizontal dentro de la tabla con la primera columna fija, y aplica el mismo patrón a las dos.
-Incluye «Hipótesis y conclusiones» y los paneles plegables «Nueva receta» y «Nuevo experimento».
-```
+No vino la carpeta `components/` (era opcional). Al normalizar el `DESIGN.md`, quito esa referencia: los componentes ya están en las pantallas.
 
-### 6.2 Informe de experimento en el móvil
-
-```text
-Pantalla (móvil, 390 px): Informe de experimento P1 v2 · 27/11/2026, con el mismo contenido que en escritorio.
-Las cuatro cifras clave en 2×2. La escala de puntos 0-10 a todo el ancho, con las etiquetas de atributo legibles. Las tablas anchas (Qué cambia, estadísticas sensoriales, notas por evaluador, coste y nutrición con columnas Este, Referencia y Diferencia) con el mismo patrón que elegiste para el proyecto en el móvil.
-```
-
-### 6.3 Receta en borrador (editable)
-
-```text
-Pantalla: Receta «P1 v3 · Hidratación al 78% con malta», insignia «Borrador». Aún no tiene experimentos realizados, así que su composición se puede cambiar (sin el aviso de receta congelada).
-- Tabla de ingredientes con la cantidad editable y una acción «Quitar» por fila.
-- Formulario «Añadir ingrediente»: producto (lista), cantidad en la unidad del producto (g, ml o ud.) y notas. Muéstralo con un error junto al campo («Cantidad: debe ser mayor que 0») y el aviso arriba «Revisa los campos marcados.».
-- Tras guardar con éxito, el mensaje «Guardado.» junto al botón.
-- Resumen: «Coste del lote (precios actuales) RD$162.00 · faltan 2 precios» y nutrición por ración con «—» donde falta un dato.
-```
-
-### 6.4 Experimento planificado y sin referencia
-
-```text
-Pantalla: Informe de experimento «P1 v3 · 04/12/2026», insignia «Planificado».
-- Aviso arriba: «Planificado: aún no hay resultados. Al marcarlo realizado o fallido se pueden registrar las evaluaciones.»
-- Cifras clave con «—»: «Sin evaluar», «Sin referencia».
-- Diseño sin referencia: «Sin referencia: los resultados no se comparan con un control. Sugerencia: P1 v2 · 27/11/2026 (versión anterior de esta receta).»
-- Resultados, observaciones y conclusiones vacías, con una frase cada una («Sin evaluaciones todavía.», «No registradas.», «Sin conclusiones todavía.»).
-- En «Registrar datos», en lugar del formulario de evaluación: «La evaluación sensorial se registra cuando el experimento está realizado o fallido.»
-- Panel «Editar datos del experimento» abierto, con sus campos: Hipótesis que pone a prueba (lista, «Ninguna»), Comparar con (lista de experimentos del proyecto, «Sin referencia» por defecto, con la sugerencia como ayuda), Estado, Fecha de realización, Condiciones, Observaciones y «Guardar»; debajo, la zona de peligro con «Borrar experimento».
-```
-
-### 6.5 Opcional: hojas de componentes
-
-El `DESIGN.md` menciona una carpeta `components/` (alert, badge, button, input-field, table) que no vino en el export. Si Stitch permite exportarla, añádela a `docs/design/components/`. Si no, no hace falta: los componentes ya están en las pantallas y quito esa referencia al normalizar el `DESIGN.md`.
+Con esto el diseño está completo. El comparador, los productos y la cuenta en el móvil siguen el mismo patrón de tarjetas; no hace falta pedirlos.
