@@ -3,10 +3,10 @@ import { badgeClass } from "@/shared/ui/badge";
 import type { ReactNode } from "react";
 import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
 import { DotScale } from "@/shared/charts/dot-scale";
-import { date, label, missing, money, num, percent, productLabel, signed, text, unitLabel } from "@/shared/format";
+import { dash, date, label, missing, money, num, percent, productLabel, signed, text, unitLabel } from "@/shared/format";
 import { experimentStatus, isRecorded } from "../schema";
-import { attributeLabel, scaleNote } from "../sensory";
-import { compositionDiff, delta, sensoryRows } from "./compare";
+import { attributeLabel, scaleName, scaleNote, scaleRange, scoreText, type Scale } from "../sensory";
+import { compositionDiff, delta, sensoryRows, type SensoryRow } from "./compare";
 import type { ExperimentReport } from "./data";
 
 type Run = ExperimentReport["summary"];
@@ -179,12 +179,15 @@ function Diff({
   money: isMoney,
   unit,
   digits = 1,
+  noPercent,
 }: {
   current: number | null;
   reference: number | null;
   money?: boolean;
   unit?: string;
   digits?: number;
+  /** Points of a rating scale: a percentage of them means nothing. */
+  noPercent?: boolean;
 }) {
   const d = delta(current, reference);
   if (!d) return <>—</>;
@@ -193,8 +196,76 @@ function Diff({
   return (
     <>
       {abs}
-      {d.pct != null && <span className="text-on-surface-variant"> ({percent(d.pct)})</span>}
+      {d.pct != null && !noPercent && <span className="text-on-surface-variant"> ({percent(d.pct)})</span>}
     </>
+  );
+}
+
+/**
+ * One scale's results: its chart and the table twin. JAR rows count the answers on each side of
+ * "justo" and carry no difference to the reference: closer to 0 is better, so a signed difference
+ * would not say whether it improved (the chart shows both means).
+ */
+function ScaleResults({ scale, rows, referenceLabel }: { scale: Scale; rows: SensoryRow[]; referenceLabel?: string }) {
+  const { min, max, center } = scaleRange[scale];
+  const jar = scale === "jar";
+  const hasRef = !!referenceLabel;
+  return (
+    <div className="space-y-2">
+      <h4 className="font-semibold">{scaleName[scale]}</h4>
+      <p className="muted">{scaleNote[scale]}</p>
+      <DotScale
+        caption={`Media por atributo y rango de las notas${hasRef ? ", frente a la referencia" : ""}${
+          jar ? ". A la izquierda de «justo», le falta; a la derecha, se pasa" : ""
+        }`}
+        referenceLabel={referenceLabel}
+        domain={[min, max]}
+        center={center}
+        centerLabel={jar ? "Justo" : undefined}
+        signed={jar}
+        rows={rows.map((s) => ({ label: attributeLabel(s.attribute), value: s.avg, min: s.min, max: s.max, reference: s.reference }))}
+      />
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Atributo</th>
+              <th>Evaluaciones</th>
+              {jar && <th>Le falta</th>}
+              {jar && <th>Justo</th>}
+              {jar && <th>Se pasa</th>}
+              <th>Media</th>
+              <th>Rango</th>
+              {!jar && <th>Desv. típica</th>}
+              {hasRef && <th>Referencia</th>}
+              {hasRef && !jar && <th>Diferencia</th>}
+            </tr>
+          </thead>
+          <tbody className="tabular-nums">
+            {rows.map((s) => (
+              <tr key={s.attribute}>
+                <td>{attributeLabel(s.attribute)}</td>
+                <td data-label="Evaluaciones">{s.evaluations}</td>
+                {jar && <td data-label="Le falta">{s.tooLittle ?? dash}</td>}
+                {jar && <td data-label="Justo">{s.justRight ?? dash}</td>}
+                {jar && <td data-label="Se pasa">{s.tooMuch ?? dash}</td>}
+                <td data-label="Media">{scoreText(scale, s.avg)}</td>
+                <td data-label="Rango">
+                  {scoreText(scale, s.min)} a {scoreText(scale, s.max)}
+                </td>
+                {!jar && <td data-label="Desv. típica">{num(s.stddev, 2)}</td>}
+                {hasRef && <td data-label="Referencia">{scoreText(scale, s.reference)}</td>}
+                {hasRef && !jar && (
+                  <td data-label="Diferencia">
+                    <Diff current={s.avg} reference={s.reference} noPercent />
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
@@ -208,55 +279,17 @@ export function ResultsSection({ r, evaluationsTable }: { r: ExperimentReport; e
   return (
     <Section n={4} title="Resultados">
       <div className="space-y-3">
-        <h3>Evaluación sensorial (escala 0-10)</h3>
-        {rows.length > 0 && <p className="muted">{scaleNote}</p>}
+        <h3>Evaluación sensorial</h3>
         {rows.length === 0 ? (
           <p className="muted">
             Sin evaluaciones todavía.
             <span className="no-print"> Se registran en «Registrar evaluación sensorial».</span>
           </p>
         ) : (
-          <>
-            <DotScale
-              caption={`Media por atributo y rango de las notas${ref ? ", frente a la referencia" : ""}`}
-              referenceLabel={refLabel}
-              rows={rows.map((s) => ({ label: attributeLabel(s.attribute), value: s.avg, min: s.min, max: s.max, reference: s.reference }))}
-            />
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Atributo</th>
-                    <th>Evaluaciones</th>
-                    <th>Media</th>
-                    <th>Rango</th>
-                    <th>Desv. típica</th>
-                    {ref && <th>Referencia</th>}
-                    {ref && <th>Diferencia</th>}
-                  </tr>
-                </thead>
-                <tbody className="tabular-nums">
-                  {rows.map((s) => (
-                    <tr key={s.attribute}>
-                      <td>{attributeLabel(s.attribute)}</td>
-                      <td data-label="Evaluaciones">{s.evaluations}</td>
-                      <td data-label="Media">{num(s.avg, 1)}</td>
-                      <td data-label="Rango">
-                        {num(s.min, 1)}–{num(s.max, 1)}
-                      </td>
-                      <td data-label="Desv. típica">{num(s.stddev, 2)}</td>
-                      {ref && <td data-label="Referencia">{num(s.reference, 1)}</td>}
-                      {ref && (
-                        <td data-label="Diferencia">
-                          <Diff current={s.avg} reference={s.reference} />
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
+          (["hedonic", "jar"] as const).map((scale) => {
+            const scaleRows = rows.filter((s) => s.scale === scale);
+            return scaleRows.length > 0 && <ScaleResults key={scale} scale={scale} rows={scaleRows} referenceLabel={refLabel} />;
+          })
         )}
         {evaluationsTable}
       </div>

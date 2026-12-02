@@ -1,25 +1,27 @@
 import { addFinding, deleteFinding, updateHypothesisStatus } from "@/core/findings/actions";
 import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
-import { num, text } from "@/shared/format";
-import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
+import { dash, text } from "@/shared/format";
+import { ActionForm, ChoiceField, Field, SubmitButton } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { deleteEvaluation, saveEvaluation } from "../actions";
-import { attributeLabel, defaultAttributes, isLiking, scaleHint } from "../sensory";
+import { attributeLabel, byAttribute, defaultAttributes, isLiking, jarPrompt, scaleHint, scaleOf, scalePoints, scoreText } from "../sensory";
 import type { ExperimentReport } from "./data";
 
 /** Scores by evaluator (rows) and attribute (columns): the raw data behind the statistics. */
 export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; experimentId: string }) {
   if (r.evaluations.length === 0) return null;
-  const attributes = [...new Set(r.evaluations.map((e) => e.attribute))].sort(
-    (a, b) => Number(b === "overall") - Number(a === "overall") || a.localeCompare(b, "es"),
-  );
+  const attributes = [...new Set(r.evaluations.map((e) => e.attribute))].sort(byAttribute);
   const evaluators = [...new Set(r.evaluations.map((e) => e.evaluator))];
-  const score = (evaluator: string, attribute: string) =>
-    r.evaluations.find((e) => e.evaluator === evaluator && e.attribute === attribute)?.score ?? null;
+  const score = (evaluator: string, attribute: string) => {
+    const e = r.evaluations.find((e) => e.evaluator === evaluator && e.attribute === attribute);
+    return e ? scoreText(scaleOf(e.attribute), e.score, 0) : dash;
+  };
   return (
     <div className="table-scroll">
       <table className="tabular-nums">
-        <caption className="pb-2 text-left text-sm text-on-surface-variant">Notas por evaluador</caption>
+        <caption className="pb-2 text-left text-sm text-on-surface-variant">
+          Notas por evaluador: agrado de 1 a 9; ajuste de −2 a +2 (0 = justo)
+        </caption>
         <thead>
           <tr>
             <th>Evaluador</th>
@@ -37,7 +39,7 @@ export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; exp
             <tr key={ev}>
               <td>{ev}</td>
               {attributes.map((a) => (
-                <td data-label={attributeLabel(a)} key={a}>{num(score(ev, a), 1)}</td>
+                <td data-label={attributeLabel(a)} key={a}>{score(ev, a)}</td>
               ))}
               <td data-label="Comentario" className="whitespace-pre-line">{text(r.evaluations.find((e) => e.evaluator === ev && e.comment)?.comment)}</td>
               <td className="no-print text-right">
@@ -66,11 +68,20 @@ export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; exp
 export function EvaluationForm({ r, experimentId, me }: { r: ExperimentReport; experimentId: string; me: string }) {
   const attributes = [...new Set([...defaultAttributes, ...r.knownAttributes])];
   const evaluators = [...new Set(r.evaluations.map((e) => e.evaluator))];
-  const scoreField = (a: string) => (
-    <Field key={a} label={attributeLabel(a)} name={`score__${a}`} hint={scaleHint(a)}>
-      <input name={`score__${a}`} type="number" min="0" max="10" step="0.5" inputMode="decimal" />
-    </Field>
-  );
+  const scoreField = (a: string) => {
+    const liking = isLiking(a);
+    return (
+      <ChoiceField
+        key={a}
+        label={attributeLabel(a)}
+        name={`score__${a}`}
+        hint={scaleHint(a)}
+        options={scalePoints[liking ? "hedonic" : "jar"]}
+        empty="Sin evaluar"
+        inline={!liking}
+      />
+    );
+  };
   return (
     <ActionForm action={saveEvaluation.bind(null, experimentId)} className="form-grid" resetOnSuccess>
       <Field
@@ -85,30 +96,24 @@ export function EvaluationForm({ r, experimentId, me }: { r: ExperimentReport; e
           <option key={e} value={e} />
         ))}
       </datalist>
-      <p className="muted sm:col-span-full">Notas de 0 a 10, de medio en medio punto. Vacío = no evaluado (no es un 0).</p>
-      <fieldset className="grid gap-3 sm:col-span-full sm:grid-cols-2 lg:grid-cols-3">
-        <legend className="mb-1 text-sm font-semibold">Agrado: cuánto gusta</legend>
+      <p className="muted sm:col-span-full">Elige la frase que mejor lo dice. «Sin evaluar» no cuenta como nota.</p>
+      <fieldset className="grid gap-4 sm:col-span-full sm:grid-cols-2 lg:grid-cols-3">
+        <legend className="mb-1 font-semibold">Agrado: cuánto te gusta</legend>
         {attributes.filter(isLiking).map(scoreField)}
       </fieldset>
-      <fieldset className="grid gap-3 sm:col-span-full sm:grid-cols-2 lg:grid-cols-3">
-        <legend className="mb-1 text-sm font-semibold">Intensidad: cuánto se nota</legend>
-        <p className="muted sm:col-span-full">Más alto = más, no mejor. No importa si te gusta.</p>
+      <fieldset className="grid gap-4 sm:col-span-full sm:grid-cols-2">
+        <legend className="mb-1 font-semibold">Ajuste: cómo está, frente a como te gusta</legend>
+        <p className="muted sm:col-span-full">{jarPrompt}</p>
         {attributes.filter((a) => !isLiking(a)).map(scoreField)}
+        {[1, 2].map((n) => (
+          <div key={n} className="grid gap-2">
+            <Field label={`Otro atributo ${n}`} name={`extra_attribute_${n}`}>
+              <input name={`extra_attribute_${n}`} autoComplete="off" />
+            </Field>
+            <ChoiceField label={`Ajuste del atributo ${n}`} name={`extra_score_${n}`} options={scalePoints.jar} empty="Sin evaluar" inline />
+          </div>
+        ))}
       </fieldset>
-      {[1, 2].map((n) => (
-        <div key={n} className="grid grid-cols-2 gap-2">
-          <Field
-            label={`Otro atributo ${n}`}
-            name={`extra_attribute_${n}`}
-            hint={n === 1 ? "Se puntúa como intensidad (0 = nada, 10 = mucho). Ej.: acidez, salinidad." : undefined}
-          >
-            <input name={`extra_attribute_${n}`} autoComplete="off" />
-          </Field>
-          <Field label="Nota" name={`extra_score_${n}`}>
-            <input name={`extra_score_${n}`} type="number" min="0" max="10" step="0.5" inputMode="decimal" />
-          </Field>
-        </div>
-      ))}
       <Field label="Comentario" name="comment" wide>
         <textarea name="comment" rows={2} />
       </Field>

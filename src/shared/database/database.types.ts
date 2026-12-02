@@ -415,14 +415,14 @@ isOneToOne: false
                   ]
                 },"sensory_evaluations": {
                   Row: {
-                    "attribute": string,"comment": string | null,"created_at": string,"evaluator": string,"experiment_id": string,"id": string,"owner_id": string,"score": number
+                    "attribute": string,"comment": string | null,"created_at": string,"evaluator": string,"experiment_id": string,"id": string,"owner_id": string,"scale": string,"score": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "attribute": string,"comment"?: string | null,"created_at"?: string,"evaluator"?: string,"experiment_id": string,"id"?: string,"owner_id"?: string,"score": number
+                    "attribute": string,"comment"?: string | null,"created_at"?: string,"evaluator"?: string,"experiment_id": string,"id"?: string,"owner_id"?: string,"scale": string,"score": number
                   }
                   Update: {
-                    "attribute"?: string,"comment"?: string | null,"created_at"?: string,"evaluator"?: string,"experiment_id"?: string,"id"?: string,"owner_id"?: string,"score"?: number
+                    "attribute"?: string,"comment"?: string | null,"created_at"?: string,"evaluator"?: string,"experiment_id"?: string,"id"?: string,"owner_id"?: string,"scale"?: string,"score"?: number
                   }
                   Relationships: [
                     {
@@ -484,7 +484,7 @@ isOneToOne: false
           Views: {
             "v_experiment_sensory": {
                   Row: {
-                    "attribute": string,"avg_score": number | null,"evaluations": number | null,"experiment_id": string,"max_score": number | null,"min_score": number | null,"stddev_score": number | null
+                    "attribute": string,"avg_score": number | null,"evaluations": number | null,"experiment_id": string,"just_right": number | null,"max_score": number | null,"min_score": number | null,"scale": string,"stddev_score": number | null,"too_little": number | null,"too_much": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -648,7 +648,7 @@ isOneToOne: false
                   ]
                 },"v_sensory_comparison": {
                   Row: {
-                    "attribute": string,"avg_score": number | null,"code": string,"evaluations": number | null,"formulation_id": string,"project_id": string,"version": number
+                    "attribute": string,"avg_score": number | null,"code": string,"evaluations": number | null,"formulation_id": string,"project_id": string,"scale": string,"version": number
                   }
                   ComputedFields: never
                   Relationships: [

@@ -47,15 +47,15 @@ select lives_ok(
 
 -- Sensory scores only on runs that happened.
 select throws_ok(
-  $$ insert into public.sensory_evaluations (experiment_id, evaluator, attribute, score)
-     values ('50000000-0000-0000-0000-0000000000d3', 'ana', 'overall', 7) $$,
+  $$ insert into public.sensory_evaluations (experiment_id, evaluator, attribute, scale, score)
+     values ('50000000-0000-0000-0000-0000000000d3', 'ana', 'overall', 'hedonic', 7) $$,
   '23514', null, 'a planned experiment cannot be scored'
 );
 select lives_ok(
-  $$ insert into public.sensory_evaluations (experiment_id, evaluator, attribute, score) values
-       ('50000000-0000-0000-0000-0000000000d1', 'ana', 'overall', 8),
-       ('50000000-0000-0000-0000-0000000000d1', 'luis', 'overall', 6),
-       ('50000000-0000-0000-0000-0000000000d1', 'ana', 'amargor', 5) $$,
+  $$ insert into public.sensory_evaluations (experiment_id, evaluator, attribute, scale, score) values
+       ('50000000-0000-0000-0000-0000000000d1', 'ana', 'overall', 'hedonic', 8),
+       ('50000000-0000-0000-0000-0000000000d1', 'luis', 'overall', 'hedonic', 6),
+       ('50000000-0000-0000-0000-0000000000d1', 'ana', 'amargor', 'jar', 1) $$,
   'a completed experiment is scored by several evaluators'
 );
 select throws_ok(
@@ -101,8 +101,8 @@ select is(
 );
 
 -- Another user sees nothing (security_invoker views run with the caller's RLS).
-insert into public.sensory_evaluations (experiment_id, evaluator, attribute, score)
-values ('50000000-0000-0000-0000-0000000000d2', 'ana', 'overall', 9);
+insert into public.sensory_evaluations (experiment_id, evaluator, attribute, scale, score)
+values ('50000000-0000-0000-0000-0000000000d2', 'ana', 'overall', 'hedonic', 9);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-0000000000d2","role":"authenticated"}', true);
 select is(
   (select count(*) from public.v_experiment_summary where project_id = '20000000-0000-0000-0000-0000000000d1'),

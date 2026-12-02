@@ -90,14 +90,18 @@ const post = (fn) => Promise.all([page.waitForResponse((r) => r.request().method
 const nav = (fn) => Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), fn()]);
 const turnstile = () =>
   page.waitForFunction(() => document.querySelector('input[name="cf-turnstile-response"]')?.value, { timeout: 20000 });
-// Fill an input/textarea/select found by name inside a container selector.
+// Fill an input/textarea/select found by name inside a container selector; a radio group picks its value.
 async function fill(scope, values) {
   for (const [name, value] of Object.entries(values)) {
     const el = await page.$(`${scope} [name="${name}"]`);
     assert.ok(el, `field ${name} in ${scope}`);
-    const tag = await el.evaluate((e) => e.tagName);
+    const [tag, type] = await el.evaluate((e) => [e.tagName, e.type]);
     if (tag === "SELECT") await el.select(value);
-    else {
+    else if (type === "radio") {
+      const option = await page.$(`${scope} [name="${name}"][value="${value}"]`);
+      assert.ok(option, `option ${value} of ${name} in ${scope}`);
+      await option.click();
+    } else {
       await el.evaluate((e) => (e.value = ""));
       await el.type(value);
     }
@@ -384,22 +388,31 @@ assert.equal(
   "the signed-in person (no name saved: the start of the email) is proposed as evaluator",
 );
 await screenshot("evaluation-form");
-await evaluate({ evaluator: "e2e-ana", score__overall: "8", score__dulzor: "6", comment: "Más intenso" });
-await evaluate({ evaluator: "e2e-luis", score__overall: "7", score__dulzor: "5" });
+// Liking on the hedonic scale (1-9); dulzor on the JAR scale (-2 to +2, 0 = justo).
+await evaluate({ evaluator: "e2e-ana", score__overall: "8", score__dulzor: "1", comment: "Más intenso" });
+await evaluate({ evaluator: "e2e-luis", score__overall: "7", score__dulzor: "0" });
 await page.goto(BASE + completedExperiment, { waitUntil: "networkidle0" });
-await evaluate({ evaluator: "e2e-ana", score__overall: "6", score__dulzor: "4" });
+await evaluate({ evaluator: "e2e-ana", score__overall: "6", score__dulzor: "-1" });
 await page.goto(experimentUrl, { waitUntil: "networkidle0" });
 const report = await text();
-assert.match(report, /7[.,]5 \/ 10/, "overall mean of the two evaluators");
+assert.match(report, /7[.,]5 \/ 9/, "overall mean of the two evaluators, on the 9-point scale");
 assert.match(report, /▲ \+1[.,]5 vs referencia/, "overall difference against the reference");
 assert.doesNotMatch(
   await page.$eval('[aria-label="Cifras clave"] > div', (tile) => tile.innerText),
   /\((mejor|peor)\)/,
   "one evaluation on the reference: the score difference is not called better or worse",
 );
-// The dot scale is drawn twice (phone and desktop geometry); only the shown one counts.
-assert.equal(await page.$$eval("figure svg[role=img]", (s) => s.find((x) => x.checkVisibility()).querySelectorAll("g > title").length), 2, "dot scale: Global and dulzor");
-assert.match(await page.$eval("figure svg[role=img]", (s) => s.getAttribute("aria-label")), /Global: media 7[.,]5.*referencia 6/);
+// Each dot scale is drawn twice (phone and desktop geometry); only the shown ones count.
+// One chart per scale: Global (liking) and Dulzor (adjustment) never share an axis.
+assert.deepEqual(
+  await page.$$eval("figure svg[role=img]", (s) => s.filter((x) => x.checkVisibility()).map((x) => x.querySelectorAll("g > title").length)),
+  [1, 1],
+  "one dot scale per scale: Global, then Dulzor",
+);
+const dotLabels = await page.$$eval("figure svg[role=img]", (s) => s.map((x) => x.getAttribute("aria-label")).join(" | "));
+assert.match(dotLabels, /Global: media 7[.,]5.*referencia 6/);
+assert.match(dotLabels, /Dulzor: media \+0[.,]5 \(de 0 a \+1\), referencia −1/, "JAR means keep their sign");
+assert.match(report, /Le falta\s+Justo\s+Se pasa/, "JAR counts the answers on each side of «justo»");
 assert.match(report, /Evaluado por 2 personas/);
 await screenshot("experiment-report");
 await phone(async () => {
@@ -464,9 +477,16 @@ const comparison = await text();
 assert.match(comparison, /Composición/);
 assert.match(comparison, /7[.,]5 \(n=2, desv\. 0[.,]71\)/, "overall with its n and spread");
 assert.match(comparison, /6 \(n=1\)/, "one evaluation: no spread");
+assert.match(comparison, /\+0[.,]5 \(n=2\)\s*le falta 0 · justo 1 · se pasa 1/, "the adjustment mean keeps its sign, with its counts");
+assert.equal(await page.$$eval(".recharts-wrapper", (s) => s.length), 2, "one chart per scale: liking and adjustment");
 assert.ok(await page.$("tr.font-semibold .badge"), "rows that change are marked «Cambia»");
 await screenshot("compare");
-await phone(() => screenshot("compare-movil"));
+await phone(async () => {
+  // Recharts measures its box after hydration: wait for both charts to draw their bars.
+  await page.waitForFunction(() => document.querySelectorAll(".recharts-wrapper .recharts-bar-rectangle").length > 0, { timeout: 10000 });
+  assert.equal(await page.$$eval(".recharts-wrapper", (s) => s.length), 2, "both charts are drawn on a phone");
+  await screenshot("compare-movil");
+});
 await page.click(toggle);
 await settled();
 await screenshot("compare-dark");

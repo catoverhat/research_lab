@@ -1,43 +1,63 @@
-import { num } from "@/shared/format";
+import { num, signed as signedNum } from "@/shared/format";
 import { chartColors as c } from "./palette";
 
 export type DotRow = { label: string; value: number; min: number; max: number; reference: number | null };
 
 /**
- * Scores on a fixed scale (0-10), one row per attribute: the mean as a dot, its range (min-max) as a
+ * Scores on a fixed scale, one row per attribute: the mean as a dot, its range (min-max) as a
  * thin line and, with a reference, a dumbbell from the reference to this run ("before -> after").
+ * A tick on every whole point; the neutral point, if any, is a stronger line.
  * Server-rendered SVG: prints as is. Native <title> tooltips on hover; the table next to it is the full twin.
  */
 export function DotScale({
   rows,
   referenceLabel,
   caption,
-  scale = 10,
+  domain: [lo, hi],
+  center,
+  centerLabel,
+  signed,
 }: {
   rows: DotRow[];
   referenceLabel?: string;
   caption: string;
-  scale?: number;
+  /** Lowest and highest point of the scale. */
+  domain: readonly [number, number];
+  /** The neutral point (neither liked nor disliked; just right). */
+  center?: number;
+  /** The tick at the neutral point, in words ("Justo"). */
+  centerLabel?: string;
+  /** Values keep their sign ("+1"): distances from an ideal. */
+  signed?: boolean;
 }) {
+  const format = (v: number) => (signed ? signedNum(v, 1) : num(v, 1));
+  const tickLabel = (v: number) => (v === center && centerLabel ? centerLabel : format(v));
   const rowH = 40, axisH = 26;
   const H = rows.length * rowH + axisH;
-  const ticks = Array.from({ length: scale / 2 + 1 }, (_, i) => i * 2);
+  const ticks = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   const hasReference = rows.some((r) => r.reference != null);
   const summary = (r: DotRow) =>
-    `${r.label}: media ${num(r.value, 1)} (de ${num(r.min, 1)} a ${num(r.max, 1)})${r.reference != null ? `, referencia ${num(r.reference, 1)}` : ""}`;
+    `${r.label}: media ${format(r.value)} (de ${format(r.min)} a ${format(r.max)})${r.reference != null ? `, referencia ${format(r.reference)}` : ""}`;
 
   // The SVG scales with its width: one geometry per screen size keeps the labels at 12-13px (the
   // 640-wide one would shrink them by half on a phone). The hidden one is out of the a11y tree.
   // One image for assistive tech: its label reads every row (children of role=img are not reachable).
   const plot = (W: number, L: number, R: number, className: string) => {
-    const x = (v: number) => L + (v / scale) * (W - L - R);
+    const x = (v: number) => L + ((v - lo) / (hi - lo)) * (W - L - R);
     return (
       <svg viewBox={`0 0 ${W} ${H}`} className={`w-full ${className}`} role="img" aria-label={`${caption}. ${rows.map(summary).join("; ")}.`}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={x(t)} x2={x(t)} y1={0} y2={H - axisH} stroke={c.grid} strokeWidth={1} />
+            <line
+              x1={x(t)}
+              x2={x(t)}
+              y1={0}
+              y2={H - axisH}
+              stroke={t === center ? c.axis : c.grid}
+              strokeWidth={t === center ? 1.5 : 1}
+            />
             <text x={x(t)} y={H - 8} textAnchor="middle" fontSize={11} fill={c.inkSecondary} className="tabular-nums">
-              {t}
+              {tickLabel(t)}
             </text>
           </g>
         ))}
@@ -63,7 +83,7 @@ export function DotScale({
               )}
               <circle cx={x(r.value)} cy={y} r={6} fill={c.series[0]} stroke={c.surface} strokeWidth={2} />
               <text x={W - R + 10} y={y + 4} fontSize={13} fontWeight={600} fill={c.ink} className="tabular-nums">
-                {num(r.value, 1)}
+                {format(r.value)}
               </text>
             </g>
           );

@@ -50,6 +50,7 @@ export async function saveEvaluation(experimentId: string, _: FormState, formDat
       experiment_id: experimentId,
       evaluator: data.evaluator,
       attribute: s.attribute,
+      scale: s.scale,
       score: s.score,
       comment: s.attribute === commentOn ? data.comment : null,
     })),

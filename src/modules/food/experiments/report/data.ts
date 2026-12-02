@@ -1,6 +1,7 @@
 import { productLabel } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { isRecorded } from "../schema";
+import { scaleOf } from "../sensory";
 import type { AttributeStats, Line } from "./compare";
 
 /** Everything the experiment report shows, in two rounds of parallel queries (the second needs the reference). */
@@ -74,11 +75,15 @@ export async function loadExperimentReport(supabase: Client, projectId: string, 
           {
             experimentId: s.experiment_id,
             attribute: s.attribute,
+            scale: scaleOf(s.attribute),
             evaluations: s.evaluations ?? 0,
             avg: s.avg_score,
             min: s.min_score,
             max: s.max_score,
             stddev: s.stddev_score,
+            tooLittle: s.too_little,
+            justRight: s.just_right,
+            tooMuch: s.too_much,
           },
         ]
       : [],

@@ -120,6 +120,63 @@ export function Field({
   );
 }
 
+/**
+ * A choice among labelled options (a radio group), such as a scale where every point has its word.
+ * `empty` adds a first, preselected option that sends nothing ("not answered").
+ */
+export function ChoiceField({
+  label,
+  name,
+  hint,
+  options,
+  empty,
+  inline,
+}: {
+  label: string;
+  name: string;
+  hint?: string;
+  options: readonly (readonly [string | number, string])[];
+  empty?: string;
+  /** Side by side, wrapping (short scales); otherwise one option per line. */
+  inline?: boolean;
+}) {
+  const errors = useContext(FieldErrors)?.[name];
+  const id = useId();
+  const describedBy = [hint && `${id}-hint`, errors && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  const all = empty === undefined ? options : [["", empty] as const, ...options];
+  return (
+    <fieldset className="field" aria-describedby={describedBy}>
+      <legend className={`mb-1 font-semibold ${errors ? "text-error" : ""}`}>{label}</legend>
+      {hint && (
+        <small id={`${id}-hint`} className="muted">
+          {hint}
+        </small>
+      )}
+      <div className={inline ? "flex flex-wrap gap-x-4" : "flex flex-col"}>
+        {all.map(([value, text], i) => (
+          <label key={value} className={`flex min-h-9 items-center gap-2 ${value === "" ? "text-on-surface-variant" : ""}`}>
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              defaultChecked={empty !== undefined && value === ""}
+              // The first option takes the focus when the answer is rejected (ActionForm), and reads the error.
+              aria-invalid={errors && i === 0 ? true : undefined}
+              aria-describedby={errors && i === 0 ? `${id}-error` : undefined}
+            />
+            {text}
+          </label>
+        ))}
+      </div>
+      {errors && (
+        <small id={`${id}-error`} className="text-error">
+          {errors.join(" ")}
+        </small>
+      )}
+    </fieldset>
+  );
+}
+
 export function SubmitButton({ children, className = "btn" }: { children: ReactNode; className?: string }) {
   const { pending } = useFormStatus();
   return (

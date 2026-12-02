@@ -1,5 +1,7 @@
 // Pure comparison logic for the experiment report and the comparator (no I/O; tested).
 
+import { byAttribute, type Scale } from "@/modules/food/experiments/sensory";
+
 export type Line = { productId: string; label: string; unit: string; quantity: number };
 
 export type CompositionChange = {
@@ -48,21 +50,28 @@ export function delta(current: number | null | undefined, reference: number | nu
 
 export type AttributeStats = {
   attribute: string;
+  scale: Scale;
   evaluations: number;
   avg: number;
   min: number;
   max: number;
   stddev: number | null;
+  /** JAR only (null on liking): answers below, at and above "justo". */
+  tooLittle: number | null;
+  justRight: number | null;
+  tooMuch: number | null;
 };
 
 export type SensoryRow = AttributeStats & { reference: number | null };
 
-/** One row per attribute scored in this run, with the reference's mean when it has one. "overall" leads. */
+/**
+ * One row per attribute scored in this run, with the reference's mean on the same scale when it
+ * has one (means of different scales never meet). "overall" leads, then liking, then adjustment.
+ */
 export function sensoryRows(current: AttributeStats[], reference: AttributeStats[]): SensoryRow[] {
-  const refByAttr = new Map(reference.map((r) => [r.attribute, r.avg]));
-  return current
-    .map((c) => ({ ...c, reference: refByAttr.get(c.attribute) ?? null }))
-    .sort((a, b) => Number(b.attribute === "overall") - Number(a.attribute === "overall") || a.attribute.localeCompare(b.attribute, "es"));
+  const key = (s: AttributeStats) => `${s.scale}:${s.attribute}`;
+  const refByKey = new Map(reference.map((r) => [key(r), r.avg]));
+  return current.map((c) => ({ ...c, reference: refByKey.get(key(c)) ?? null })).sort((a, b) => byAttribute(a.attribute, b.attribute));
 }
 
 /** Rows (products) by columns (experiments): the quantity of each product in each compared recipe. */

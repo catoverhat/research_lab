@@ -23,6 +23,7 @@ import {
   runLabel,
 } from "@/modules/food/experiments/report/sections";
 import { experimentStatus, isRecorded } from "@/modules/food/experiments/schema";
+import { scaleRange } from "@/modules/food/experiments/sensory";
 
 type Props = { params: Promise<{ projectId: string; experimentId: string }> };
 
@@ -93,7 +94,7 @@ export default async function ExperimentPage({ params }: Props) {
       <section aria-label="Cifras clave" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile
           label="Nota global"
-          value={overall ? `${num(overall.avg, 1)} / 10` : "—"}
+          value={overall ? `${num(overall.avg, 1)} / ${scaleRange.hedonic.max}` : "—"}
           detail={overall ? `${overall.evaluations} ${overall.evaluations === 1 ? "evaluación" : "evaluaciones"} · desv. ${num(overall.stddev, 2)}` : "Sin evaluar"}
           trend={trendOf(scoreDiff?.abs ?? null, signed(scoreDiff?.abs, 1), true, scoreJudged)}
         />

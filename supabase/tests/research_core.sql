@@ -107,9 +107,9 @@ insert into public.formulation_ingredients (formulation_id, product_id, quantity
 insert into public.experiments (id, formulation_id, status, performed_on)
 values ('50000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'completed', '2026-03-01');
 
-insert into public.sensory_evaluations (experiment_id, evaluator, attribute, score) values
-  ('50000000-0000-0000-0000-000000000001', 'a', 'overall', 8),
-  ('50000000-0000-0000-0000-000000000001', 'b', 'overall', 6);
+insert into public.sensory_evaluations (experiment_id, evaluator, attribute, scale, score) values
+  ('50000000-0000-0000-0000-000000000001', 'a', 'overall', 'hedonic', 8),
+  ('50000000-0000-0000-0000-000000000001', 'b', 'overall', 'hedonic', 6);
 
 -- Views
 select is(

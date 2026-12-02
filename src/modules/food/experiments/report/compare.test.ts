@@ -31,15 +31,30 @@ test("delta is null when a side is unknown, and has no percentage over zero", ()
   assert.deepEqual(delta(3, 0), { abs: 3, pct: null });
 });
 
-test("sensoryRows puts overall first and pairs each attribute with the reference mean", () => {
-  const stats = (attribute: string, avg: number) => ({ attribute, evaluations: 2, avg, min: avg, max: avg, stddev: null });
-  const rows = sensoryRows([stats("textura", 6), stats("overall", 7), stats("amargor", 4)], [stats("overall", 6), stats("textura", 5)]);
+test("sensoryRows: overall first, then liking, then adjustment; the reference mean only on the same scale", () => {
+  const stats = (attribute: string, avg: number, scale: "hedonic" | "jar" = "jar") => ({
+    attribute,
+    scale,
+    evaluations: 2,
+    avg,
+    min: avg,
+    max: avg,
+    stddev: null,
+    tooLittle: null,
+    justRight: null,
+    tooMuch: null,
+  });
+  const rows = sensoryRows(
+    [stats("espesor", 1), stats("overall", 7, "hedonic"), stats("amargor", -1), stats("apariencia", 8, "hedonic")],
+    [stats("overall", 6, "hedonic"), stats("espesor", 0), stats("amargor", 6, "hedonic")],
+  );
   assert.deepEqual(
     rows.map((r) => [r.attribute, r.avg, r.reference]),
     [
       ["overall", 7, 6],
-      ["amargor", 4, null],
-      ["textura", 6, 5],
+      ["apariencia", 8, null],
+      ["amargor", -1, null],
+      ["espesor", 1, 0],
     ],
   );
 });

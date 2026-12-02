@@ -7,7 +7,7 @@ import { date, label, missing, money, num, productLabel, unitLabel } from "@/sha
 import { must, type Client } from "@/shared/supabase/server";
 import { compositionMatrix, type Line } from "./report/compare";
 import { experimentStatus } from "./schema";
-import { attributeLabel, scaleNote } from "./sensory";
+import { attributeLabel, byAttribute, scaleName, scaleNote, scaleOf, scaleRange, scoreText } from "./sensory";
 
 const nutrients = [
   ["energy_kcal", "Energía", "kcal"],
@@ -42,14 +42,13 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
   const runName = (r: (typeof runs)[number]) => `${r.code} v${r.version} · ${date(r.performed_on, "sin fecha")}`;
   const stat = (id: string, attribute: string) => sensory.find((s) => s.experiment_id === id && s.attribute === attribute);
 
-  const attributes = [...new Set(sensory.map((s) => s.attribute))].sort(
-    (a, b) => Number(b === "overall") - Number(a === "overall") || a.localeCompare(b, "es"),
-  );
+  const attributes = [...new Set(sensory.map((s) => s.attribute))].sort(byAttribute);
   const charted = runs.slice(0, maxSeries);
-  const sensoryChartRows = attributes.map((a) => ({
-    label: attributeLabel(a),
-    ...Object.fromEntries(charted.map((r) => [key(r.experiment_id), stat(r.experiment_id, a)?.avg_score ?? null])),
-  }));
+  // One chart and table per scale: means of different scales never share an axis. The database
+  // ties each attribute to one scale, so the attribute says which.
+  const byScale = (["hedonic", "jar"] as const)
+    .map((scale) => ({ scale, attributes: attributes.filter((a) => scaleOf(a) === scale) }))
+    .filter((g) => g.attributes.length > 0);
 
   const toLine = (l: (typeof lines)[number]): Line => ({
     productId: l.product_id,
@@ -71,7 +70,7 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
               <tr>
                 <th>Experimento</th>
                 <th>Estado</th>
-                <th>Nota global (n = evaluadores)</th>
+                <th>Nota global, de 1 a 9 (n = evaluadores)</th>
                 <th>Coste por ración (precios de su fecha)</th>
               </tr>
             </thead>
@@ -109,41 +108,67 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
           <p className="muted">Ninguno de estos experimentos tiene evaluaciones todavía.</p>
         ) : (
           <>
-            <p className="muted">{scaleNote}</p>
             {runs.length > maxSeries && (
               <p role="status" className="warning">
-                La gráfica muestra los {maxSeries} primeros experimentos; la tabla, los {runs.length}.
+                Las gráficas muestran los {maxSeries} primeros experimentos; las tablas, los {runs.length}.
               </p>
             )}
-            <GroupedBars
-              caption="Media por atributo (0-10)"
-              max={10}
-              rows={sensoryChartRows}
-              series={charted.map((r) => ({ key: key(r.experiment_id), label: runName(r) }))}
-            />
-            <div className="table-scroll">
-              <table className="tabular-nums">
-                <thead>
-                  <tr>
-                    <th>Atributo</th>
-                    {runs.map((r) => (
-                      <th key={r.experiment_id}>{runName(r)}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {attributes.map((a) => (
-                    <tr key={a}>
-                      <td>{attributeLabel(a)}</td>
-                      {runs.map((r) => {
-                        const s = stat(r.experiment_id, a);
-                        return <td data-label={runName(r)} key={r.experiment_id}>{s ? `${num(s.avg_score, 1)} (n=${s.evaluations})` : "—"}</td>;
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {byScale.map(({ scale, attributes: scaleAttributes }) => {
+              const { min, max, center } = scaleRange[scale];
+              return (
+                <div key={scale} className="space-y-2">
+                  <h3>{scaleName[scale]}</h3>
+                  <p className="muted">{scaleNote[scale]}</p>
+                  <GroupedBars
+                    caption={`Media por atributo. Las barras salen de ${
+                      scale === "jar" ? "«justo» (0): a la izquierda, le falta; a la derecha, se pasa" : "5, ni me gusta ni me disgusta"
+                    }.`}
+                    domain={[min, max]}
+                    origin={center}
+                    originLabel={scale === "jar" ? "Justo" : undefined}
+                    signed={scale === "jar"}
+                    rows={scaleAttributes.map((a) => ({
+                      label: attributeLabel(a),
+                      ...Object.fromEntries(charted.map((r) => [key(r.experiment_id), stat(r.experiment_id, a)?.avg_score ?? null])),
+                    }))}
+                    series={charted.map((r) => ({ key: key(r.experiment_id), label: runName(r) }))}
+                  />
+                  <div className="table-scroll">
+                    <table className="tabular-nums">
+                      <thead>
+                        <tr>
+                          <th>Atributo</th>
+                          {runs.map((r) => (
+                            <th key={r.experiment_id}>{runName(r)}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {scaleAttributes.map((a) => (
+                          <tr key={a}>
+                            <td>{attributeLabel(a)}</td>
+                            {runs.map((r) => {
+                              const s = stat(r.experiment_id, a);
+                              return (
+                                <td data-label={runName(r)} key={r.experiment_id}>
+                                  {s ? `${scoreText(scale, s.avg_score)} (n=${s.evaluations})` : "—"}
+                                  {/* A JAR mean of 0 can hide answers on both sides: the counts show them. */}
+                                  {s && scale === "jar" && (
+                                    <span className="block text-on-surface-variant">
+                                      le falta {s.too_little ?? "—"} · justo {s.just_right ?? "—"} · se pasa {s.too_much ?? "—"}
+                                    </span>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })}
           </>
         )}
       </section>
