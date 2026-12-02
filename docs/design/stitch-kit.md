@@ -220,7 +220,6 @@ Con esto el diseño está completo. El comparador, los productos y la cuenta en 
 ## 7. Aplicado (01/12/2026)
 
 - [`DESIGN.md`](DESIGN.md) normalizado al formato (lint: 0 errores, 0 avisos) y llevado a `src/app/globals.css`, la única fuente de los estilos: tokens semánticos con `light-dark()`, la paleta por defecto de Tailwind desactivada, fuentes con `next/font` y el modo claro/oscuro recordado en una cookie.
-- Un cambio respecto a Stitch, a propósito:
-  - **Cabecera en el móvil:** dos filas siempre visibles en lugar del menú plegable. Con tres secciones, se llega con un toque menos y sin código de menú.
+- **Cabecera en el móvil:** el menú plegable de Stitch (`src/shared/ui/mobile-menu.tsx`): secciones, cuenta, modo claro/oscuro y salir.
 - **Tablas en el móvil:** tarjetas apiladas, como en Stitch, en todas las tablas: la celda que identifica la fila es el título y las demás llevan la etiqueta de su columna.
-- Sin iconos (Material Symbols): el diseño los usa como adorno, y la fuente de iconos pesa más que lo que aporta.
+- **Iconos:** solo los de la cabecera y el menú, como SVG propios (`src/shared/ui/icons.tsx`), sin cargar la fuente Material Symbols, que pesa más de lo que aporta.

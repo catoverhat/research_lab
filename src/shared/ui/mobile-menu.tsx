@@ -1,0 +1,83 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+import { signOut } from "@/core/auth/actions";
+import { BoxIcon, CloseIcon, ContrastIcon, FolderIcon, LogoutIcon, MenuIcon, PersonIcon } from "./icons";
+import { NavLink } from "./nav-link";
+import { toggleTheme } from "./theme-toggle";
+
+/**
+ * The phone navigation (Stitch mobile design): a button that opens the sections, the account,
+ * the light/dark switch and sign-out. It closes when a link is followed (also to the current
+ * page), on navigation, when the focus moves to something outside it (it covers the page) and on
+ * Escape, which gives the focus back to the button. Sign-out leaves the page by itself: closing
+ * on that click would unmount its form before it is sent.
+ */
+export function MobileMenu() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [shownFor, setShownFor] = useState(pathname);
+  const button = useRef<HTMLButtonElement>(null);
+  // A new page closes it (state adjusted while rendering, no effect).
+  if (shownFor !== pathname) {
+    setShownFor(pathname);
+    setOpen(false);
+  }
+
+  return (
+    <div
+      className="sm:hidden"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+          button.current?.focus();
+        }
+      }}
+      onBlur={(e) => {
+        // Only when the focus lands outside: Safari blurs to nothing on taps, before the click.
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        className="btn btn-secondary px-3"
+        aria-label="Menú"
+        aria-expanded={open}
+        aria-controls={open ? "menu-movil" : undefined}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? <CloseIcon /> : <MenuIcon />}
+      </button>
+      {open && (
+        <div
+          id="menu-movil"
+          className="absolute inset-x-0 top-full z-20 border-b border-outline-variant bg-surface-container-low px-4 py-2"
+          onClick={(e) => {
+            if ((e.target as Element).closest("a")) setOpen(false);
+          }}
+        >
+          <NavLink href="/" sections={["/projects/"]} className="menu-item">
+            Proyectos <FolderIcon />
+          </NavLink>
+          <NavLink href="/products" sections={["/products/"]} className="menu-item">
+            Productos <BoxIcon />
+          </NavLink>
+          <hr className="my-2 border-outline-variant" />
+          <NavLink href="/account" className="menu-item">
+            Cuenta <PersonIcon />
+          </NavLink>
+          <button type="button" className="menu-item" onClick={toggleTheme}>
+            Modo claro / oscuro <ContrastIcon />
+          </button>
+          <form action={signOut}>
+            <button type="submit" className="menu-item">
+              Salir <LogoutIcon />
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

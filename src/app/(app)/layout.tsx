@@ -1,26 +1,34 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/core/auth/actions";
+import { FlaskIcon } from "@/shared/ui/icons";
+import { MobileMenu } from "@/shared/ui/mobile-menu";
 import { NavLink } from "@/shared/ui/nav-link";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
 // Navigation only: each page checks the session itself (layouts don't re-run on navigation).
-// On a phone the sections wrap to a second row: always visible, no menu to open.
+// From 640px the sections are in the bar; on a phone they open from the menu button.
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <a
         href="#main"
-        className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
+        className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30"
       >
         Saltar al contenido
       </a>
-      <header className="border-b border-outline-variant bg-surface-container-lowest">
-        <nav aria-label="Principal" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 sm:px-6">
-          <Link href="/" className="mr-2 font-display text-lg font-semibold text-on-surface no-underline hover:no-underline">
+      <header className="relative border-b border-outline-variant bg-surface-container-lowest">
+        <nav aria-label="Principal" className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:px-6">
+          <Link
+            href="/"
+            className="mr-2 inline-flex items-center gap-2 font-display text-lg font-semibold text-on-surface no-underline hover:no-underline"
+          >
+            <span className="text-primary">
+              <FlaskIcon />
+            </span>
             Research Lab
           </Link>
-          <div className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+          <div className="hidden gap-1 sm:flex">
             <NavLink href="/" sections={["/projects/"]}>
               Proyectos
             </NavLink>
@@ -30,12 +38,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </div>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
-            <NavLink href="/account">Cuenta</NavLink>
-            <form action={signOut}>
-              <button type="submit" className="nav-link cursor-pointer">
-                Salir
-              </button>
-            </form>
+            <div className="hidden items-center gap-1 sm:flex">
+              <NavLink href="/account">Cuenta</NavLink>
+              <form action={signOut}>
+                <button type="submit" className="nav-link cursor-pointer">
+                  Salir
+                </button>
+              </form>
+            </div>
+            <MobileMenu />
           </div>
         </nav>
       </header>

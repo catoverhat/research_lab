@@ -227,6 +227,13 @@
   .nav-link[aria-current] {
     @apply bg-surface-container text-primary;
   }
+  /* Phone menu rows: label left, icon right, the current section highlighted. */
+  .menu-item {
+    @apply flex min-h-11 w-full cursor-pointer items-center justify-between rounded-md px-3 text-left text-sm font-semibold text-on-surface no-underline hover:bg-surface-container hover:no-underline;
+  }
+  .menu-item[aria-current] {
+    @apply bg-surface-container text-primary;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

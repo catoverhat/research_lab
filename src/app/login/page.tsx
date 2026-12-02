@@ -1,4 +1,5 @@
 import { LoginForm } from "@/core/auth/login-form";
+import { FlaskIcon } from "@/shared/ui/icons";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
 export const metadata = { title: "Entrar" };
@@ -7,7 +8,12 @@ export default function LoginPage() {
   return (
     <main className="mx-auto max-w-md space-y-6 px-4 py-16">
       <div className="flex items-center justify-between">
-        <p className="font-display text-xl font-semibold">Research Lab</p>
+        <p className="inline-flex items-center gap-2 font-display text-xl font-semibold">
+          <span className="text-primary">
+            <FlaskIcon />
+          </span>
+          Research Lab
+        </p>
         <ThemeToggle />
       </div>
       <div className="space-y-1">

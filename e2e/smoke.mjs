@@ -222,6 +222,19 @@ await openDetails("Editar producto");
 await clickButton("Borrar producto");
 await waitText("No se puede borrar: otros registros dependen de este.");
 
+step("phone menu: opens, follows a link and closes");
+await phone(async () => {
+  await page.goto(BASE, { waitUntil: "networkidle0" });
+  const menuButton = 'button[aria-label="Menú"]';
+  await page.click(menuButton);
+  assert.equal(await page.$eval(menuButton, (b) => b.getAttribute("aria-expanded")), "true");
+  await screenshot("menu-movil");
+  await nav(() => page.click('#menu-movil a[href="/products"]'));
+  assert.equal(new URL(page.url()).pathname, "/products");
+  assert.equal(await page.$("#menu-movil"), null, "the menu closes after following a link");
+  assert.equal(await page.$eval(menuButton, (b) => b.getAttribute("aria-expanded")), "false");
+});
+
 // --- Project, formulations, experiments ---------------------------------------------------
 step("project page lists formulations and experiments");
 await page.goto(BASE, { waitUntil: "networkidle0" });
@@ -514,6 +527,13 @@ for (const name of ["Persona e2e", ""]) {
   await page.reload({ waitUntil: "networkidle0" });
   assert.equal(await nameValue(), name, "the saved name is shown after a reload");
 }
+
+step("phone menu: sign out");
+await phone(async () => {
+  await page.click('button[aria-label="Menú"]');
+  await nav(() => page.click("#menu-movil button[type=submit]"));
+  assert.equal(new URL(page.url()).pathname, "/login");
+});
 
 await browser.close();
 const relevant = problems.filter((p) => !/turnstile|challenges\.cloudflare|Private Access Token|status of 401/i.test(p));
