@@ -3,8 +3,8 @@ import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { date, label, num, productLabel, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
-import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
-import { DeleteIcon, LockIcon, NewVersionIcon, SaveIcon } from "@/shared/ui/icons";
+import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
+import { LockIcon, NewVersionIcon, SaveIcon } from "@/shared/ui/icons";
 import { experimentStatus, isRecorded } from "@/modules/food/experiments/schema";
 import {
   addIngredient,
@@ -162,12 +162,9 @@ export default async function FormulationPage({
                         </SubmitButton>
                       </ActionForm>
                       {!frozen && (
-                        <ActionForm action={removeIngredient.bind(null, i.id)} confirm={`¿Quitar ${name} de la receta?`}>
-                          <SubmitButton className="btn btn-danger mt-2">
-                            <DeleteIcon />
-                            Quitar<span className="sr-only"> {name}</span>
-                          </SubmitButton>
-                        </ActionForm>
+                        <DeleteButton action={removeIngredient.bind(null, i.id)} confirm={`¿Quitar ${name} de la receta?`} target={name} className="mt-2">
+                          Quitar
+                        </DeleteButton>
                       )}
                     </td>
                   </tr>
@@ -273,16 +270,24 @@ export default async function FormulationPage({
         </ActionForm>
         {!frozen && (
           <ActionForm action={createVersion.bind(null, f.id, projectId)}>
-            <SubmitButton className="btn btn-secondary">Crear versión nueva</SubmitButton>
+            <SubmitButton className="btn btn-secondary">
+              <NewVersionIcon />
+              Crear versión nueva
+            </SubmitButton>
           </ActionForm>
         )}
-        <ActionForm
-          action={deleteFormulation.bind(null, f.id, projectId)}
-          className="danger-zone"
-          confirm="¿Borrar esta versión de la receta? Solo se puede si no tiene experimentos."
-        >
-          <SubmitButton className="btn btn-danger">Borrar versión</SubmitButton>
-        </ActionForm>
+        {/* The database blocks it too: a recipe with experiments keeps its history. */}
+        {runs.length === 0 ? (
+          <DeleteButton
+            action={deleteFormulation.bind(null, f.id, projectId)}
+            className="danger-zone"
+            confirm="¿Borrar esta versión de la receta? También se borran sus ingredientes y sus notas."
+          >
+            Borrar versión
+          </DeleteButton>
+        ) : (
+          <p className="danger-zone muted">Esta versión tiene experimentos: para borrarla, borra antes sus experimentos.</p>
+        )}
       </details>
     </>
   );

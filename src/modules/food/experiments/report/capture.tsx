@@ -1,7 +1,7 @@
 import { addFinding, deleteFinding, updateHypothesisStatus } from "@/core/findings/actions";
 import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
 import { dash, text } from "@/shared/format";
-import { ActionForm, ChoiceField, Field, SubmitButton } from "@/shared/ui/form";
+import { ActionForm, ChoiceField, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { deleteEvaluation, saveEvaluation } from "../actions";
 import { attributeLabel, byAttribute, defaultAttributes, isLiking, jarPrompt, scaleHint, scaleOf, scalePoints, scoreText } from "../sensory";
@@ -43,14 +43,13 @@ export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; exp
               ))}
               <td data-label="Comentario" className="whitespace-pre-line">{text(r.evaluations.find((e) => e.evaluator === ev && e.comment)?.comment)}</td>
               <td className="no-print text-right">
-                <ActionForm
+                <DeleteButton
                   action={deleteEvaluation.bind(null, experimentId, ev)}
                   confirm={`¿Borrar todas las notas de ${ev} en este experimento?`}
+                  target={`las notas de ${ev}`}
                 >
-                  <SubmitButton className="btn btn-danger">
-                    Borrar<span className="sr-only"> las notas de {ev}</span>
-                  </SubmitButton>
-                </ActionForm>
+                  Borrar
+                </DeleteButton>
               </td>
             </tr>
           ))}
@@ -154,11 +153,9 @@ export function ConclusionForm({ r, projectId, experimentId }: { r: ExperimentRe
 
 export function FindingDelete({ id }: { id: string }) {
   return (
-    <ActionForm action={deleteFinding.bind(null, id)} confirm="¿Borrar esta conclusión?" className="no-print">
-      <SubmitButton className="btn btn-danger">
-        Borrar<span className="sr-only"> esta conclusión</span>
-      </SubmitButton>
-    </ActionForm>
+    <DeleteButton action={deleteFinding.bind(null, id)} confirm="¿Borrar esta conclusión?" target="esta conclusión" className="no-print">
+      Borrar
+    </DeleteButton>
   );
 }
 

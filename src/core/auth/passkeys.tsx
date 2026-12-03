@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/shared/supabase/browser";
+import { DeleteIcon } from "@/shared/ui/icons";
 import { authMessage } from "./messages";
 
 type Passkey = { id: string; friendly_name?: string; created_at: string; last_used_at?: string };
@@ -47,6 +48,7 @@ export function Passkeys() {
               </tr>
             </thead>
             <tbody>
+              {/* Not a DeleteButton: it calls Supabase Auth from the browser, not a server action, so it asks here. */}
               {passkeys.map((p) => (
                 <tr key={p.id}>
                   <td>{p.friendly_name || "Passkey"}</td>
@@ -58,10 +60,13 @@ export function Passkeys() {
                       disabled={pending}
                       aria-label={`Borrar ${p.friendly_name || "passkey"} (creada ${when(p.created_at)})`}
                       onClick={() =>
-                        window.confirm(`¿Borrar ${p.friendly_name || "la passkey"} creada el ${when(p.created_at)}?`) &&
+                        window.confirm(
+                          `¿Borrar la passkey ${p.friendly_name ? `«${p.friendly_name}» ` : ""}creada el ${when(p.created_at)}? Ya no podrás entrar con ella.`,
+                        ) &&
                         run(() => createClient().auth.passkey.delete({ passkeyId: p.id }))
                       }
                     >
+                      <DeleteIcon />
                       Borrar
                     </button>
                   </td>

@@ -36,6 +36,7 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 - Estructura en [docs/architecture.md](docs/architecture.md#frontend): `core/` (núcleo común), `modules/<tipo>/` (alimentos) y `shared/`. Nada específico del chocolate en el código.
 - Estilos: solo los tokens de `src/app/globals.css`, que salen de [docs/design/DESIGN.md](docs/design/DESIGN.md) (`text-on-surface-variant`, `bg-surface-container-low`, `badge`…). La paleta por defecto de Tailwind está desactivada: una clase como `text-gray-600` no pinta nada. Un color nuevo se añade primero al `DESIGN.md`, con su pareja oscura.
 - Tablas: dentro de `.table-scroll`, y cada `<td>` con `data-label` = su columna, salvo la celda que identifica la fila (título de la tarjeta en el móvil) y la de acciones.
+- Borrar o quitar algo se hace siempre con `DeleteButton` (`src/shared/ui/form.tsx`): obliga a escribir la pregunta de confirmación y da a todos el mismo aspecto. La única excepción son las passkeys, que se borran desde el navegador y preguntan con su propio `confirm`.
 - Iconos: solo los de `src/shared/ui/icons.tsx` (lucide-react). Un icono nuevo se añade ahí, con el nombre de lo que significa en la app; nunca se importa lucide en otro sitio.
 - Antes de usar una API de Next.js, lee su guía en `node_modules/next/dist/docs/`: esta versión cambia APIs y convenciones (`proxy.ts` en vez de `middleware.ts`, `refresh()`, TypeScript 7 con el CLI).
 - Cada página y cada Server Action empieza con `requireUser()`. Valida con Zod en el servidor (`src/shared/forms.ts`). No uses la clave secreta en la app.
@@ -125,3 +126,13 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 ### PostgreSQL
 
 - Una función que escribe, llamada en un `WHERE` (`where id = f()`), se ejecuta una vez por fila. En los tests, llámala una sola vez con `select set_config('test.x', f()::text, true)` y lee `current_setting('test.x')` (ver `supabase/tests/domain_rules.sql`).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

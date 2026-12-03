@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { date, label, missing, money, num, signed } from "@/shared/format";
 import { displayName, sessionClaims } from "@/core/auth/user";
 import { requireUser } from "@/shared/supabase/server";
-import { ActionForm, SubmitButton } from "@/shared/ui/form";
+import { ActionForm, DeleteButton, SubmitButton } from "@/shared/ui/form";
 import { CompareIcon } from "@/shared/ui/icons";
 import { PrintButton } from "@/shared/ui/print-button";
 import { StatTile, trendOf } from "@/shared/ui/stat-tile";
@@ -151,13 +151,13 @@ export default async function ExperimentPage({ params }: Props) {
               <SubmitButton>Guardar</SubmitButton>
             </div>
           </ActionForm>
-          <ActionForm
+          <DeleteButton
             action={deleteExperiment.bind(null, e.id, projectId)}
             className="danger-zone"
-            confirm="¿Borrar este experimento? Se borran sus evaluaciones sensoriales; sus conclusiones se conservan, sin experimento."
+            confirm="¿Borrar este experimento? También se borran las notas de sus evaluadores; sus conclusiones se conservan, sin experimento."
           >
-            <SubmitButton className="btn btn-danger">Borrar experimento</SubmitButton>
-          </ActionForm>
+            Borrar experimento
+          </DeleteButton>
         </details>
       </div>
     </article>

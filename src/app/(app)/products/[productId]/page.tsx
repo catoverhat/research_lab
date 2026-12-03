@@ -7,7 +7,7 @@ import { TimeLine } from "@/shared/charts/time-line";
 import { productInUse } from "@/core/products/schema";
 import { dash, date, money, productLabel, text, today, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
-import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
+import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
 
 export const metadata = { title: "Producto" };
 
@@ -148,13 +148,13 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
             <SubmitButton>Guardar</SubmitButton>
           </div>
         </ActionForm>
-        <ActionForm
+        <DeleteButton
           action={deleteProduct.bind(null, p.id)}
           className="danger-zone"
-          confirm="¿Borrar este producto? Se borrarán también su historial de precios y su ficha nutricional."
+          confirm="¿Borrar este producto? También se borran su historial de precios y su ficha nutricional."
         >
-          <SubmitButton className="btn btn-danger">Borrar producto</SubmitButton>
-        </ActionForm>
+          Borrar producto
+        </DeleteButton>
       </details>
     </>
   );

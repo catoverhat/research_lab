@@ -14,6 +14,7 @@ import {
 } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/shared/forms";
+import { DeleteIcon } from "./icons";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -174,6 +175,37 @@ export function ChoiceField({
         </small>
       )}
     </fieldset>
+  );
+}
+
+/**
+ * The one way to delete: it always asks first (`confirm` is required), looks the same everywhere
+ * and, when the label alone does not say what goes ("Borrar" in a list), names it for screen readers.
+ */
+export function DeleteButton({
+  action,
+  confirm,
+  children,
+  target,
+  className,
+}: {
+  action: Action;
+  /** The question asked before deleting: what goes and what it takes with it. */
+  confirm: string;
+  /** The visible label ("Borrar producto", "Quitar"). */
+  children: string;
+  /** What is deleted, read after the label by screen readers ("las notas de Ana"). */
+  target?: string;
+  className?: string;
+}) {
+  return (
+    <ActionForm action={action} confirm={confirm} className={className}>
+      <SubmitButton className="btn btn-danger">
+        <DeleteIcon />
+        {children}
+        {target && <span className="sr-only"> {target}</span>}
+      </SubmitButton>
+    </ActionForm>
   );
 }
 

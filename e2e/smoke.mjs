@@ -54,7 +54,12 @@ const page = await browser.newPage();
 const problems = [];
 page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
 page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
-page.on("dialog", (d) => d.accept());
+// Every confirmation is accepted and kept: at the end, each kind of delete must have asked first.
+const dialogs = [];
+page.on("dialog", (d) => {
+  dialogs.push(d.message());
+  d.accept();
+});
 
 const cdp = await page.createCDPSession();
 await cdp.send("WebAuthn.enable");
@@ -562,6 +567,18 @@ await phone(async () => {
   await nav(() => page.click("#menu-movil button[type=submit]"));
   assert.equal(new URL(page.url()).pathname, "/login");
 });
+
+step("every delete asked before deleting");
+for (const [what, question] of [
+  ["product", /^¿Borrar este producto\?/],
+  ["ingredient", /^¿Quitar .+ de la receta\?$/],
+  ["recipe version", /^¿Borrar esta versión de la receta\?/],
+  ["experiment", /^¿Borrar este experimento\?/],
+  ["an evaluator's scores", /^¿Borrar todas las notas de .+ en este experimento\?$/],
+  ["conclusion", /^¿Borrar esta conclusión\?$/],
+  ["passkey", /^¿Borrar la passkey .*creada el .+ Ya no podrás entrar con ella\.$/],
+])
+  assert.ok(dialogs.some((m) => question.test(m)), `deleting a ${what} asks first`);
 
 await browser.close();
 const relevant = problems.filter((p) => !/turnstile|challenges\.cloudflare|Private Access Token|status of 401/i.test(p));
