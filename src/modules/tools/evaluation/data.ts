@@ -5,11 +5,11 @@ export async function loadEvaluation(supabase: Client, projectId: string, evalua
   const [evaluationRes, summaryRes, checksRes, findingsRes, projectRes] = await Promise.all([
     supabase
       .from("tool_evaluations")
-      .select("*, tools(name, kind, repo_url, license, maintainer), workspaces(name), baseline:tool_evaluations!baseline_evaluation_id(id, revision, evaluated_on)")
+      .select("*, tools(name, kind, repo_url, license, maintainer), workspaces(name), baseline:baseline_evaluation_id(id, revision, evaluated_on)")
       .eq("id", evaluationId)
       .eq("project_id", projectId)
       .maybeSingle()
-      // A self-reference is typed as a list, but PostgREST returns the one row (many-to-one).
+      // Embedding by the FK column is many-to-one (one row or null); by table name a self-reference would return the inverse list.
       .overrideTypes<{ baseline: { id: string; revision: string | null; evaluated_on: string | null } | null }, { merge: true }>(),
     supabase.from("v_tool_evaluation_summary").select("*").eq("evaluation_id", evaluationId).maybeSingle(),
     supabase

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Constants } from "@/shared/database/database.types";
 import { evidenceLevel } from "@/core/findings/schema";
-import { date, label, missing, text, today } from "@/shared/format";
+import { date, label, text, today } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
 import { badgeClass } from "@/shared/ui/badge";
 import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
@@ -89,7 +89,7 @@ export default async function EvaluationPage({ params }: Props) {
         <blockquote aria-label="Pregunta" className="rounded-md border border-outline-variant bg-surface-container-low p-4 text-base">«{e.question}»</blockquote>
       </header>
 
-      <section aria-label="Resumen de la evaluación" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Resumen de la evaluación" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label="Recomendación"
           value={
@@ -116,12 +116,12 @@ export default async function EvaluationPage({ params }: Props) {
         />
         <StatTile
           label="Cobertura"
-          value={withoutCheck == null ? "—" : `${criteriaCount - withoutCheck} de ${criteriaCount} criterios`}
+          value={withoutCheck == null ? "—" : <span className="font-sans tabular-nums">{criteriaCount - withoutCheck} de {criteriaCount}</span>}
           detail={
             withoutCheck == null ? undefined : withoutCheck > 0 ? (
-              <span className="text-warning">{missing(withoutCheck, "criterio")}</span>
+              <span className="text-warning">criterios · {withoutCheck} sin comprobar</span>
             ) : (
-              "Completa"
+              "criterios · Completa"
             )
           }
         />
@@ -131,7 +131,7 @@ export default async function EvaluationPage({ params }: Props) {
         <h2 id="ficha">Ficha</h2>
         <dl className="grid gap-4 md:grid-cols-2">
           <Fact name="Ámbito">
-            <span className="font-mono">{e.workspaces?.name ?? "Global"}</span>
+            {e.workspaces?.name ?? "Global"}
           </Fact>
           <Fact name="Revisión">{e.revision ? <code className="break-all">{e.revision}</code> : "—"}</Fact>
           <Fact name="Fecha">
@@ -139,8 +139,14 @@ export default async function EvaluationPage({ params }: Props) {
           </Fact>
           <Fact name="Evaluación anterior">
             {previous ? (
-              <Link href={`/projects/${projectId}/evaluations/${previous.id}`} className="font-mono">
-                {shortRevision(e.revision) ?? "—"} → {shortRevision(previous.revision) ?? "—"} · {date(previous.evaluated_on)}
+              <Link href={`/projects/${projectId}/evaluations/${previous.id}`}>
+                {previous.evaluated_on ? `Evaluación del ${date(previous.evaluated_on)}` : "Evaluación anterior"}
+                {previous.revision && (
+                  <>
+                    {" "}
+                    (<code className="font-mono">{shortRevision(previous.revision)}</code>)
+                  </>
+                )}
               </Link>
             ) : (
               "—"
@@ -169,10 +175,13 @@ export default async function EvaluationPage({ params }: Props) {
                   <Options labels={recommendation} />
                 </select>
               </Field>
-              <Field label="Fecha de la decisión" name="decided_on" hint="La fecha solo se guarda con una decisión.">
-                <input type="date" name="decided_on" required defaultValue={e.decided_on ?? today()} />
+              <Field label="Fecha de la decisión" name="decided_on">
+                <input type="date" name="decided_on" required defaultValue={e.decided_on ?? today()} aria-describedby="decided-on-hint" />
               </Field>
               <SubmitButton className="btn self-end">Guardar decisión</SubmitButton>
+              <p id="decided-on-hint" className="muted basis-full">
+                La fecha solo se guarda con una decisión.
+              </p>
             </ActionForm>
           )}
         </section>
@@ -186,12 +195,12 @@ export default async function EvaluationPage({ params }: Props) {
               <h3>
                 {i + 1}. {criterion[g.criterion]}
               </h3>
-              <span className="text-xs text-on-surface-variant">{criterionSummary(g.checks)}</span>
+              <span className="text-sm text-on-surface-variant">{criterionSummary(g.checks)}</span>
             </div>
             {g.checks.length > 0 && (
               <ul className="divide-y divide-outline-variant border-t border-outline-variant">
                 {g.checks.map((c) => (
-                  <li key={c.id} className="criterion grid gap-2 py-3 md:grid-cols-[150px_1fr]">
+                  <li key={c.id} className="criterion grid gap-2 py-3 last:pb-0 md:grid-cols-[150px_1fr]">
                     <div>
                       <span className={badgeClass(c.result)}>{c.result ? label(checkResult, c.result) : "Sin determinar"}</span>
                     </div>
@@ -200,7 +209,7 @@ export default async function EvaluationPage({ params }: Props) {
                       <p>{c.statement}</p>
                       {c.evidence && (
                         <p>
-                          <code className="break-all font-mono text-xs text-on-surface-variant">{c.evidence}</code>
+                          <code className="break-words font-mono text-xs text-on-surface-variant">{c.evidence}</code>
                         </p>
                       )}
                       {c.tools && <p className="text-sm text-on-surface-variant">Se solapa con: {c.tools.name}</p>}

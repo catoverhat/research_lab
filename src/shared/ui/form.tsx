@@ -97,7 +97,8 @@ export function Field({
   const errors = useContext(FieldErrors)?.[name];
   const id = useId();
   // The label names the control; hint and error describe it (outside the label, so they are read once).
-  const describedBy = [hint && `${id}-hint`, errors && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  const own = isValidElement<Record<string, unknown>>(children) ? children.props["aria-describedby"] : undefined;
+  const describedBy = [own, hint && `${id}-hint`, errors && `${id}-error`].filter(Boolean).join(" ") || undefined;
   const control = isValidElement<Record<string, unknown>>(children)
     ? cloneElement(children, { id, "aria-describedby": describedBy, "aria-invalid": errors ? true : undefined })
     : children;

@@ -69,8 +69,18 @@ await cdp.send("WebAuthn.addVirtualAuthenticator", {
 
 const step = (name) => console.log(`- ${name}`);
 // E2E_SCREENSHOTS=<dir> saves full-page screenshots of the report, comparator and price chart.
-const screenshot = async (name) =>
-  process.env.E2E_SCREENSHOTS && page.screenshot({ path: join(process.env.E2E_SCREENSHOTS, `${name}.png`), fullPage: true });
+// Desktop shots are taken at 1280px wide (a phone() shot keeps its 390px); the viewport is restored after.
+const screenshot = async (name) => {
+  if (!process.env.E2E_SCREENSHOTS) return;
+  const viewport = page.viewport() ?? { width: 800, height: 600 };
+  const widen = viewport.width > 500;
+  if (widen) await page.setViewport({ width: 1280, height: 900 });
+  try {
+    await page.screenshot({ path: join(process.env.E2E_SCREENSHOTS, `${name}.png`), fullPage: true });
+  } finally {
+    if (widen) await page.setViewport(viewport);
+  }
+};
 // Loads the page at phone width (390px) as a phone would, checks nothing scrolls sideways, runs fn,
 // then reloads at the previous size: card tables, the phone chart geometry.
 const phone = async (fn) => {
@@ -519,6 +529,8 @@ step("tools project: evaluations, inventory, the 8 criteria and the user's decis
 await page.goto(BASE, { waitUntil: "networkidle0" });
 await openProjectOfType("Herramientas");
 assert.equal(await page.$("#recetas"), null, "a tools project has no recipes");
+await screenshot("tools-project");
+await phone(() => screenshot("tools-project-movil"));
 assert.ok((await page.$$eval("#evaluaciones tbody tr", (r) => r.length)) > 0, "the project lists its evaluations");
 assert.ok((await page.$$eval("#inventario tbody tr", (r) => r.length)) > 0, "the inventory lists what is in use");
 const evaluationLink = await page.evaluateHandle(() =>
@@ -558,7 +570,14 @@ await post(() => clickButton("Guardar decisión"));
 await waitText("Guardado.");
 await page.reload({ waitUntil: "networkidle0" });
 assert.equal(await page.$eval('[name="decision"]', (s) => s.value), originalDecision, "the original decision is restored");
-await phone(() => screenshot("evaluation-movil"));
+await screenshot("tool-evaluation");
+await phone(() => screenshot("tool-evaluation-movil"));
+await page.click(toggle);
+await page.reload({ waitUntil: "networkidle0" });
+await settled();
+await screenshot("tool-evaluation-dark");
+await page.click(toggle);
+assert.equal(await isDark(), false);
 
 step("clean up: verdict, conclusion and the reference's scores");
 await page.goto(experimentUrl, { waitUntil: "networkidle0" });

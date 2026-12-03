@@ -25,14 +25,13 @@ function breakdown(c: Counts, always: boolean) {
 /** "3 a favor · 6 en contra · 1 bloquea" (the figure under the total). */
 export const checksBreakdown = (s: Counts) => breakdown(s, true).join(" · ");
 
-/** "9 comprobaciones · 3 a favor · 6 en contra". */
-export const checksSummary = (s: Counts & { checks: number | null }) =>
-  [`${s.checks ?? 0} ${s.checks === 1 ? "comprobación" : "comprobaciones"}`, ...breakdown(s, true)].join(" · ");
+/** "9 · 3 a favor · 6 en contra" (the table's column is already titled «Comprobaciones»). */
+export const checksSummary = (s: Counts & { checks: number | null }) => [`${s.checks ?? 0}`, ...breakdown(s, true)].join(" · ");
 
-/** One criterion's line: "2 · 1 a favor · 1 en contra", or "Sin comprobar" when nothing was checked. */
+/** One criterion's line: "2 comprobaciones · 1 a favor · 1 en contra", or "Sin comprobar" when nothing was checked. */
 export function criterionSummary(checks: { result: string | null }[]) {
   if (checks.length === 0) return "Sin comprobar";
   const count = (result: string | null) => checks.filter((c) => c.result === result).length;
   const counts = { favorable: count("favorable"), unfavorable: count("unfavorable"), blocking: count("blocking"), undetermined: count(null) };
-  return [`${checks.length}`, ...breakdown(counts, false)].join(" · ");
+  return [`${checks.length} ${checks.length === 1 ? "comprobación" : "comprobaciones"}`, ...breakdown(counts, false)].join(" · ");
 }

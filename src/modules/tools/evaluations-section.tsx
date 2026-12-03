@@ -1,9 +1,12 @@
 import Link from "next/link";
-import { date, label, missing } from "@/shared/format";
+import { Constants } from "@/shared/database/database.types";
+import { date, label } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { badgeClass } from "@/shared/ui/badge";
 import { checksSummary, shortRevision } from "./checks";
 import { evaluationStatus, recommendation } from "./schema";
+
+const criteriaCount = Constants.public.Enums.tool_criterion.length;
 
 export async function EvaluationsSection({ supabase, projectId }: { supabase: Client; projectId: string }) {
   const evaluations = must(
@@ -42,14 +45,14 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
             <tbody>
               {evaluations.map((e) => (
                 <tr key={e.evaluation_id}>
-                  <td>
+                  <td className="whitespace-nowrap">
                     <Link href={`/projects/${projectId}/evaluations/${e.evaluation_id}`}>{e.tool_name}</Link>
                   </td>
                   <td data-label="Ámbito">{e.workspace_name ?? "Global"}</td>
-                  <td data-label="Revisión" title={e.revision ?? undefined} className="font-mono text-xs tabular-nums">
-                    {shortRevision(e.revision) ?? "—"}
+                  <td data-label="Revisión" title={e.revision ?? undefined}>
+                    {e.revision ? <code className="font-mono text-xs">{shortRevision(e.revision)}</code> : "—"}
                   </td>
-                  <td data-label="Fecha" className="font-mono text-xs tabular-nums">{date(e.evaluated_on)}</td>
+                  <td data-label="Fecha">{e.evaluated_on ? <span className="font-mono text-xs tabular-nums">{date(e.evaluated_on)}</span> : "—"}</td>
                   <td data-label="Estado">
                     <span className={badgeClass(e.status)}>{label(evaluationStatus, e.status)}</span>
                   </td>
@@ -65,11 +68,11 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
                       "—"
                     )}
                   </td>
-                  <td data-label="Comprobaciones" className="font-mono text-xs tabular-nums">
+                  <td data-label="Comprobaciones" className="whitespace-nowrap text-sm">
                     {e.status === "planned" ? "—" : checksSummary(e)}
                   </td>
-                  <td data-label="Cobertura" className={e.criteria_without_check ? "text-sm text-warning" : "text-sm"}>
-                    {e.criteria_without_check == null ? "—" : e.criteria_without_check ? missing(e.criteria_without_check, "criterio") : "Completa"}
+                  <td data-label="Cobertura" className={`whitespace-nowrap text-sm tabular-nums ${e.criteria_without_check ? "text-warning" : ""}`}>
+                    {e.criteria_without_check == null ? "—" : `${criteriaCount - e.criteria_without_check} de ${criteriaCount}`}
                   </td>
                 </tr>
               ))}
