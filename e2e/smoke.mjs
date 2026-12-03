@@ -262,7 +262,15 @@ await nav(() => page.click('a[href*="/formulations/"]'));
 await waitText("cantidades y productos congelados");
 const frozenIngredients = await page.$$eval("section:first-of-type tbody tr", (r) => r.length);
 assert.equal(await page.$('[name="product_id"]'), null, "no add-ingredient form when frozen");
-assert.equal(await page.$eval('tbody [name="quantity"]', (e) => e.readOnly), true);
+assert.equal(await page.$('tbody input[name="quantity"]:not([type="hidden"])'), null, "a frozen quantity is text, not a field");
+await phone(async () => {
+  assert.equal(
+    await page.$eval('section:first-of-type tbody tr:first-child label[for^="notes-"]', (l) => l.checkVisibility()),
+    true,
+    "on a phone each ingredient card names its notes field",
+  );
+  await screenshot("recipe-frozen-movil");
+});
 
 step("ingredient notes stay editable on a frozen recipe");
 const noteForm = 'section:first-of-type tbody tr:first-child form';

@@ -1,8 +1,11 @@
 "use client";
 
-export function PrintButton({ children = "Imprimir" }: { children?: string }) {
+import { PrintIcon } from "./icons";
+
+export function PrintButton({ children = "Imprimir", className = "btn btn-secondary" }: { children?: string; className?: string }) {
   return (
-    <button type="button" className="btn btn-secondary no-print" onClick={() => window.print()}>
+    <button type="button" className={`${className} no-print`} onClick={() => window.print()}>
+      <PrintIcon />
       {children}
     </button>
   );

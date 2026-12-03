@@ -3,6 +3,7 @@ import { badgeClass } from "@/shared/ui/badge";
 import type { ReactNode } from "react";
 import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
 import { DotScale } from "@/shared/charts/dot-scale";
+import { LockIcon } from "@/shared/ui/icons";
 import { dash, date, label, missing, money, num, percent, productLabel, signed, text, unitLabel } from "@/shared/format";
 import { experimentStatus, isRecorded } from "../schema";
 import { attributeLabel, scaleName, scaleNote, scaleRange, scoreText, type Scale } from "../sensory";
@@ -115,11 +116,14 @@ export function MethodSection({ r, projectId }: { r: ExperimentReport; projectId
   return (
     <Section n={3} title="Materiales y método">
       {isRecorded(r.experiment.status) && (
-        <p className="notice">
-          La composición quedó congelada al registrar el experimento: un cambio se hace en una versión nueva de la receta.{" "}
-          <Link href={`/projects/${projectId}/formulations/${f.id}`} className="no-print">
-            Ver la receta
-          </Link>
+        <p className="notice flex items-start gap-2">
+          <LockIcon className="mt-0.5 text-primary" />
+          <span>
+            La composición quedó congelada al registrar el experimento: un cambio se hace en una versión nueva de la receta.{" "}
+            <Link href={`/projects/${projectId}/formulations/${f.id}`} className="no-print">
+              Ver la receta
+            </Link>
+          </span>
         </p>
       )}
       <div className="table-scroll">

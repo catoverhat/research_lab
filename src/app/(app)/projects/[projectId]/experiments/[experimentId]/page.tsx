@@ -5,6 +5,7 @@ import { date, label, missing, money, num, signed } from "@/shared/format";
 import { displayName, sessionClaims } from "@/core/auth/user";
 import { requireUser } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
+import { CompareIcon } from "@/shared/ui/icons";
 import { PrintButton } from "@/shared/ui/print-button";
 import { StatTile, trendOf } from "@/shared/ui/stat-tile";
 import { deleteExperiment, updateExperiment } from "@/modules/food/experiments/actions";
@@ -76,11 +77,13 @@ export default async function ExperimentPage({ params }: Props) {
           {f.name && <p className="text-on-surface-variant">{f.name}</p>}
           <p className="muted">Proyecto: {r.projectTitle}</p>
         </div>
-        <div className="no-print flex flex-wrap gap-2">
+        {/* Two equal buttons across the phone; side by side with the title on wider screens. */}
+        <div className="no-print grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <Link href={compareHref} className="btn btn-secondary no-underline">
+            <CompareIcon />
             Comparar
           </Link>
-          <PrintButton />
+          <PrintButton className="btn" />
         </div>
       </header>
 

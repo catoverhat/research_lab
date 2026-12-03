@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { date, label, num, productLabel, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
 import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
+import { DeleteIcon, LockIcon, NewVersionIcon, SaveIcon } from "@/shared/ui/icons";
 import { experimentStatus, isRecorded } from "@/modules/food/experiments/schema";
 import {
   addIngredient,
@@ -29,6 +30,9 @@ const nutrients = [
 ] as const;
 
 export const metadata = { title: "Receta" };
+
+// A field's own label on a phone card; hidden on wider screens, where the column header names it.
+const rowLabel = "min-w-20 shrink-0 text-xs font-semibold text-on-surface-variant sm:sr-only";
 
 export default async function FormulationPage({
   params,
@@ -82,9 +86,15 @@ export default async function FormulationPage({
         <h2>Ingredientes</h2>
         {frozen && (
           <div className="notice flex flex-wrap items-center justify-between gap-3">
-            <span>Tiene experimentos realizados: cantidades y productos congelados. Las notas siguen editables.</span>
+            <p className="flex items-start gap-2">
+              <LockIcon className="mt-0.5 text-primary" />
+              <span>Tiene experimentos realizados: cantidades y productos congelados. Las notas siguen editables.</span>
+            </p>
             <ActionForm action={createVersion.bind(null, f.id, projectId)}>
-              <SubmitButton className="btn btn-secondary">Crear versión nueva</SubmitButton>
+              <SubmitButton className="btn btn-secondary">
+                <NewVersionIcon />
+                Crear versión nueva
+              </SubmitButton>
             </ActionForm>
           </div>
         )}
@@ -95,36 +105,68 @@ export default async function FormulationPage({
                 <th>Producto</th>
                 <th className="w-32">Cantidad</th>
                 <th>Notas</th>
-                <th />
+                <th>
+                  <span className="sr-only">Acciones</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {must(ingredients).map((i) => {
                 const name = i.products ? productLabel(i.products) : "";
+                const unit = unitLabel(i.products?.unit);
                 return (
                   <tr key={i.id}>
                     <td>{name}</td>
+                    {/* One form per ingredient across the columns. On a phone the card has no column
+                        headers, so each field shows its own label; on wider screens the header names them. */}
                     <td colSpan={3}>
-                      <ActionForm action={updateIngredient.bind(null, i.id)} className="flex flex-wrap items-start gap-2">
-                        <div className="flex w-32 shrink-0 items-center gap-1">
-                          <input
-                            name="quantity"
-                            type="number"
-                            step="any"
-                            min="0"
-                            required
-                            aria-label={`Cantidad de ${name}`}
-                            defaultValue={i.quantity}
-                            readOnly={frozen}
-                          />
-                          <span className="muted">{unitLabel(i.products?.unit)}</span>
+                      <ActionForm action={updateIngredient.bind(null, i.id)} className="grid gap-2 sm:flex sm:flex-wrap sm:items-start">
+                        <div className="flex min-h-11 items-center gap-2 sm:w-32 sm:shrink-0">
+                          {frozen ? (
+                            <>
+                              <span className={rowLabel}>Cantidad</span>
+                              {/* Sent unchanged: the database keeps a frozen quantity as it is. */}
+                              <input type="hidden" name="quantity" value={i.quantity} />
+                              <span className="tabular-nums">
+                                {num(i.quantity)} {unit}
+                              </span>
+                              <LockIcon className="text-on-surface-variant" />
+                              <span className="text-xs text-on-surface-variant">congelada</span>
+                            </>
+                          ) : (
+                            <>
+                              <label htmlFor={`quantity-${i.id}`} className={rowLabel}>
+                                Cantidad<span className="sr-only"> de {name}</span>
+                              </label>
+                              <input id={`quantity-${i.id}`} name="quantity" type="number" step="any" min="0" required defaultValue={i.quantity} />
+                              <span className="muted">{unit}</span>
+                            </>
+                          )}
                         </div>
-                        <textarea name="notes" rows={1} className="min-w-40 flex-1" aria-label={`Notas de ${name}`} defaultValue={i.notes ?? ""} />
-                        <SubmitButton className="btn btn-secondary">{frozen ? "Guardar notas" : "Guardar"}</SubmitButton>
+                        <div className="grid gap-1 sm:min-w-40 sm:flex-1">
+                          <label htmlFor={`notes-${i.id}`} className={rowLabel}>
+                            Notas<span className="sr-only"> de {name}</span>
+                          </label>
+                          <textarea
+                            id={`notes-${i.id}`}
+                            name="notes"
+                            rows={2}
+                            placeholder="Marca, medición, sustituciones…"
+                            defaultValue={i.notes ?? ""}
+                          />
+                        </div>
+                        <SubmitButton className="btn btn-secondary justify-self-start">
+                          <SaveIcon />
+                          {frozen ? "Guardar notas" : "Guardar"}
+                          <span className="sr-only"> de {name}</span>
+                        </SubmitButton>
                       </ActionForm>
                       {!frozen && (
                         <ActionForm action={removeIngredient.bind(null, i.id)} confirm={`¿Quitar ${name} de la receta?`}>
-                          <SubmitButton className="btn btn-danger mt-1">Quitar</SubmitButton>
+                          <SubmitButton className="btn btn-danger mt-2">
+                            <DeleteIcon />
+                            Quitar<span className="sr-only"> {name}</span>
+                          </SubmitButton>
                         </ActionForm>
                       )}
                     </td>
@@ -174,7 +216,7 @@ export default async function FormulationPage({
           )}
         </p>
         <p className="muted">
-          {f.servings ? `${num(f.servings)} raciones` : "Raciones sin indicar: nutrición del lote completo"}
+          {f.servings ? `${num(f.servings)} ${f.servings === 1 ? "ración" : "raciones"}` : "Raciones sin indicar: nutrición del lote completo"}
           {f.serving_size && ` de ${num(f.serving_size)} ${unitLabel(f.serving_unit)}`}
         </p>
         {n && (
