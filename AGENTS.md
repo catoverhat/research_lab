@@ -23,7 +23,7 @@ Principios tomados de [ub-mode](https://github.com/unclebob/ub-mode) que este pr
 - Para una regla nueva de la base, escribe antes el test pgTAP y míralo fallar por la razón esperada.
 - Prueba el comportamiento que ve la persona usuaria, no la implementación.
 - Arregla la causa, no el síntoma.
-- Cada commit dice por qué, qué cambió y cómo se comprobó (una línea `Verificado:` con los tests y comprobaciones que se ejecutaron).
+- El agente no hace commit ni push (decidido por el usuario el 2026-12-02). Deja los cambios sin confirmar para que el usuario los revise en git. Al terminar, propone el mensaje de commit: por qué, qué cambió y una línea `Verificado:` con los tests y comprobaciones que se ejecutaron. El usuario hace el commit y decide cuándo publicar.
 
 ## Alcance actual
 
@@ -41,7 +41,7 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 - Antes de usar una API de Next.js, lee su guía en `node_modules/next/dist/docs/`: esta versión cambia APIs y convenciones (`proxy.ts` en vez de `middleware.ts`, `refresh()`, TypeScript 7 con el CLI).
 - Cada página y cada Server Action empieza con `requireUser()`. Valida con Zod en el servidor (`src/shared/forms.ts`). No uses la clave secreta en la app.
 - Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm test` y `pnpm build`. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.
-- Antes de hacer commit de cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer`. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
+- Antes de entregar cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer`. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
 
 ## Reglas de datos
 
@@ -71,9 +71,9 @@ Antes de cambiar algo de Supabase, consulta la documentación oficial: https://s
   2. `pnpm supabase:db:reset:local`
   3. Tests de RLS, con casos permitidos y denegados, en `supabase/tests/`; ejecuta `pnpm supabase:test:local`
   4. `pnpm supabase:types`, luego `pnpm typecheck` y los tests
-  5. Commit
+  5. Dejar los cambios sin commit y proponer el mensaje. El usuario los revisa y hace el commit.
   6. `pnpm supabase:db:push:dry-run`
-  7. Aprobación explícita del usuario
+  7. Aprobación explícita del usuario, con la migración ya confirmada en git
   8. `pnpm exec supabase db push --remote` (a propósito, no tiene alias). Sin terminal interactiva, el CLI exige `--yes`; úsalo solo después del paso 7.
   9. `pnpm supabase:migrations:list` y `pnpm supabase:types:remote`. El generador remoto es de otra versión: cambia el formato, añade `__InternalSupabase` y marca nullable todas las columnas de las vistas. Si las tablas coinciden, vuelve a los tipos locales con `git checkout -- src/shared/database/database.types.ts`.
 - Prohibido salvo que el usuario lo pida: `db reset --remote`, `db push --include-seed`, `migration repair`.
