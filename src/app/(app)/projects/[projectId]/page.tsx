@@ -10,6 +10,8 @@ import { must, requireUser } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { ExperimentsSection } from "@/modules/food/experiments/experiments-section";
 import { FormulationsSection } from "@/modules/food/formulations/formulations-section";
+import { EvaluationsSection } from "@/modules/tools/evaluations-section";
+import { InventorySection } from "@/modules/tools/inventory-section";
 
 export const metadata = { title: "Proyecto" };
 
@@ -41,9 +43,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
         </ActionForm>
       </details>
       <EvidenceSection supabase={supabase} projectId={project.id} />
-      {/* Food module. Other research types will show their own sections here. */}
-      <FormulationsSection supabase={supabase} projectId={project.id} />
-      <ExperimentsSection supabase={supabase} projectId={project.id} />
+      {/* Each research type shows its own sections here: tools (evaluations, inventory) or food (recipes, experiments). */}
+      {project.module === "tools" ? (
+        <>
+          <EvaluationsSection supabase={supabase} projectId={project.id} />
+          <InventorySection supabase={supabase} />
+        </>
+      ) : (
+        <>
+          <FormulationsSection supabase={supabase} projectId={project.id} />
+          <ExperimentsSection supabase={supabase} projectId={project.id} />
+        </>
+      )}
     </>
   );
 }

@@ -4,11 +4,11 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { dbError, type FormState, parseForm } from "@/shared/forms";
 import { requireUser } from "@/shared/supabase/server";
-import { projectSchema } from "./schema";
+import { newProjectSchema, projectSchema } from "./schema";
 
 export async function createProject(_: FormState, formData: FormData): Promise<FormState> {
   const supabase = await requireUser();
-  const { data, state } = parseForm(projectSchema, formData);
+  const { data, state } = parseForm(newProjectSchema, formData);
   if (state) return state;
 
   const { data: row, error } = await supabase.from("research_projects").insert(data).select("id").single();

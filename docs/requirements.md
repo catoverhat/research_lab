@@ -20,8 +20,8 @@ Plataforma de investigación para decidir con evidencia, con un núcleo común y
 | RF-12 | Comparaciones sensoriales y nutricionales entre formulaciones | `v_sensory_comparison`, `v_formulation_nutrition` |
 | RF-13 | Exportar todo el contexto de un proyecto en JSON para una IA | `v_research_context` |
 | RF-14 | Dashboard, CRUD, gráficas e informes PDF | CRUD: fase 3 (`src/`). Dashboard, gráficas y PDF: fases 4–6 (pendiente) |
-| RF-15 | Validar herramientas y dependencias frente a lo que ya se usa, con comprobaciones trazables (criterio, resultado, base y evidencia), una recomendación y la decisión de la persona usuaria | `workspaces`, `tools`, `tool_evaluations`, `tool_checks`, `v_tool_evaluation_summary`. Base de datos hecha; pantallas pendientes |
-| RF-16 | Inventario de lo que se usa y dónde, global o por repositorio | `tool_adoptions`, `v_tool_inventory`. Base de datos hecha; pantallas pendientes |
+| RF-15 | Validar herramientas y dependencias frente a lo que ya se usa, con comprobaciones trazables (criterio, resultado, base y evidencia), una recomendación y la decisión de la persona usuaria | `workspaces`, `tools`, `tool_evaluations`, `tool_checks`, `v_tool_evaluation_summary`. Base de datos y pantallas hechas (lista, informe y decisión); herramientas y comprobaciones se registran por scripts |
+| RF-16 | Inventario de lo que se usa y dónde, global o por repositorio | `tool_adoptions`, `v_tool_inventory`. Base de datos y pantalla hechas; las adopciones se registran por scripts |
 
 ## No funcionales
 

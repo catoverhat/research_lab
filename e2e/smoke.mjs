@@ -247,7 +247,16 @@ await phone(async () => {
 // --- Project, formulations, experiments ---------------------------------------------------
 step("project page lists formulations and experiments");
 await page.goto(BASE, { waitUntil: "networkidle0" });
-await nav(() => page.click('tbody a[href^="/projects/"]'));
+// The project list has a «Tipo» column: open the food project, whatever the order.
+const openProjectOfType = async (type) => {
+  const link = await page.evaluateHandle(
+    (t) => [...document.querySelectorAll("tbody tr")].find((r) => r.querySelector('td[data-label="Tipo"]')?.innerText === t)?.querySelector("a"),
+    type,
+  );
+  assert.ok(await link.evaluate((a) => !!a), `a project of type ${type}`);
+  await nav(() => link.click());
+};
+await openProjectOfType("Alimentos");
 const projectUrl = page.url();
 const recipeRows = await page.$$eval("#recetas tbody tr", (r) => r.length);
 const experimentRows = await page.$$eval("#experimentos tbody tr", (r) => r.length);
@@ -504,6 +513,38 @@ await page.click(toggle);
 await settled();
 await screenshot("compare-dark");
 await page.click(toggle);
+
+// --- Tools project ------------------------------------------------------------------------------
+step("tools project: evaluations, inventory, the 8 criteria and the user's decision");
+await page.goto(BASE, { waitUntil: "networkidle0" });
+await openProjectOfType("Herramientas");
+assert.equal(await page.$("#recetas"), null, "a tools project has no recipes");
+assert.ok((await page.$$eval("#evaluaciones tbody tr", (r) => r.length)) > 0, "the project lists its evaluations");
+assert.ok((await page.$$eval("#inventario tbody tr", (r) => r.length)) > 0, "the inventory lists what is in use");
+const evaluationLink = await page.evaluateHandle(() =>
+  [...document.querySelectorAll("#evaluaciones tbody tr")].find((r) => r.innerText.includes("Realizada"))?.querySelector("a"),
+);
+assert.ok(await evaluationLink.evaluate((a) => !!a), "a completed evaluation exists");
+await nav(() => evaluationLink.click());
+assert.match(new URL(page.url()).pathname, /\/evaluations\/[0-9a-f-]{36}$/);
+assert.equal(await page.$$eval("[data-criterion]", (c) => c.length), 8, "the 8 criteria are listed");
+const originalDecision = await page.$eval('[name="decision"]', (s) => s.value);
+const originalDate = await page.$eval('[name="decided_on"]', (i) => i.value);
+const newDecision = originalDecision === "reject" ? "adopt" : "reject";
+const newLabel = { adopt: "Adoptar", reject: "No adoptar" }[newDecision];
+await fill("form", { decision: newDecision });
+await post(() => clickButton("Guardar decisión"));
+await waitText("Guardado.");
+await page.reload({ waitUntil: "networkidle0" });
+assert.match(await page.$eval("section[aria-labelledby=decision]", (s) => s.innerText), new RegExp(`${newLabel} · \\d{2}/\\d{2}/\\d{4}`), "the saved decision is shown");
+// The data is real: put the decision back as it was (blank also clears the date).
+await fill("form", { decision: originalDecision });
+await page.$eval('[name="decided_on"]', (i, v) => (i.value = v), originalDate);
+await post(() => clickButton("Guardar decisión"));
+await waitText("Guardado.");
+await page.reload({ waitUntil: "networkidle0" });
+assert.equal(await page.$eval('[name="decision"]', (s) => s.value), originalDecision, "the original decision is restored");
+await phone(() => screenshot("evaluation-movil"));
 
 step("clean up: verdict, conclusion and the reference's scores");
 await page.goto(experimentUrl, { waitUntil: "networkidle0" });

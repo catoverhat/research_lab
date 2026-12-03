@@ -13,6 +13,12 @@ const tones: Record<string, "success" | "warning" | "error"> = {
   failed: "error",
   refuted: "error",
   discarded: "error",
+  favorable: "success",
+  unfavorable: "warning",
+  blocking: "error",
+  adopt: "success",
+  adopt_with_conditions: "warning",
+  reject: "error",
 };
 
 /** `badge` plus its tone for a status code; unknown or neutral codes get the plain badge. */
