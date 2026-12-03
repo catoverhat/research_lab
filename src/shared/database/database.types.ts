@@ -113,14 +113,14 @@ isOneToOne: false
                   ]
                 },"findings": {
                   Row: {
-                    "created_at": string,"evidence_level": string,"experiment_id": string | null,"hypothesis_id": string | null,"id": string,"owner_id": string,"project_id": string,"source_id": string | null,"statement": string
+                    "created_at": string,"evidence_level": string,"experiment_id": string | null,"hypothesis_id": string | null,"id": string,"owner_id": string,"project_id": string,"source_id": string | null,"statement": string,"tool_evaluation_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"evidence_level": string,"experiment_id"?: string | null,"hypothesis_id"?: string | null,"id"?: string,"owner_id"?: string,"project_id": string,"source_id"?: string | null,"statement": string
+                    "created_at"?: string,"evidence_level": string,"experiment_id"?: string | null,"hypothesis_id"?: string | null,"id"?: string,"owner_id"?: string,"project_id": string,"source_id"?: string | null,"statement": string,"tool_evaluation_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"evidence_level"?: string,"experiment_id"?: string | null,"hypothesis_id"?: string | null,"id"?: string,"owner_id"?: string,"project_id"?: string,"source_id"?: string | null,"statement"?: string
+                    "created_at"?: string,"evidence_level"?: string,"experiment_id"?: string | null,"hypothesis_id"?: string | null,"id"?: string,"owner_id"?: string,"project_id"?: string,"source_id"?: string | null,"statement"?: string,"tool_evaluation_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -159,6 +159,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "sources"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_tool_evaluation_id_fkey"
+      columns: ["tool_evaluation_id"]
+isOneToOne: false
+      referencedRelation: "tool_evaluations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_tool_evaluation_id_fkey"
+      columns: ["tool_evaluation_id"]
+isOneToOne: false
+      referencedRelation: "v_tool_evaluation_summary"
+      referencedColumns: ["evaluation_id"]
     }
                   ]
                 },"formulation_ingredients": {
@@ -375,14 +387,14 @@ isOneToOne: false
                   ]
                 },"research_projects": {
                   Row: {
-                    "created_at": string,"id": string,"objective": string | null,"owner_id": string,"scope": string | null,"status": string,"title": string
+                    "created_at": string,"id": string,"module": string,"objective": string | null,"owner_id": string,"scope": string | null,"status": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"objective"?: string | null,"owner_id"?: string,"scope"?: string | null,"status"?: string,"title": string
+                    "created_at"?: string,"id"?: string,"module"?: string,"objective"?: string | null,"owner_id"?: string,"scope"?: string | null,"status"?: string,"title": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"objective"?: string | null,"owner_id"?: string,"scope"?: string | null,"status"?: string,"title"?: string
+                    "created_at"?: string,"id"?: string,"module"?: string,"objective"?: string | null,"owner_id"?: string,"scope"?: string | null,"status"?: string,"title"?: string
                   }
                   Relationships: [
                     
@@ -475,6 +487,154 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"id"?: string,"kind"?: string,"location"?: string | null,"name"?: string,"notes"?: string | null,"owner_id"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tool_adoptions": {
+                  Row: {
+                    "adopted_on": string | null,"created_at": string,"evaluation_id": string | null,"extent": string,"id": string,"notes": string | null,"owner_id": string,"removed_on": string | null,"tool_id": string,"version": string | null,"workspace_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adopted_on"?: string | null,"created_at"?: string,"evaluation_id"?: string | null,"extent"?: string,"id"?: string,"notes"?: string | null,"owner_id"?: string,"removed_on"?: string | null,"tool_id": string,"version"?: string | null,"workspace_id"?: string | null
+                  }
+                  Update: {
+                    "adopted_on"?: string | null,"created_at"?: string,"evaluation_id"?: string | null,"extent"?: string,"id"?: string,"notes"?: string | null,"owner_id"?: string,"removed_on"?: string | null,"tool_id"?: string,"version"?: string | null,"workspace_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tool_adoptions_evaluation_id_fkey"
+      columns: ["evaluation_id"]
+isOneToOne: false
+      referencedRelation: "tool_evaluations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_adoptions_evaluation_id_fkey"
+      columns: ["evaluation_id"]
+isOneToOne: false
+      referencedRelation: "v_tool_evaluation_summary"
+      referencedColumns: ["evaluation_id"]
+    },{
+      foreignKeyName: "tool_adoptions_tool_id_fkey"
+      columns: ["tool_id"]
+isOneToOne: false
+      referencedRelation: "tools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_adoptions_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tool_checks": {
+                  Row: {
+                    "basis": string,"created_at": string,"criterion": Database["public"]['Enums']["tool_criterion"],"evaluation_id": string,"evidence": string | null,"id": string,"owner_id": string,"related_tool_id": string | null,"result": string | null,"statement": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "basis": string,"created_at"?: string,"criterion": Database["public"]['Enums']["tool_criterion"],"evaluation_id": string,"evidence"?: string | null,"id"?: string,"owner_id"?: string,"related_tool_id"?: string | null,"result"?: string | null,"statement": string
+                  }
+                  Update: {
+                    "basis"?: string,"created_at"?: string,"criterion"?: Database["public"]['Enums']["tool_criterion"],"evaluation_id"?: string,"evidence"?: string | null,"id"?: string,"owner_id"?: string,"related_tool_id"?: string | null,"result"?: string | null,"statement"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tool_checks_evaluation_id_fkey"
+      columns: ["evaluation_id"]
+isOneToOne: false
+      referencedRelation: "tool_evaluations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_checks_evaluation_id_fkey"
+      columns: ["evaluation_id"]
+isOneToOne: false
+      referencedRelation: "v_tool_evaluation_summary"
+      referencedColumns: ["evaluation_id"]
+    },{
+      foreignKeyName: "tool_checks_related_tool_id_fkey"
+      columns: ["related_tool_id"]
+isOneToOne: false
+      referencedRelation: "tools"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tool_evaluations": {
+                  Row: {
+                    "baseline_evaluation_id": string | null,"conditions": string | null,"created_at": string,"decided_on": string | null,"decision": string | null,"evaluated_on": string | null,"id": string,"limitations": string | null,"notes": string | null,"owner_id": string,"project_id": string,"question": string,"recommendation": string | null,"revision": string | null,"status": string,"tool_id": string,"workspace_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "baseline_evaluation_id"?: string | null,"conditions"?: string | null,"created_at"?: string,"decided_on"?: string | null,"decision"?: string | null,"evaluated_on"?: string | null,"id"?: string,"limitations"?: string | null,"notes"?: string | null,"owner_id"?: string,"project_id": string,"question": string,"recommendation"?: string | null,"revision"?: string | null,"status"?: string,"tool_id": string,"workspace_id"?: string | null
+                  }
+                  Update: {
+                    "baseline_evaluation_id"?: string | null,"conditions"?: string | null,"created_at"?: string,"decided_on"?: string | null,"decision"?: string | null,"evaluated_on"?: string | null,"id"?: string,"limitations"?: string | null,"notes"?: string | null,"owner_id"?: string,"project_id"?: string,"question"?: string,"recommendation"?: string | null,"revision"?: string | null,"status"?: string,"tool_id"?: string,"workspace_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tool_evaluations_baseline_evaluation_id_fkey"
+      columns: ["baseline_evaluation_id"]
+isOneToOne: false
+      referencedRelation: "tool_evaluations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_evaluations_baseline_evaluation_id_fkey"
+      columns: ["baseline_evaluation_id"]
+isOneToOne: false
+      referencedRelation: "v_tool_evaluation_summary"
+      referencedColumns: ["evaluation_id"]
+    },{
+      foreignKeyName: "tool_evaluations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_evaluations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_research_context"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "tool_evaluations_tool_id_fkey"
+      columns: ["tool_id"]
+isOneToOne: false
+      referencedRelation: "tools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_evaluations_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tools": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"license": string | null,"maintainer": string | null,"name": string,"notes": string | null,"owner_id": string,"repo_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"license"?: string | null,"maintainer"?: string | null,"name": string,"notes"?: string | null,"owner_id"?: string,"repo_url"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"license"?: string | null,"maintainer"?: string | null,"name"?: string,"notes"?: string | null,"owner_id"?: string,"repo_url"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"workspaces": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"notes": string | null,"owner_id": string,"repo_url": string | null,"stack": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string,"repo_url"?: string | null,"stack"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string,"repo_url"?: string | null,"stack"?: string | null
                   }
                   Relationships: [
                     
@@ -666,6 +826,82 @@ isOneToOne: false
       referencedColumns: ["project_id"]
     }
                   ]
+                },"v_tool_evaluation_summary": {
+                  Row: {
+                    "baseline_evaluation_id": string | null,"blocking": number | null,"checks": number | null,"criteria_without_check": number | null,"decided_on": string | null,"decision": string | null,"evaluated_on": string | null,"evaluation_id": string,"favorable": number | null,"project_id": string,"question": string,"recommendation": string | null,"revision": string | null,"status": string,"tool_id": string,"tool_kind": string,"tool_name": string,"undetermined": number | null,"unfavorable": number | null,"workspace_id": string | null,"workspace_name": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "tool_evaluations_baseline_evaluation_id_fkey"
+      columns: ["baseline_evaluation_id"]
+isOneToOne: false
+      referencedRelation: "tool_evaluations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_evaluations_baseline_evaluation_id_fkey"
+      columns: ["baseline_evaluation_id"]
+isOneToOne: false
+      referencedRelation: "v_tool_evaluation_summary"
+      referencedColumns: ["evaluation_id"]
+    },{
+      foreignKeyName: "tool_evaluations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_evaluations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_research_context"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "tool_evaluations_tool_id_fkey"
+      columns: ["tool_id"]
+isOneToOne: false
+      referencedRelation: "tools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_evaluations_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"v_tool_inventory": {
+                  Row: {
+                    "adopted_on": string | null,"adoption_id": string,"evaluation_id": string | null,"extent": string,"tool_id": string,"tool_kind": string,"tool_name": string,"version": string | null,"workspace_id": string | null,"workspace_name": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "tool_adoptions_evaluation_id_fkey"
+      columns: ["evaluation_id"]
+isOneToOne: false
+      referencedRelation: "tool_evaluations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_adoptions_evaluation_id_fkey"
+      columns: ["evaluation_id"]
+isOneToOne: false
+      referencedRelation: "v_tool_evaluation_summary"
+      referencedColumns: ["evaluation_id"]
+    },{
+      foreignKeyName: "tool_adoptions_tool_id_fkey"
+      columns: ["tool_id"]
+isOneToOne: false
+      referencedRelation: "tools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_adoptions_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
@@ -680,7 +916,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            [_ in never]: never
+            "tool_criterion": "license"|"maintenance"|"footprint"|"security"|"privacy"|"cost"|"overlap"|"fit"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -796,7 +1032,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+            "tool_criterion": ["license", "maintenance", "footprint", "security", "privacy", "cost", "overlap", "fit"]
           }
         }
 } as const

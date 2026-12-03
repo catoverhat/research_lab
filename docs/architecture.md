@@ -39,6 +39,7 @@ src/
   app/          rutas finas: leen datos y componen secciones
   core/         núcleo común: auth, projects, products (con precios)
   modules/food/ módulo de alimentos: formulations, experiments
+  modules/tools/ módulo de herramientas (cuando se construyan sus pantallas)
   shared/       clientes de Supabase, helpers de formularios, formato y UI base
   proxy.ts      refresca la sesión y redirige a /login
 ```
@@ -56,7 +57,8 @@ La plataforma no es solo para alimentos. Cualquier investigación para decidir c
 |---|---|---|
 | Núcleo común | Proyectos, productos, proveedores, historial de precios, fuentes, hipótesis, hallazgos, adjuntos, informes, exportación para IA y notas de excepción | Hecho |
 | Alimentos | Nutrición, formulaciones versionadas, experimentos sobre recetas, evaluación sensorial | Hecho (caso: chocolate) |
-| Compras | Especificaciones técnicas por producto (atributo, valor, unidad y fuente), experimentos sobre un producto (p. ej. medir el ruido de un abanico) y tipo de proyecto para mostrar solo las pestañas que aplican | Futuro |
+| Herramientas | Validar cualquier dependencia (repos, paquetes, librerías, apps, servicios, skills, plugins, servidores MCP, agentes, acciones de GitHub) frente a lo que ya se usa: catálogo, repositorios propios, evaluaciones con comprobaciones (criterio, resultado, base y evidencia), recomendación y decisión, adopciones e inventario | Base de datos hecha (caso: `elementalsouls/Claude-BugHunter`). Pantallas pendientes |
+| Compras | Especificaciones técnicas por producto (atributo, valor, unidad y fuente) y experimentos sobre un producto (p. ej. medir el ruido de un abanico). El tipo de proyecto ya existe: `research_projects.module` (`food` o `tools`) muestra solo las pestañas que aplican, y compras añadirá su valor | Futuro |
 | Común a todos, futuro | Matriz de decisión: criterios con peso y dirección ("menos ruido es mejor"), puntuaciones y ranking ponderado. También sirve al chocolate (su índice de calidad propuesto) | Futuro |
 
 - **Una sola plataforma, no un proyecto por tema.** El plan Free admite 2 proyectos activos por organización, y un proyecto aparte duplicaría login, keepalive, frontend e integración con IA.

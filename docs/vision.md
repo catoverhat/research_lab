@@ -34,7 +34,7 @@ La investigación del chocolate empezó en conversaciones con ChatGPT. Ahí se m
 1. **Evidencia antes que opinión.** Se separa lo comprobado, lo preliminar, lo anecdótico, las hipótesis y lo planificado. Una diferencia solo se llama "mejor" o "peor" si hay datos suficientes para decirlo.
 2. **No se inventa.** Ni precios, ni valores nutricionales, ni resultados. Lo desconocido queda `null` y se muestra como "—".
 3. **La historia no se reescribe.** Los precios solo se añaden. Una receta probada se congela, y para cambiarla se crea una versión nueva.
-4. **Una plataforma, varios tipos de investigación.** Un núcleo común (proyectos, productos, precios, fuentes, hipótesis, hallazgos) y un módulo por tipo (alimentos ahora, compras después). Cada módulo nace de su primer caso real, no de suposiciones.
+4. **Una plataforma, varios tipos de investigación.** Un núcleo común (proyectos, productos, precios, fuentes, hipótesis, hallazgos) y un módulo por tipo (alimentos y herramientas ahora, compras después). Cada módulo nace de su primer caso real, no de suposiciones.
 5. **Las reglas viven en la base.** Lo que protege los datos es una restricción, un trigger o una función SQL. La app solo lo muestra.
 6. **Medir bien antes que medir fino.** Cada escala responde una pregunta y cada punto dice qué significa. Medir depende del módulo; decidir es común (ver [scales.md](scales.md)).
 7. **Pequeño y barato.** Cabe en los planes gratuitos de Supabase y Vercel, y no añade nada que la fase actual no necesite.
@@ -51,7 +51,7 @@ La investigación del chocolate empezó en conversaciones con ChatGPT. Ahí se m
 
 El estado de cada fase está en [implementation-plan.md](implementation-plan.md). En resumen:
 
-- **Ya está:** el modelo de datos, la investigación del chocolate importada, la app con su CRUD, los informes de experimento, el comparador, las gráficas, el diseño visual propio y las escalas de las recetas (hedónica de 9 puntos para el agrado y JAR para el ajuste, ver [scales.md](scales.md)). Un ejercicio completo, de la hipótesis a la conclusión, está en [examples.md](examples.md).
+- **Ya está:** el modelo de datos, la investigación del chocolate importada, la app con su CRUD, los informes de experimento, el comparador, las gráficas, el diseño visual propio y las escalas de las recetas (hedónica de 9 puntos para el agrado y JAR para el ajuste, ver [scales.md](scales.md)). Un ejercicio completo, de la hipótesis a la conclusión, está en [examples.md](examples.md). El módulo de herramientas tiene hecha su base de datos (evaluaciones con comprobaciones, adopciones e inventario) y su primer caso real; sus pantallas están pendientes.
 - **Después:** la integración con IA (exportar el contexto en JSON y luego el MCP de Supabase en solo lectura), los informes en PDF y la optimización de recetas.
 - **Cuando llegue su primer caso:** el módulo de compras (por ejemplo, medir el ruido de varios abanicos antes de comprar uno) y una matriz de decisión con criterios y pesos.
 
@@ -68,4 +68,5 @@ Una fila por cada cambio de rumbo: qué es el proyecto, para quién o qué no es
 | 2026-11-27 | Cada atributo sensorial dice qué mide: agrado o intensidad | Quien puntuaba no sabía si más dulzor era más dulce o mejor | `bb73593` |
 | 2026-12-01 | Diseño visual propio (Stitch), con modo oscuro y tablas en tarjetas en el móvil | Usarlo a diario, también desde el teléfono | `8bd85b8`, `8068a72` |
 | 2026-12-02 | Las escalas se piensan por pregunta: medir depende del módulo y decidir es común. Recetas: hedónica de 9 puntos y JAR. Compras: matriz de decisión. Se consideró 0-5 para todo y se descartó. Las notas antiguas de agrado se convirtieron por regla de tres y las de intensidad se borraron, para volver a puntuarlas | Con 0-10 no se sabía qué significaba cada nota ni qué cambiar en la receta, y un teléfono no se valora como una receta | [scales.md](scales.md) |
+| 2026-12-02 | Validar herramientas y dependencias (repos, paquetes, librerías, apps, servicios, skills, plugins, servidores MCP, agentes, acciones de GitHub) frente a lo que ya se usa pasa a ser un tipo de investigación: el módulo de herramientas | Estas validaciones se repiten y se perdían en las conversaciones. Son decisiones con evidencia como las demás: con comprobaciones trazables, una recomendación y la decisión de la persona usuaria | migración `tools_module` y este documento |
 | 2026-12-02 | Se escribe esta visión | Dejar registro de para qué es el proyecto y cómo cambia, para personas y agentes de IA | este documento |

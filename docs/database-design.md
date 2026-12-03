@@ -29,6 +29,16 @@ erDiagram
   SOURCES ||--o{ PRODUCT_NUTRITION : sustenta
   PRODUCTS ||--o{ ATTACHMENTS : documenta
   EXPERIMENTS ||--o{ ATTACHMENTS : documenta
+  RESEARCH_PROJECTS ||--o{ TOOL_EVALUATIONS : evalua
+  TOOLS ||--o{ TOOL_EVALUATIONS : es_evaluada_en
+  WORKSPACES ||--o{ TOOL_EVALUATIONS : acota
+  TOOL_EVALUATIONS ||--o{ TOOL_EVALUATIONS : se_compara_con
+  TOOL_EVALUATIONS ||--o{ TOOL_CHECKS : comprueba
+  TOOLS ||--o{ TOOL_CHECKS : solapa_con
+  TOOLS ||--o{ TOOL_ADOPTIONS : se_adopta
+  WORKSPACES ||--o{ TOOL_ADOPTIONS : se_usa_en
+  TOOL_EVALUATIONS ||--o{ TOOL_ADOPTIONS : justifica
+  TOOL_EVALUATIONS ||--o{ FINDINGS : evidencia
 ```
 
 Todas las tablas tienen además `owner_id → auth.users` (omitido en el diagrama).
@@ -53,6 +63,14 @@ Todas las tablas tienen además `owner_id → auth.users` (omitido en el diagram
 | 14 | Las operaciones de varios pasos son funciones SQL (`security invoker`): `create_formulation_version` (copia receta y composición a la versión siguiente) y `add_product_price` (precio, proveedor por nombre y fuente comercial). | Una transacción por operación: un fallo a mitad no deja nada a medias. Corren con el RLS de quien llama. |
 | 15 | `experiments.baseline_experiment_id` ("Comparar con") es el experimento contra el que se compara este: su control o referencia. Es opcional, no puede ser él mismo y queda en `null` si se borra la referencia. | Un control elegido a propósito: no siempre es la versión anterior; puede ser la mejor receta hasta ahora (decidido por el usuario el 2026-11-27). |
 | 16 | Un trigger impide registrar evaluaciones sensoriales en un experimento que no esté `completed` o `failed`. | Una nota es un resultado: un experimento planificado o cancelado no tiene resultados. |
+| 17 | `research_projects.module` (`food` por defecto, o `tools`) dice qué tipo de investigación es un proyecto. | La app muestra solo las pestañas del módulo. Un tipo nuevo es un valor nuevo, no un esquema nuevo. |
+| 18 | `tools` es el catálogo de dependencias (`name` es `owner/repo` en GitHub o el nombre del paquete en npm; `kind`: `library`, `cli`, `app`, `service`, `skill`, `plugin`, `agent`, `mcp_server`, `github_action` u `other`). `workspaces` son los repositorios del usuario. Ambos son únicos por `(owner_id, name)`. Una evaluación o adopción sin repositorio es **global**: todo el entorno (`~/.claude`). | Una herramienta se evalúa muchas veces y se usa en varios sitios: se describe una sola vez. |
+| 19 | Una evaluación (`tool_evaluations`) se fija a una revisión (commit o versión). Realizada, no cambia de estado, herramienta, revisión ni ámbito (trigger `keep_completed_evaluations_completed`). Si el repo cambia, se crea otra evaluación que se compara con la anterior (`baseline_evaluation_id`). Una realizada exige revisión, fecha y recomendación; una no realizada no recomienda. Borrarla sigue permitido. Siguen editables sus notas, condiciones, limitaciones y la decisión. | Lo que se vio en un commit no vale para otro. Como en los experimentos (decisión 12), cambiar lo evaluado reescribiría la historia. |
+| 20 | Cada comprobación (`tool_checks`) tiene un `criterion`, un `result` (`favorable`, `unfavorable`, `blocking`; `null` = sin determinar), un `statement`, una base (`basis`: `observed`, `read`, `inferred` o `claimed`) y su `evidence` (ruta:línea, commit o comando). Las bases `observed` y `read` exigen evidencia. `related_tool_id` solo va en el criterio de solapamiento. | Se distingue lo que se vio de lo que se leyó, se dedujo o lo dice la documentación. Lo que dice la documentación es `claimed` hasta verlo en el código. |
+| 21 | Los criterios son el enum `public.tool_criterion` (`license`, `maintenance`, `footprint`, `security`, `privacy`, `cost`, `overlap`, `fit`). Es la única lista: el check de la columna y el recuento de criterios sin revisar de la vista leen la misma. Crece con `alter type ... add value`. | Una regla en un solo sitio. Los 8 son un punto de partida, y es el primer enum del repo. |
+| 22 | La evaluación guarda dos cosas distintas: la `recommendation` (la del agente) y la `decision` (la del usuario, con `decided_on`), ambas `adopt`, `adopt_with_conditions`, `partial` o `reject`. La decisión solo va sobre una evaluación realizada. | «Veredicto» ya es el estado de una hipótesis. Quien recomienda y quien decide no son la misma persona, y pueden no coincidir. |
+| 23 | `tool_adoptions` registra lo que se usa: herramienta, ámbito (`workspace_id`, `null` = global), `extent` (`full` o `partial`), versión, fechas y la evaluación que lo respalda. Solo hay una adopción activa por herramienta y ámbito (índice único parcial, `nulls not distinct`). `v_tool_inventory` muestra las activas. | No es una copia de `package.json`: solo lo evaluado o lo que sirve para comparar. |
+| 24 | Sin cascada en la historia: una evaluación bloquea el borrado de su herramienta, su repositorio y su proyecto, y una adopción el de su herramienta y su repositorio. Las comprobaciones se borran con su evaluación. Al borrar un usuario se borra todo. | Igual que la decisión 9: para borrar hay que hacerlo a propósito. |
 
 ## Vistas (todas `security_invoker = true`, así respetan el RLS de quien consulta)
 
@@ -65,9 +83,11 @@ Todas las tablas tienen además `owner_id → auth.users` (omitido en el diagram
 | `v_experiment_summary` | Experimento con su coste a precios de su fecha (del lote y por ración), número de evaluaciones, `overall_score` y su referencia (`baseline_experiment_id`) |
 | `v_experiment_sensory` | Por experimento, atributo y escala: número de evaluaciones, media, mínimo, máximo y desviación típica muestral (`null` con una sola evaluación). En el ajuste (JAR), además, cuántas respuestas le falta, justo y se pasa (`too_little`, `just_right`, `too_much`; `null` en el agrado) |
 | `v_sensory_comparison` | Media por formulación, atributo y escala, solo de experimentos `completed` |
+| `v_tool_evaluation_summary` | Por evaluación: herramienta, ámbito, estado, recomendación y decisión, y los recuentos `checks`, `favorable`, `unfavorable`, `blocking`, `undetermined` y `criteria_without_check` (criterios sin comprobación) |
+| `v_tool_inventory` | Las adopciones activas: qué herramienta se usa, en qué ámbito y en qué medida |
 | `v_research_context` | Un JSON por proyecto con todo lo necesario para retomar la investigación |
 
-Los contadores `ingredients_without_*` avisan cuando un coste o una nutrición es parcial. Un total parcial nunca se presenta como completo. En `v_formulation_nutrition`, cada nutriente es `null` si algún ingrediente no tiene ese dato (las etiquetas no siempre declaran fibra o sodio), y el contador indica los ingredientes sin ficha nutricional.
+Los contadores `ingredients_without_*` avisan cuando un coste o una nutrición es parcial. Un total parcial nunca se presenta como completo, y en `v_tool_evaluation_summary` tampoco una evaluación parcial (`criteria_without_check`, `undetermined`). En `v_formulation_nutrition`, cada nutriente es `null` si algún ingrediente no tiene ese dato (las etiquetas no siempre declaran fibra o sodio), y el contador indica los ingredientes sin ficha nutricional.
 
 ## Exportar el contexto de una investigación
 
@@ -81,11 +101,11 @@ Por REST, con la sesión del dueño:
 GET /rest/v1/v_research_context?project_id=eq.<uuid>&select=context
 ```
 
-El JSON incluye: el proyecto, las hipótesis, los hallazgos, las formulaciones (con ingredientes, coste y nutrición), los experimentos (con coste y evaluaciones), los productos usados (con etiqueta e historial de precios) y las fuentes. No incluye los adjuntos binarios ni los informes. Se puede pegar en una conversación nueva con una IA.
+El JSON incluye: el proyecto, las hipótesis, los hallazgos, las formulaciones (con ingredientes, coste y nutrición), los experimentos (con coste y evaluaciones), los productos usados (con etiqueta e historial de precios) y las fuentes. En proyectos `tools` añade `tool_evaluations` (cada una con sus `checks`) y `tool_inventory`. No incluye los adjuntos binarios ni los informes. Se puede pegar en una conversación nueva con una IA.
 
 ## Seguridad
 
-- Las 15 tablas tienen RLS activado, `revoke all from anon, authenticated`, `grant select, insert, update, delete to authenticated` y cuatro políticas (`select`, `insert`, `update` y `delete`) con `(select auth.uid()) = owner_id`.
+- Las 20 tablas tienen RLS activado, `revoke all from anon, authenticated`, `grant select, insert, update, delete to authenticated` y cuatro políticas (`select`, `insert`, `update` y `delete`) con `(select auth.uid()) = owner_id`.
 - `owner_id` tiene índice en todas las tablas, y cada FK tiene un índice que la encabeza.
 - Las vistas solo tienen `grant select to authenticated`. `anon` no ve nada salvo `public.keepalive()`.
 - Las funciones son `security invoker` con `search_path = ''`. No hay ninguna `security definer`. Las de trigger no las puede ejecutar ningún rol de la API, y las dos funciones de dominio solo `authenticated`.
@@ -93,6 +113,7 @@ El JSON incluye: el proyecto, las hipótesis, los hallazgos, las formulaciones (
   - `research_core.sql` prueba accesos permitidos y denegados (otro usuario, `anon` y Storage), el bloqueo de formulaciones, los cálculos de las vistas y el borrado de un usuario.
   - `domain_rules.sql` prueba las decisiones 12 a 14, el check de moneda y que los borrados en cascada siguen funcionando.
   - `experiment_report.sql` prueba las decisiones 15 y 16, las estadísticas de `v_experiment_sensory` y el coste por ración.
+  - `tools_module.sql` prueba las decisiones 17 a 24: el trigger `keep_completed_evaluations_completed`, los checks de evaluaciones y comprobaciones, la adopción activa única, los borrados bloqueados y las vistas.
 
 ## Importación de los datos históricos (fase 2)
 
@@ -150,4 +171,5 @@ Una corrección de datos (no de esquema) va en `research/<tema>/fixes/<fecha>_<n
 - Las FK no comprueban que la fila referenciada sea del mismo dueño. Un usuario podría referenciar el uuid de otro, pero no leerlo (el RLS lo impide y los uuid no se pueden adivinar). Si algún día hay datos compartidos, se pasaría a FK compuestas `(id, owner_id)`.
 - Cada experimento pone a prueba como máximo una hipótesis (`experiments.hypothesis_id`). Si hace falta más, se añadiría una tabla puente.
 - `formulations.servings` sigue editable después de congelar la receta. Cambiarlo altera el coste por ración de los experimentos pasados.
+- `shortcut:` una comprobación de solapamiento no impide que `related_tool_id` sea la propia herramienta evaluada. Si molesta, un trigger.
 - Las formulaciones solo usan `products`. Un ingrediente sin marca, como el agua, se registra como producto sin precio.

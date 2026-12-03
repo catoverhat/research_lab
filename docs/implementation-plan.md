@@ -10,6 +10,7 @@
 | 5 | Integración con IA (exportación JSON y luego MCP de solo lectura) | Pendiente |
 | 6 | Informes PDF a partir de `research_reports` | Pendiente |
 | 7 | Optimización y comparación de formulaciones | Pendiente |
+| — | Módulo de herramientas (validar dependencias; ver `architecture.md`, "Módulos") | Base hecha en local el 2026-12-02: tablas, reglas, vistas, tests (`tools_module.sql`) y primer caso (`research/tools/2026-12-02_first-cases.sql`). Pendiente: cargarla en hosted (con aprobación del usuario) y las pantallas |
 | — | Módulo de compras y matriz de decisión (ver `architecture.md`, "Módulos") | Cuando llegue la primera investigación de compra |
 
 ## Estado de la fase 1

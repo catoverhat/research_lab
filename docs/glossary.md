@@ -7,8 +7,8 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Término | En la base | Significado |
 |---|---|---|
 | Entrar / Salir | Supabase Auth | Iniciar y cerrar sesión, con contraseña o con passkey. La UI usa siempre este par |
-| Proyecto | `research_projects` | Una investigación con objetivo y alcance. Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo, no borrarlo |
-| Módulo | — | Lo propio de un tipo de investigación (alimentos ahora, compras en el futuro). El resto es el núcleo común. Ver `architecture.md` |
+| Proyecto | `research_projects` | Una investigación con objetivo y alcance. Su `module` dice de qué tipo es (`food` o `tools`). Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo, no borrarlo |
+| Módulo | `research_projects.module` | Lo propio de un tipo de investigación (alimentos y herramientas ahora, compras en el futuro). El resto es el núcleo común. Ver `architecture.md` |
 | Ingrediente | `ingredients` | La materia genérica: cacao, leche, azúcar. No tiene precio ni etiqueta |
 | Producto | `products` | Una presentación comercial concreta de un ingrediente: marca, nombre, tamaño del envase y unidad. Munné 5 oz y Munné 16 oz son dos productos |
 | Unidad | `products.unit` | `g`, `ml` o `unit` (en la UI, "ud."). Las cantidades de las recetas van siempre en la unidad del producto |
@@ -51,5 +51,31 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Réplica | — | Un experimento con la misma receta que su referencia: repite la prueba para ver si el resultado se sostiene |
 | Informe de experimento | — | La página de un experimento: objetivo e hipótesis, diseño, materiales y método, resultados, observaciones, conclusiones y limitaciones. Se imprime sin los formularios |
 | Conclusión | `findings` (con `experiment_id`) | Un hallazgo que sale de un experimento, con su nivel de evidencia y, si aplica, la hipótesis que respalda o refuta |
-| Veredicto | `hypotheses.status` | El estado de una hipótesis tras la evidencia: respaldada, refutada o inconclusa |
+| Veredicto | `hypotheses.status` | El estado de una hipótesis tras la evidencia: respaldada, refutada o inconclusa. Es solo de las hipótesis: una evaluación de herramienta tiene recomendación y decisión |
 | Coste a precios de su fecha | `v_experiment_summary` | El coste de un experimento con el último precio visto en su fecha o antes. Los precios posteriores no lo cambian |
+
+## Módulo de herramientas
+
+Validar una herramienta o dependencia frente a lo que ya se usa. Detalle en `database-design.md` (decisiones 17 a 24).
+
+| Término | En la base | Significado |
+|---|---|---|
+| Herramienta | `tools` | Cualquier dependencia: repo, paquete, librería, app, servicio, skill, plugin, servidor MCP, agente o acción de GitHub. Su nombre es `owner/repo` en GitHub o el del paquete en npm |
+| Tipo | `tools.kind` | `library`, `cli`, `app`, `service`, `skill`, `plugin`, `agent`, `mcp_server`, `github_action` u `other` |
+| Repositorio | `workspaces` | Un repo del usuario donde se usa o se evalúa una herramienta: nombre, URL, stack y notas |
+| Ámbito | `workspace_id` | Dónde vale una evaluación o una adopción: un repositorio, o **global** (sin repositorio: todo el entorno, `~/.claude`) |
+| Evaluación | `tool_evaluations` | Validar una herramienta en una revisión y para un ámbito, con una pregunta. Estados: planificada, realizada (`completed`) y cancelada. Una realizada es historia: no cambia de herramienta, revisión ni ámbito |
+| Revisión | `tool_evaluations.revision` | El commit o la versión que se evaluó. Si el repo cambia, se hace otra evaluación |
+| Pregunta | `tool_evaluations.question` | Lo que se quiere saber (por ejemplo, «¿conviene usarla en todo el entorno?») |
+| Comprobación | `tool_checks` | Una afirmación sobre un criterio, con su resultado, su base y su evidencia |
+| Criterio | `tool_checks.criterion` (`tool_criterion`) | Qué se mira. Licencia (`license`), Mantenimiento (`maintenance`), Qué instala y dónde (`footprint`), Seguridad (`security`), Datos y red (`privacy`), Coste: contexto, tokens, dinero o plan (`cost`), Solapamiento con lo que ya se usa (`overlap`) y Encaje con el objetivo y el stack (`fit`). La lista puede crecer |
+| Resultado | `tool_checks.result` | A favor (`favorable`), En contra (`unfavorable`), Bloquea (`blocking`) o Sin determinar (`null`, «—») |
+| Base | `tool_checks.basis` | De dónde sale la comprobación: Observado (`observed`: lo ejecuté y lo vi), Leído (`read`: en el código o los archivos de esa revisión), Deducido (`inferred`) o Declarado (`claimed`: lo dice su documentación, sin comprobar) |
+| Evidencia | `tool_checks.evidence` | Dónde verlo: ruta:línea, commit o comando. Obligatoria en Observado y Leído |
+| Recomendación | `tool_evaluations.recommendation` | Lo que recomienda el agente: Adoptar (`adopt`), Adoptar con condiciones (`adopt_with_conditions`), Solo una parte (`partial`) o No adoptar (`reject`) |
+| Decisión | `tool_evaluations.decision`, `decided_on` | Lo que decide el usuario, con los mismos valores que la recomendación. Puede no coincidir con ella |
+| Condiciones | `tool_evaluations.conditions` | Lo que debe cumplirse para adoptar (en «Adoptar con condiciones») |
+| Limitaciones | `tool_evaluations.limitations` | Lo que la evaluación no cubrió |
+| Evaluación anterior | `baseline_evaluation_id` | La evaluación contra la que se compara otra, normalmente de la misma herramienta en una revisión anterior |
+| Adopción | `tool_adoptions` | Que una herramienta se usa, en un ámbito: Completa (`full`) o En parte (`partial`), con su versión y fechas. Solo una activa por herramienta y ámbito |
+| Inventario | `v_tool_inventory` | Las adopciones activas: qué se usa y dónde. No copia `package.json`: solo lo evaluado o lo que sirve para comparar |
