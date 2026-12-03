@@ -41,7 +41,8 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 - Antes de usar una API de Next.js, lee su guía en `node_modules/next/dist/docs/`: esta versión cambia APIs y convenciones (`proxy.ts` en vez de `middleware.ts`, `refresh()`, TypeScript 7 con el CLI).
 - Cada página y cada Server Action empieza con `requireUser()`. Valida con Zod en el servidor (`src/shared/forms.ts`). No uses la clave secreta en la app.
 - Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm test` y `pnpm build`. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.
-- Antes de entregar cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer`. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
+- Si cambia una pantalla, ejecuta la e2e con `E2E_SCREENSHOTS=<carpeta fuera del repo>` y abre las capturas de esa pantalla (escritorio y móvil, claro y oscuro) antes de entregar. Si la e2e no la captura, añade la captura en `e2e/smoke.mjs`. Sin mirar sus capturas, una pantalla no está revisada: la e2e comprueba textos y elementos, no cómo se ve.
+- Antes de entregar cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer` con la carpeta de capturas. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
 
 ## Reglas de datos
 

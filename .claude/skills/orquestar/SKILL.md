@@ -63,7 +63,8 @@ Lanza un `implementer` por paso, o por grupo de pasos que tocan los mismos archi
   - siempre: `pnpm typecheck`, `pnpm test` y `pnpm build`;
   - si hay migración: `pnpm supabase:test:local`;
   - si cambia una pantalla o una acción: `pnpm test:e2e` (ver «Frontend» y «Avisos de herramientas» en `AGENTS.md`).
-- **Revisores:** pasa los que pide `AGENTS.md`.
+- **Capturas:** si cambia una pantalla, ejecuta la e2e con `E2E_SCREENSHOTS` y abre tú (Read) las capturas de esa pantalla: escritorio y móvil, claro y oscuro. No te fíes del «se ve bien» de un agente ni de que la e2e pase: comprueba textos y elementos, no el aspecto.
+- **Revisores:** pasa los que pide `AGENTS.md`; a `ui-ux-reviewer`, con la carpeta de capturas.
 - **Correcciones:** devuélveselas al mismo `implementer` (SendMessage) con el hallazgo y dónde está. No las corriges tú.
 
 ## Atasco
