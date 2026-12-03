@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checksSummary, groupByCriterion, shortRevision } from "./checks.ts";
+import { checksBreakdown, checksSummary, criterionSummary, groupByCriterion, shortRevision } from "./checks.ts";
 
 test("checks are grouped in the criteria's order and empty criteria stay", () => {
   const groups = groupByCriterion([
@@ -21,6 +21,10 @@ test("a commit shows short, a version as it is", () => {
   assert.equal(shortRevision(null), null);
 });
 
+test("the breakdown under the total", () => {
+  assert.equal(checksBreakdown({ favorable: 7, unfavorable: 3, blocking: 2, undetermined: 1 }), "7 a favor · 3 en contra · 2 bloquean · 1 sin determinar");
+});
+
 test("one check is singular", () => {
   assert.equal(checksSummary({ checks: 1, favorable: 1, unfavorable: 0, blocking: 0, undetermined: 0 }), "1 comprobación · 1 a favor · 0 en contra");
 });
@@ -31,4 +35,14 @@ test("the checks summary names blocking and undetermined only when there are som
     checksSummary({ checks: 9, favorable: 3, unfavorable: 3, blocking: 1, undetermined: 2 }),
     "9 comprobaciones · 3 a favor · 3 en contra · 1 bloquea · 2 sin determinar",
   );
+});
+
+test("each criterion summarises its own checks, or says it was not checked", () => {
+  assert.equal(criterionSummary([]), "Sin comprobar");
+  assert.equal(criterionSummary([{ result: "favorable" }]), "1 · 1 a favor");
+  assert.equal(
+    criterionSummary([{ result: "favorable" }, { result: "unfavorable" }, { result: null }, { result: "blocking" }]),
+    "4 · 1 a favor · 1 en contra · 1 bloquea · 1 sin determinar",
+  );
+  assert.equal(criterionSummary([{ result: "blocking" }, { result: "blocking" }]), "2 · 2 bloquean");
 });

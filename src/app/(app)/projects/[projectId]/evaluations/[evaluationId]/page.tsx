@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Constants } from "@/shared/database/database.types";
 import { evidenceLevel } from "@/core/findings/schema";
 import { date, label, missing, text, today } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
 import { badgeClass } from "@/shared/ui/badge";
 import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
+import { ExternalLinkIcon } from "@/shared/ui/icons";
 import { Options } from "@/shared/ui/options";
+import { PrintButton } from "@/shared/ui/print-button";
+import { StatTile } from "@/shared/ui/stat-tile";
 import { updateDecision } from "@/modules/tools/actions";
-import { checksSummary, groupByCriterion } from "@/modules/tools/checks";
+import { checksBreakdown, criterionSummary, groupByCriterion, shortRevision } from "@/modules/tools/checks";
 import { loadEvaluation } from "@/modules/tools/evaluation/data";
 import { checkBasis, checkResult, criterion, evaluationStatus, recommendation, toolKind } from "@/modules/tools/schema";
 
@@ -17,16 +21,25 @@ type Props = { params: Promise<{ projectId: string; evaluationId: string }> };
 export async function generateMetadata({ params }: Props) {
   const { projectId, evaluationId } = await params;
   const supabase = await requireUser();
-  const { data } = await supabase.from("tool_evaluations").select("tools(name)").eq("id", evaluationId).eq("project_id", projectId).maybeSingle();
-  return { title: data?.tools ? `${data.tools.name} · Evaluación` : "Evaluación" };
+  const { data } = await supabase
+    .from("tool_evaluations")
+    .select("revision, evaluated_on, tools(name)")
+    .eq("id", evaluationId)
+    .eq("project_id", projectId)
+    .maybeSingle();
+  // Name, revision and day tell the saved PDFs of two revisions apart.
+  const parts = data?.tools ? [data.tools.name, shortRevision(data.revision), data.evaluated_on && date(data.evaluated_on)] : [];
+  return { title: data?.tools ? `${parts.filter(Boolean).join(" · ")} · Evaluación` : "Evaluación" };
 }
 
-const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
-  <div>
+const Fact = ({ name, children, wide }: { name: string; children: ReactNode; wide?: boolean }) => (
+  <div className={`space-y-1 ${wide ? "md:col-span-2" : ""}`}>
     <dt className="text-xs font-semibold text-on-surface-variant">{name}</dt>
     <dd className="whitespace-pre-line break-words">{children}</dd>
   </div>
 );
+
+const criteriaCount = Constants.public.Enums.tool_criterion.length;
 
 export default async function EvaluationPage({ params }: Props) {
   const { projectId, evaluationId } = await params;
@@ -35,103 +48,163 @@ export default async function EvaluationPage({ params }: Props) {
   if (!r) notFound();
 
   const { evaluation: e, tool, summary: s } = r;
-  const decision = e.decision ? `${label(recommendation, e.decision)} · ${date(e.decided_on)}` : "Sin decidir";
+  const previous = e.baseline;
+  const planned = e.status === "planned";
+  const completed = e.status === "completed";
+  const withoutCheck = s.criteria_without_check;
+  const noDecision = <span className="badge">Sin decidir</span>;
 
   return (
     <article className="report space-y-6">
-      <p className="muted no-print">
-        <Link href={`/projects/${projectId}#evaluaciones`}>{r.projectTitle}</Link>
-      </p>
-      <header className="space-y-1">
-        <p className="text-xs font-semibold text-on-surface-variant">Evaluación de herramienta</p>
-        <h1>
-          {tool.name} <span className={`${badgeClass(e.status)} align-middle`}>{label(evaluationStatus, e.status)}</span>
-        </h1>
-        <p className="text-on-surface-variant">
-          {label(toolKind, tool.kind)}
-          {tool.repo_url && (
-            <>
-              {" · "}
-              <a href={tool.repo_url} target="_blank" rel="noreferrer">
-                Repositorio<span className="sr-only"> (se abre en otra pestaña)</span>
-              </a>
-            </>
-          )}
-          {" · Licencia: "}
-          {text(tool.license)}
-          {" · Mantenedor: "}
-          {text(tool.maintainer)}
-        </p>
+      <nav aria-label="Migas de pan" className="no-print flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
+        <Link href={`/projects/${projectId}#evaluaciones`}>Proyecto «{r.projectTitle}»</Link>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page" className="text-on-surface">
+          Evaluación
+        </span>
+      </nav>
+
+      <header className="space-y-4 border-b border-outline-variant pb-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-on-surface-variant">Evaluación de herramienta</p>
+            <h1 className="break-words">
+              {tool.name} <span className={`${badgeClass(e.status)} align-middle`}>{label(evaluationStatus, e.status)}</span>
+            </h1>
+            <p className="flex flex-wrap items-center gap-x-3 text-on-surface-variant">
+              <span>
+                {label(toolKind, tool.kind)} · Licencia: {text(tool.license)} · Mantenedor: {text(tool.maintainer)}
+              </span>
+              {tool.repo_url && (
+                <a href={tool.repo_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">
+                  Repositorio
+                  <ExternalLinkIcon />
+                  <span className="sr-only"> (se abre en otra pestaña)</span>
+                </a>
+              )}
+            </p>
+          </div>
+          <PrintButton />
+        </div>
+        <blockquote aria-label="Pregunta" className="rounded-md border border-outline-variant bg-surface-container-low p-4 text-base">«{e.question}»</blockquote>
       </header>
+
+      <section aria-label="Resumen de la evaluación" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatTile
+          label="Recomendación"
+          value={
+            e.recommendation ? <span className={badgeClass(e.recommendation)}>{label(recommendation, e.recommendation)}</span> : "—"
+          }
+        />
+        <StatTile
+          label="Decisión"
+          value={
+            e.decision ? (
+              <span className={badgeClass(e.decision)}>{label(recommendation, e.decision)}</span>
+            ) : completed ? (
+              noDecision
+            ) : (
+              "—"
+            )
+          }
+          detail={e.decision ? date(e.decided_on) : undefined}
+        />
+        <StatTile
+          label="Comprobaciones"
+          value={planned ? "—" : (s.checks ?? 0)}
+          detail={planned ? undefined : checksBreakdown(s)}
+        />
+        <StatTile
+          label="Cobertura"
+          value={withoutCheck == null ? "—" : `${criteriaCount - withoutCheck} de ${criteriaCount} criterios`}
+          detail={
+            withoutCheck == null ? undefined : withoutCheck > 0 ? (
+              <span className="text-warning">{missing(withoutCheck, "criterio")}</span>
+            ) : (
+              "Completa"
+            )
+          }
+        />
+      </section>
 
       <section className="card report-section" aria-labelledby="ficha">
         <h2 id="ficha">Ficha</h2>
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <Fact name="Pregunta">{e.question}</Fact>
-          <Fact name="Ámbito">{e.workspaces?.name ?? "Global"}</Fact>
+        <dl className="grid gap-4 md:grid-cols-2">
+          <Fact name="Ámbito">
+            <span className="font-mono">{e.workspaces?.name ?? "Global"}</span>
+          </Fact>
           <Fact name="Revisión">{e.revision ? <code className="break-all">{e.revision}</code> : "—"}</Fact>
-          <Fact name="Fecha">{date(e.evaluated_on)}</Fact>
-          <Fact name="Estado">{label(evaluationStatus, e.status)}</Fact>
-          <Fact name="Recomendación">{label(recommendation, e.recommendation)}</Fact>
-          <Fact name="Condiciones">{text(e.conditions)}</Fact>
-          <Fact name="Limitaciones">{text(e.limitations)}</Fact>
-          <Fact name="Notas">{text(e.notes)}</Fact>
+          <Fact name="Fecha">
+            <span className="font-mono tabular-nums">{date(e.evaluated_on)}</span>
+          </Fact>
           <Fact name="Evaluación anterior">
-            {e.baseline_evaluation_id ? (
-              <Link href={`/projects/${projectId}/evaluations/${e.baseline_evaluation_id}`}>Ver evaluación anterior</Link>
+            {previous ? (
+              <Link href={`/projects/${projectId}/evaluations/${previous.id}`} className="font-mono">
+                {shortRevision(e.revision) ?? "—"} → {shortRevision(previous.revision) ?? "—"} · {date(previous.evaluated_on)}
+              </Link>
             ) : (
               "—"
             )}
           </Fact>
+          <Fact name="Condiciones" wide>
+            {text(e.conditions)}
+          </Fact>
+          <Fact name="Limitaciones">{text(e.limitations)}</Fact>
+          <Fact name="Notas">{text(e.notes)}</Fact>
         </dl>
       </section>
 
-      <section className="card report-section" aria-labelledby="decision">
-        <h2 id="decision">Decisión</h2>
-        <p>{decision}</p>
-        {e.status === "planned" && <p className="muted">Podrás decidir cuando la evaluación esté realizada.</p>}
-        {e.status === "completed" && (
-          <ActionForm action={updateDecision.bind(null, e.id)} className="no-print flex flex-wrap items-end gap-2">
-            <Field label="Decisión" name="decision">
-              <select name="decision" defaultValue={e.decision ?? ""}>
-                <option value="">Sin decidir</option>
-                <Options labels={recommendation} />
-              </select>
-            </Field>
-            <Field label="Fecha de la decisión" name="decided_on" hint="La fecha solo se guarda con una decisión.">
-              <input type="date" name="decided_on" required defaultValue={e.decided_on ?? today()} />
-            </Field>
-            <SubmitButton className="btn btn-secondary">Guardar decisión</SubmitButton>
-          </ActionForm>
-        )}
-      </section>
+      {e.status !== "cancelled" && (
+        <section className="card no-print bg-surface-container-low" aria-labelledby="decision">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="decision">Decisión</h2>
+            {completed && (e.decision ? <span className={badgeClass(e.decision)}>{label(recommendation, e.decision)} · {date(e.decided_on)}</span> : noDecision)}
+          </div>
+          {planned && <p className="muted">Podrás decidir cuando la evaluación esté realizada.</p>}
+          {completed && (
+            <ActionForm action={updateDecision.bind(null, e.id)} className="flex flex-wrap items-end gap-4">
+              <Field label="Decisión" name="decision">
+                <select name="decision" defaultValue={e.decision ?? ""}>
+                  <option value="">Sin decidir</option>
+                  <Options labels={recommendation} />
+                </select>
+              </Field>
+              <Field label="Fecha de la decisión" name="decided_on" hint="La fecha solo se guarda con una decisión.">
+                <input type="date" name="decided_on" required defaultValue={e.decided_on ?? today()} />
+              </Field>
+              <SubmitButton className="btn self-end">Guardar decisión</SubmitButton>
+            </ActionForm>
+          )}
+        </section>
+      )}
 
-      <section className="card report-section" aria-labelledby="comprobaciones">
+      <section className="space-y-4" aria-labelledby="comprobaciones">
         <h2 id="comprobaciones">Comprobaciones</h2>
-        <p className="muted">
-          {checksSummary(s)} ·{" "}
-          {s.criteria_without_check ? missing(s.criteria_without_check, "criterio") : "cobertura completa"}
-        </p>
-        {groupByCriterion(r.checks).map((g) => (
-          <div key={g.criterion} data-criterion={g.criterion} className="space-y-2">
-            <h3>{criterion[g.criterion]}</h3>
-            {g.checks.length === 0 ? (
-              <p className="muted">Sin comprobar</p>
-            ) : (
-              <ul className="space-y-2">
+        {groupByCriterion(r.checks).map((g, i) => (
+          <div key={g.criterion} data-criterion={g.criterion} className="criterion space-y-2 rounded-md border border-outline-variant bg-surface-container-lowest p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3>
+                {i + 1}. {criterion[g.criterion]}
+              </h3>
+              <span className="text-xs text-on-surface-variant">{criterionSummary(g.checks)}</span>
+            </div>
+            {g.checks.length > 0 && (
+              <ul className="divide-y divide-outline-variant border-t border-outline-variant">
                 {g.checks.map((c) => (
-                  <li key={c.id} className="space-y-1">
-                    <p>
-                      <span className={badgeClass(c.result)}>{c.result ? label(checkResult, c.result) : "Sin determinar"}</span>{" "}
-                      <span className="text-xs text-on-surface-variant">{label(checkBasis, c.basis)}</span>
-                    </p>
-                    <p>{c.statement}</p>
-                    {c.evidence && (
-                      <p className="text-sm">
-                        <code className="break-all">{c.evidence}</code>
-                      </p>
-                    )}
-                    {c.tools && <p className="text-sm text-on-surface-variant">Se solapa con: {c.tools.name}</p>}
+                  <li key={c.id} className="criterion grid gap-2 py-3 md:grid-cols-[150px_1fr]">
+                    <div>
+                      <span className={badgeClass(c.result)}>{c.result ? label(checkResult, c.result) : "Sin determinar"}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-xs text-on-surface-variant">{label(checkBasis, c.basis)}</p>
+                      <p>{c.statement}</p>
+                      {c.evidence && (
+                        <p>
+                          <code className="break-all font-mono text-xs text-on-surface-variant">{c.evidence}</code>
+                        </p>
+                      )}
+                      {c.tools && <p className="text-sm text-on-surface-variant">Se solapa con: {c.tools.name}</p>}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -145,8 +218,9 @@ export default async function EvaluationPage({ params }: Props) {
           <h2 id="hallazgos">Hallazgos</h2>
           <ul className="space-y-2">
             {r.findings.map((f) => (
-              <li key={f.id}>
-                {f.statement} <span className={badgeClass(f.evidence_level)}>{label(evidenceLevel, f.evidence_level)}</span>
+              <li key={f.id} className="criterion flex flex-wrap items-start justify-between gap-2 rounded-md border border-outline-variant bg-surface-container-low p-4">
+                <p className="max-w-prose">{f.statement}</p>
+                <span className={badgeClass(f.evidence_level)}>{label(evidenceLevel, f.evidence_level)}</span>
               </li>
             ))}
           </ul>

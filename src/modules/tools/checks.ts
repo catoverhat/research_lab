@@ -8,13 +8,31 @@ export function groupByCriterion<T extends { criterion: string }>(checks: T[]) {
 /** A 40-hex commit shows as its first 7 characters; a version or anything else as it came. */
 export const shortRevision = (value: string | null) => (value && /^[0-9a-f]{40}$/i.test(value) ? value.slice(0, 7) : value);
 
-/** "9 comprobaciones · 3 a favor · 6 en contra", plus "· 1 bloquea" / "· 2 sin determinar" only when there are some. */
-export function checksSummary(s: { checks: number | null; favorable: number | null; unfavorable: number | null; blocking: number | null; undetermined: number | null }) {
-  return [
-    `${s.checks ?? 0} ${s.checks === 1 ? "comprobación" : "comprobaciones"}`,
-    `${s.favorable ?? 0} a favor`,
-    `${s.unfavorable ?? 0} en contra`,
-    ...(s.blocking ? [`${s.blocking} ${s.blocking === 1 ? "bloquea" : "bloquean"}`] : []),
-    ...(s.undetermined ? [`${s.undetermined} sin determinar`] : []),
-  ].join(" · ");
+type Counts = { favorable: number | null; unfavorable: number | null; blocking: number | null; undetermined: number | null };
+
+// "3 a favor · 6 en contra", plus "1 bloquea" / "2 sin determinar" only when there are some
+// (`always`: also the zero counts of favorable and unfavorable).
+function breakdown(c: Counts, always: boolean) {
+  const parts: [number | null, string, boolean][] = [
+    [c.favorable, "a favor", always],
+    [c.unfavorable, "en contra", always],
+    [c.blocking, c.blocking === 1 ? "bloquea" : "bloquean", false],
+    [c.undetermined, "sin determinar", false],
+  ];
+  return parts.filter(([n, , force]) => n || force).map(([n, text]) => `${n ?? 0} ${text}`);
+}
+
+/** "3 a favor · 6 en contra · 1 bloquea" (the figure under the total). */
+export const checksBreakdown = (s: Counts) => breakdown(s, true).join(" · ");
+
+/** "9 comprobaciones · 3 a favor · 6 en contra". */
+export const checksSummary = (s: Counts & { checks: number | null }) =>
+  [`${s.checks ?? 0} ${s.checks === 1 ? "comprobación" : "comprobaciones"}`, ...breakdown(s, true)].join(" · ");
+
+/** One criterion's line: "2 · 1 a favor · 1 en contra", or "Sin comprobar" when nothing was checked. */
+export function criterionSummary(checks: { result: string | null }[]) {
+  if (checks.length === 0) return "Sin comprobar";
+  const count = (result: string | null) => checks.filter((c) => c.result === result).length;
+  const counts = { favorable: count("favorable"), unfavorable: count("unfavorable"), blocking: count("blocking"), undetermined: count(null) };
+  return [`${checks.length}`, ...breakdown(counts, false)].join(" · ");
 }

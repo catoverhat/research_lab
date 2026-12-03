@@ -269,7 +269,8 @@
     break-after: avoid;
   }
   figure,
-  tr {
+  tr,
+  .criterion {
     break-inside: avoid;
   }
   a {

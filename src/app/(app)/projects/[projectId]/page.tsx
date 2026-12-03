@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { EvidenceSection } from "@/core/findings/evidence-section";
 import { updateProject } from "@/core/projects/actions";
 import { ProjectFields } from "@/core/projects/project-fields";
-import { projectStatus } from "@/core/projects/schema";
+import { projectModule, projectStatus } from "@/core/projects/schema";
 import { label } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
@@ -23,15 +23,34 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
 
   return (
     <>
-      <p className="muted">
+      <nav aria-label="Migas de pan" className="flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
         <Link href="/">Proyectos</Link>
-      </p>
-      <div className="space-y-1">
+        <span aria-hidden="true">›</span>
+        <span aria-current="page" className="text-on-surface">
+          {project.title}
+        </span>
+      </nav>
+      <div className="space-y-3">
         <h1>
-          {project.title} <span className={`${badgeClass(project.status)} align-middle`}>{label(projectStatus, project.status)}</span>
+          {project.title} <span className={`${badgeClass(project.status)} align-middle`}>{label(projectStatus, project.status)}</span>{" "}
+          <span className="badge align-middle">{label(projectModule, project.module)}</span>
         </h1>
-        {project.objective && <p className="whitespace-pre-line">{project.objective}</p>}
-        {project.scope && <p className="muted whitespace-pre-line">{project.scope}</p>}
+        {(project.objective || project.scope) && (
+          <div className="grid gap-4 md:grid-cols-2">
+            {project.objective && (
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-on-surface-variant">Objetivo</p>
+                <p className="whitespace-pre-line">{project.objective}</p>
+              </div>
+            )}
+            {project.scope && (
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-on-surface-variant">Alcance</p>
+                <p className="whitespace-pre-line">{project.scope}</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <details className="card">
         <summary>Editar proyecto</summary>

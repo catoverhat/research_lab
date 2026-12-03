@@ -2,7 +2,7 @@
 
 Para rediseñar la interfaz de Research Lab con [Google Stitch](https://stitch.withgoogle.com) (fase 4b). Solo texto: no hace falta subir capturas ni datos reales. Todos los ejemplos son inventados y de temas distintos, para que el diseño sirva a cualquier investigación.
 
-**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7).
+**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8).
 
 ## Cómo usarlo
 
@@ -223,3 +223,115 @@ Con esto el diseño está completo. El comparador, los productos y la cuenta en 
 - **Cabecera en el móvil:** el menú plegable de Stitch (`src/shared/ui/mobile-menu.tsx`): secciones, cuenta, modo claro/oscuro y salir.
 - **Tablas en el móvil:** tarjetas apiladas, como en Stitch, en todas las tablas: la celda que identifica la fila es el título y las demás llevan la etiqueta de su columna.
 - **Iconos:** de `lucide-react` (2026-12-02, a petición del usuario), todos en `src/shared/ui/icons.tsx`: un SVG por icono, sin cargar la fuente Material Symbols, que pesa más de lo que aporta. Equivalencias con las pantallas de Stitch: `compare_arrows` → `ArrowRightLeft`, `print` → `Printer`, `lock` → `Lock`, `science` → `FlaskConical`.
+
+## 8. Ronda 3: módulo de herramientas (03/12/2026)
+
+Las pantallas del módulo (publicadas el 02/12/2026) eran funcionales, pero no habían pasado por el diseño. Estos prompts se pegaron en el **mismo proyecto de Stitch**, para que reutilizara el sistema visual.
+
+**Recibido**, en [`stitch/`](stitch/): `herramienta-evaluacion`, `herramienta-evaluacion-movil`, `herramienta-evaluacion-planificada`, `proyecto-herramientas` y `proyecto-herramientas-movil`. No vino el inicio con la columna «Tipo» (8.3): sigue el patrón de la lista de proyectos.
+
+**Verificado:**
+- Usan los 60 colores del `DESIGN.md`. Hay dos más, `#000000` y `#999999`, pero solo en sus reglas de impresión.
+- Los únicos scripts son el de cambiar el modo, el de imprimir y el del menú del móvil. No hay imágenes.
+- Los recursos son públicos: Tailwind por CDN y Google Fonts. Además aparece `example.com`, que es el enlace de ejemplo.
+
+**Aplicado:**
+- Evaluación: migas, «Imprimir», la pregunta como cita, las 4 cifras clave (`StatTile`), la ficha en dos columnas con el enlace «revisión → revisión anterior · fecha», y los criterios numerados con su resumen.
+- Proyecto: migas, insignia de tipo (en los dos módulos), objetivo y alcance con etiqueta, y «(ver evaluación de …)» en las conclusiones.
+
+**No aplicado o distinto, a propósito:**
+- «Zona de peligro / Borrar proyecto»: los proyectos no se borran.
+- El rótulo «Nombre del proyecto»: la app usa «Título».
+- Material Symbols: los iconos salen de `lucide-react`.
+- Los estilos de impresión del HTML: la app tiene los suyos.
+- En una evaluación planificada, la app sí muestra la ficha, porque tiene ámbito y revisión. La referencia no la dibuja.
+- Las migas siguen sin unificarse con las del informe de experimento. Queda para otra ronda.
+
+### 8.0 Contexto del módulo
+
+```text
+Añade a Research Lab un segundo módulo: «Herramientas». Mantén el mismo sistema visual (Cuaderno de laboratorio), la navegación y las reglas de datos.
+
+QUÉ ES
+La persona investigadora valida herramientas y dependencias antes de usarlas: repositorios de código, paquetes, librerías, aplicaciones, servicios y extensiones para asistentes de programación. Cada validación es una evaluación de una versión concreta (un commit o un número de versión), hecha para un ámbito: global (todo su entorno) o uno de sus repositorios. La evaluación reúne comprobaciones sobre 8 criterios, una recomendación y, aparte, la decisión que toma la persona. Las evaluaciones y comprobaciones se registran fuera de la app: aquí se leen y se decide.
+
+TÉRMINOS (úsalos tal cual)
+- Ámbito: «Global» o el nombre de un repositorio. No es lo mismo que el «Alcance» de un proyecto.
+- Revisión: el commit o la versión evaluada. Un commit tiene 40 caracteres: en las tablas se abrevia a 7; en la ficha va completo, en monoespaciada, partiendo la línea si no cabe.
+- Criterios, siempre en este orden: Licencia, Mantenimiento, Qué instala y dónde, Seguridad, Datos y red, Coste, Solapamiento, Encaje.
+- Resultado de una comprobación: A favor, En contra, Bloquea o Sin determinar.
+- Base de una comprobación (de dónde sale): Observado, Leído, Deducido o Declarado (lo dice su documentación, sin comprobar).
+- Evidencia: una ruta con línea, un commit o un comando, en monoespaciada.
+- Recomendación (la del análisis) y Decisión (la de la persona): Adoptar, Adoptar con condiciones, Solo una parte o No adoptar. Pueden no coincidir: son dos cosas distintas.
+- Estados de la evaluación: Planificada, Realizada, Cancelada.
+- Adopción: lo que la persona usa hoy y dónde. Uso: «Completa» o «En parte».
+
+REGLAS QUE EL DISEÑO DEBE MOSTRAR
+- Resultado, recomendación, decisión y estado van en insignias de texto, nunca solo color. Éxito: A favor, Adoptar. Advertencia: En contra, Adoptar con condiciones. Error: Bloquea, No adoptar. Neutro: Solo una parte, Sin determinar.
+- Una evaluación incompleta lo dice: «faltan 2 criterios». Un criterio sin comprobaciones aparece igual, con «Sin comprobar».
+- «Sin decidir» es un estado, no un dato desconocido. «—» es solo para lo que no se sabe: una licencia desconocida, una fecha de adopción desconocida.
+- Una evaluación realizada no se edita: si la herramienta cambia, se hace otra evaluación y se compara con la anterior. Lo único que la persona registra aquí es su decisión.
+
+EJEMPLOS (inventados)
+- Proyecto «Elegir dependencias para mis proyectos», de tipo Herramientas.
+- «ejemplo/graficas-ligeras»: Librería o paquete, licencia MIT, evaluada en 3f9a1c2 para el repositorio «tienda-web». Recomendación: Adoptar con condiciones. Decisión: Sin decidir.
+- «ejemplo/kit-de-revision»: Plugin, licencia —, evaluado en la versión 2.4.0 para el ámbito Global. Recomendación y decisión: No adoptar.
+- Repositorios: «tienda-web» y «notas-personales».
+```
+
+### 8.1 Evaluación de herramienta (la pantalla principal)
+
+```text
+Pantalla: Evaluación de herramienta. Es un informe para decidir: arriba la respuesta, debajo la evidencia. Legible en pantalla e impreso.
+
+Migas de pan: Proyecto «Elegir dependencias para mis proyectos» › Evaluación.
+Cabecera: etiqueta pequeña «Evaluación de herramienta», título «ejemplo/graficas-ligeras» con la insignia «Realizada». Debajo: «Librería o paquete · Licencia: MIT · Mantenedor: Ejemplo Labs» y el enlace «Repositorio», externo; indica que se abre en otra pestaña. La pregunta, destacada como cita: «¿Conviene usarla en tienda-web para las gráficas del panel?»
+
+Cuatro cifras clave en tarjetas:
+- Recomendación: la insignia «Adoptar con condiciones».
+- Decisión: «Sin decidir» (o, cuando la haya, la insignia con su fecha: «Adoptar · 03/12/2026»).
+- Comprobaciones: «11», con el detalle «7 a favor · 3 en contra · 1 sin determinar».
+- Cobertura: «7 de 8 criterios», con «falta 1 criterio» en advertencia.
+
+Ficha (definiciones en dos columnas): Ámbito «tienda-web»; Revisión «3f9a1c27b8e04d5a9c6e1f2b7d8a0c4e5f6a7b8c» en monoespaciada; Fecha «02/12/2026»; Condiciones «Fijar la versión y revisar el tamaño del paquete antes de cada actualización»; Limitaciones «No se ejecutaron sus pruebas»; Notas «—»; Evaluación anterior: el enlace «3f9a1c2 → 1b2c3d4 · 15/10/2026».
+
+Panel «Decisión»: la decisión actual y, solo en una evaluación realizada, un formulario en línea con el selector «Decisión» («Sin decidir» y las 4 opciones), el selector de fecha «Fecha de la decisión» con la ayuda «La fecha solo se guarda con una decisión», el botón «Guardar decisión» y el mensaje «Guardado.».
+
+«Comprobaciones»: un bloque por criterio, en el orden fijo, con su nombre como subtítulo y un resumen corto a la derecha («2 · 1 en contra»). Cada comprobación es una fila con la insignia del resultado, la base en texto pequeño («Leído»), la afirmación en una o dos frases y debajo la evidencia en monoespaciada («src/index.ts:42»). En Solapamiento, una dice «Se solapa con: ejemplo/graficos-basicos». El criterio sin comprobaciones («Coste») se ve igual, con «Sin comprobar» en gris. Debe poder recorrerse rápido siguiendo la columna de insignias.
+
+«Hallazgos», si los hay: lista con su insignia de evidencia («Preliminar»).
+
+Variante «Planificada»: sin recomendación ni recuentos; cobertura «faltan 8 criterios»; en el panel de decisión, «Podrás decidir cuando la evaluación esté realizada.», sin formulario.
+Vista de impresión: sin navegación y sin el formulario de decisión.
+```
+
+### 8.2 Proyecto de herramientas
+
+```text
+Pantalla: Proyecto «Elegir dependencias para mis proyectos» (insignias «Activo» y «Herramientas»), con objetivo y alcance en texto. No tiene Recetas ni Experimentos: en su lugar, Evaluaciones e Inventario.
+- «Evaluaciones»: tabla con Herramienta (enlace a la evaluación), Ámbito («Global» o el repositorio), Revisión (7 caracteres en monoespaciada, o «2.4.0»), Fecha, Estado, Recomendación, Decisión («Sin decidir» en una realizada; «—» en una planificada), Comprobaciones («11 · 7 a favor · 3 en contra») y Cobertura («Completa» o «falta 1 criterio»). De la más reciente a la más antigua, con las planificadas al final. Estado vacío: «Aún no hay evaluaciones».
+- «Inventario», con la frase «Lo que usas hoy y dónde, en todos tus repositorios y de forma global.»: tabla con Herramienta, Tipo, Ámbito, Uso (Completa o En parte), Versión (completa, en monoespaciada) y Desde (fecha o «—»). Primero Global y después cada repositorio.
+- «Hipótesis y conclusiones», igual que en un proyecto de alimentos.
+- «Editar proyecto» plegable al final, sin campo de tipo: no se cambia.
+```
+
+### 8.3 Proyectos (inicio) y nuevo proyecto
+
+```text
+Pantalla: Proyectos (inicio), actualizada. La tabla añade la columna «Tipo» (Alimentos o Herramientas) como insignia neutra. Ejemplos: «Pan de masa madre más esponjoso» (Alimentos, Activo) y «Elegir dependencias para mis proyectos» (Herramientas, Activo).
+Panel «Nuevo proyecto»: Título, Tipo (selector Alimentos / Herramientas, con la ayuda «No se puede cambiar después»), Estado, Objetivo y Alcance.
+```
+
+### 8.4 Móvil (390 px)
+
+```text
+Pantallas móviles, con el patrón de tarjetas de proyecto-movil:
+- Proyecto de herramientas: cada evaluación es una tarjeta con la herramienta como título y las insignias de Estado, Recomendación y Decisión juntas en una línea; Ámbito, Revisión, Fecha, Comprobaciones y Cobertura como pares etiqueta-valor.
+- Evaluación: las cuatro cifras clave en 2 × 2; la revisión completa partida en varias líneas, sin desbordar; cada comprobación como bloque apilado (insignias, afirmación y evidencia partida por caracteres); el formulario de decisión a todo el ancho, con objetivos táctiles de 44 px.
+```
+
+### 8.5 Si Stitch se sale del alcance
+
+```text
+No añadas formularios para crear herramientas, evaluaciones, comprobaciones ni adopciones: se registran fuera de la app. No inventes puntuaciones globales, porcentajes de confianza ni medidores: solo los recuentos de comprobaciones y la cobertura de criterios.
+```

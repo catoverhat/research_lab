@@ -13,11 +13,14 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
       .eq("project_id", projectId)
       .order("evaluated_on", { ascending: false, nullsFirst: false })
       .order("tool_name"),
-  );
+  ).toSorted((a, b) => Number(a.status === "planned") - Number(b.status === "planned")); // planned last (the sort is stable)
 
   return (
     <section id="evaluaciones" className="card">
-      <h2>Evaluaciones</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2>Evaluaciones</h2>
+        <span className="muted">De la más reciente a la más antigua; planificadas al final.</span>
+      </div>
       {evaluations.length === 0 ? (
         <p className="muted">Aún no hay evaluaciones.</p>
       ) : (
@@ -43,15 +46,15 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
                     <Link href={`/projects/${projectId}/evaluations/${e.evaluation_id}`}>{e.tool_name}</Link>
                   </td>
                   <td data-label="Ámbito">{e.workspace_name ?? "Global"}</td>
-                  <td data-label="Revisión" title={e.revision ?? undefined}>
+                  <td data-label="Revisión" title={e.revision ?? undefined} className="font-mono text-xs tabular-nums">
                     {shortRevision(e.revision) ?? "—"}
                   </td>
-                  <td data-label="Fecha">{date(e.evaluated_on)}</td>
+                  <td data-label="Fecha" className="font-mono text-xs tabular-nums">{date(e.evaluated_on)}</td>
                   <td data-label="Estado">
                     <span className={badgeClass(e.status)}>{label(evaluationStatus, e.status)}</span>
                   </td>
                   <td data-label="Recomendación">
-                    <span className={badgeClass(e.recommendation)}>{label(recommendation, e.recommendation)}</span>
+                    {e.recommendation ? <span className={badgeClass(e.recommendation)}>{label(recommendation, e.recommendation)}</span> : "—"}
                   </td>
                   <td data-label="Decisión">
                     {e.decision ? (
@@ -62,9 +65,11 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
                       "—"
                     )}
                   </td>
-                  <td data-label="Comprobaciones">{checksSummary(e)}</td>
-                  <td data-label="Cobertura">
-                    {e.criteria_without_check ? missing(e.criteria_without_check, "criterio") : "Completa"}
+                  <td data-label="Comprobaciones" className="font-mono text-xs tabular-nums">
+                    {e.status === "planned" ? "—" : checksSummary(e)}
+                  </td>
+                  <td data-label="Cobertura" className={e.criteria_without_check ? "text-sm text-warning" : "text-sm"}>
+                    {e.criteria_without_check == null ? "—" : e.criteria_without_check ? missing(e.criteria_without_check, "criterio") : "Completa"}
                   </td>
                 </tr>
               ))}

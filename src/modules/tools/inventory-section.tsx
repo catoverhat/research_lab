@@ -36,10 +36,10 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
                 <tr key={a.adoption_id}>
                   <td>{a.tool_name}</td>
                   <td data-label="Tipo">{label(toolKind, a.tool_kind)}</td>
-                  <td data-label="Ámbito">{a.workspace_name ?? "Global"}</td>
+                  <td data-label="Ámbito" className="font-mono text-xs">{a.workspace_name ?? "Global"}</td>
                   <td data-label="Uso">{label(adoptionExtent, a.extent)}</td>
-                  <td data-label="Versión">{a.version ? <code className="break-all">{a.version}</code> : "—"}</td>
-                  <td data-label="Desde">{date(a.adopted_on)}</td>
+                  <td data-label="Versión" className="font-mono text-xs tabular-nums">{a.version ? <code className="break-all">{a.version}</code> : "—"}</td>
+                  <td data-label="Desde" className="font-mono text-xs tabular-nums">{date(a.adopted_on)}</td>
                 </tr>
               ))}
             </tbody>

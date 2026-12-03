@@ -10,7 +10,7 @@ export async function EvidenceSection({ supabase, projectId }: { supabase: Clien
     supabase.from("hypotheses").select("id, statement, status").eq("project_id", projectId).order("created_at").order("id"),
     supabase
       .from("findings")
-      .select("id, statement, evidence_level, experiment_id, hypotheses(statement), experiments(formulations(code, version))")
+      .select("id, statement, evidence_level, experiment_id, tool_evaluation_id, tool_evaluations(tools(name)), hypotheses(statement), experiments(formulations(code, version))")
       .eq("project_id", projectId)
       .order("created_at")
       .order("id"),
@@ -61,6 +61,12 @@ export async function EvidenceSection({ supabase, projectId }: { supabase: Clien
                       <Link href={`/projects/${projectId}/experiments/${f.experiment_id}`}>
                         (ver experimento{run && ` ${run.code} v${run.version}`})
                       </Link>
+                    </>
+                  )}
+                  {f.tool_evaluation_id && (
+                    <>
+                      {" "}
+                      <Link href={`/projects/${projectId}/evaluations/${f.tool_evaluation_id}`}>(ver evaluación{f.tool_evaluations?.tools && ` de ${f.tool_evaluations.tools.name}`})</Link>
                     </>
                   )}
                   {f.hypotheses && <p className="muted">Sobre la hipótesis «{f.hypotheses.statement}»</p>}

@@ -5,6 +5,7 @@ import {
   ArrowRightLeft,
   Contrast,
   CopyPlus,
+  ExternalLink,
   FlaskConical,
   FolderOpen,
   Lock,
@@ -39,3 +40,5 @@ export const LockIcon = icon(Lock);
 export const SaveIcon = icon(Save);
 export const DeleteIcon = icon(Trash2);
 export const NewVersionIcon = icon(CopyPlus);
+/** A link that opens in another tab. */
+export const ExternalLinkIcon = icon(ExternalLink);

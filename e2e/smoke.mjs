@@ -528,6 +528,11 @@ assert.ok(await evaluationLink.evaluate((a) => !!a), "a completed evaluation exi
 await nav(() => evaluationLink.click());
 assert.match(new URL(page.url()).pathname, /\/evaluations\/[0-9a-f-]{36}$/);
 assert.equal(await page.$$eval("[data-criterion]", (c) => c.length), 8, "the 8 criteria are listed");
+assert.deepEqual(
+  await page.$$eval('[aria-label="Resumen de la evaluación"] > div > p:first-child', (p) => p.map((x) => x.textContent)),
+  ["Recomendación", "Decisión", "Comprobaciones", "Cobertura"],
+  "the four key figures",
+);
 const originalDecision = await page.$eval('[name="decision"]', (s) => s.value);
 const originalDate = await page.$eval('[name="decided_on"]', (i) => i.value);
 const newDecision = originalDecision === "reject" ? "adopt" : "reject";
@@ -537,6 +542,15 @@ await post(() => clickButton("Guardar decisión"));
 await waitText("Guardado.");
 await page.reload({ waitUntil: "networkidle0" });
 assert.match(await page.$eval("section[aria-labelledby=decision]", (s) => s.innerText), new RegExp(`${newLabel} · \\d{2}/\\d{2}/\\d{4}`), "the saved decision is shown");
+await fill("form", { decision: "" });
+await post(() => clickButton("Guardar decisión"));
+await waitText("Guardado.");
+await page.reload({ waitUntil: "networkidle0" });
+assert.match(
+  await page.$$eval('[aria-label="Resumen de la evaluación"] > div', (t) => t[1].innerText),
+  /Sin decidir/,
+  "an evaluation without a decision says «Sin decidir»",
+);
 // The data is real: put the decision back as it was (blank also clears the date).
 await fill("form", { decision: originalDecision });
 await page.$eval('[name="decided_on"]', (i, v) => (i.value = v), originalDate);
