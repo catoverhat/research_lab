@@ -77,5 +77,5 @@ Lanza un `implementer` por paso, o por grupo de pasos que tocan los mismos archi
 
 - Los cambios quedan **sin commit**: el usuario los revisa en git («Forma de trabajar» en `AGENTS.md`).
 - Resume qué se hizo, qué se comprobó y qué no.
-- Propón el mensaje de commit: por qué, qué cambió y la línea `Verificado:`.
+- Propón el mensaje de commit según «Commits» en `AGENTS.md`: asunto `tipo(ámbito): descripción` en imperativo, y en el cuerpo `Why:`, `What:` y `Verificado:`.
 - **Evalúa a los agentes en una línea:** qué agente falló o se quedó corto, y en qué. Si un tipo de tarea falla a menudo con Haiku, súbela a Sonnet en la tabla de «Quién hace qué». Si Sonnet la resuelve siempre a la primera, puedes probarla con Haiku. Así la tabla mejora con el uso.

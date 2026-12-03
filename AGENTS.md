@@ -24,7 +24,54 @@ Principios tomados de [ub-mode](https://github.com/unclebob/ub-mode) que este pr
 - Para una regla nueva de la base, escribe antes el test pgTAP y míralo fallar por la razón esperada.
 - Prueba el comportamiento que ve la persona usuaria, no la implementación.
 - Arregla la causa, no el síntoma.
-- El agente no hace commit ni push (decidido por el usuario el 2026-12-02). Deja los cambios sin confirmar para que el usuario los revise en git. Al terminar, propone el mensaje de commit: por qué, qué cambió y una línea `Verificado:` con los tests y comprobaciones que se ejecutaron. El usuario hace el commit y decide cuándo publicar.
+- El agente no hace commit ni push (decidido por el usuario el 2026-12-02), salvo que el usuario se lo pida. Deja los cambios sin confirmar para que el usuario los revise en git y, al terminar, propone el mensaje según «Commits». El usuario hace el commit y decide cuándo publicar.
+
+## Commits
+
+Formato de [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/) con las siete reglas de [Chris Beams](https://cbea.ms/git-commit/), adaptadas (decidido por el usuario el 2026-12-03).
+
+```text
+tipo(ámbito): descripción en imperativo
+
+Why: el problema que resuelve y por qué de esta forma.
+
+What:
+- lo que cambió, por pieza o por archivo.
+
+Verificado: las pruebas y comprobaciones que se ejecutaron, y las que no.
+
+Refs: ALI-1
+Co-Authored-By: … (solo si lo escribió un agente)
+```
+
+- **Asunto:**
+  - `tipo(ámbito): descripción`, en inglés, como el historial.
+  - En imperativo: completa «If applied, this commit will …» (`add`, `fix`, `remove`; no `added` ni `adding`).
+  - Minúscula tras los dos puntos y sin punto final. Beams pide mayúscula inicial, pero aquí la primera palabra es el tipo, como en los ejemplos de Conventional Commits.
+  - Hasta 72 caracteres en total; mejor cerca de 50. Si cuesta resumirlo, seguramente son dos commits.
+- **Tipos:**
+
+  | Tipo | Cuándo |
+  |---|---|
+  | `feat` | Algo nuevo para la persona usuaria: una pantalla, una regla o un tipo de dato |
+  | `fix` | Corrige un fallo que ve la persona usuaria |
+  | `docs` | Solo documentación |
+  | `refactor` | Cambia el código sin cambiar el comportamiento |
+  | `perf` | Más rápido o más ligero, sin cambiar el comportamiento |
+  | `test` | Solo pruebas |
+  | `style` | Solo formato, sin cambio de código |
+  | `build` | Dependencias y configuración de compilación |
+  | `ci` | Workflows de GitHub |
+  | `chore` | Lo demás que no toca la app: agentes, skills, despliegue |
+
+- **Ámbito** (opcional): un sustantivo con la parte que cambia, como `db`, `projects`, `tools`, `food`, `ui`, `agents`, `design`, `deploy` o `e2e`. Uno solo: si el cambio toca varias, la principal.
+- **Cuerpo:** tras una línea en blanco, con líneas de hasta 72 caracteres. Explica qué y por qué, no cómo (eso lo dice el código), con `Why:`, `What:` y `Verificado:`. `Verificado:` es obligatoria.
+- **Pies** (al final, tras una línea en blanco):
+  - `Refs: ALI-1` cuando el cambio afecta a los datos de un proyecto de investigación (ver [docs/nomenclature.md](docs/nomenclature.md)).
+  - `BREAKING CHANGE: …`, o `!` antes de los dos puntos, si rompe algo existente: borra datos o cambia su sentido, o cambia una URL o un contrato.
+  - `Co-Authored-By:` cuando lo escribe un agente.
+- **Un commit, un cambio lógico:** la migración va con sus tests, tipos y documentos; las pantallas, aparte. Cada commit pasa `pnpm typecheck`, `pnpm test` y `pnpm build`.
+- Lo que nunca se confirma está en «Supabase». En Windows, el mensaje va en un archivo con `git commit -F` (ver «Terminales en Windows»).
 
 ## Alcance actual
 
