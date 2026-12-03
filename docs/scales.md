@@ -103,7 +103,7 @@ Un dato que falta queda `null` y el total se marca como parcial ("faltan 2 datos
 - **Datos existentes (decisión del usuario):**
   - Las notas de agrado (Global y Apariencia) se convirtieron con una regla de tres, `redondeo(1 + nota × 0,8)`: 8 → 7 y 9 → 8. Es una aproximación, y el usuario las volverá a puntuar.
   - Las notas de intensidad se borraron, porque no tienen equivalente en JAR: "dulzor 7" no dice si se pasa. Así no queda ninguna nota que nadie dio.
-  - En hosted eran 15 notas de 2 experimentos: 6 de agrado convertidas y 9 de intensidad borradas. La migración se detiene si algún evaluador fuera a quedarse sin ninguna nota.
+  - En hosted eran 15 notas de 2 experimentos y 2 evaluadores: 4 de agrado convertidas y 11 de intensidad borradas. La migración se detiene si algún evaluador fuera a quedarse sin ninguna nota.
 - **Base:**
   - cada nota guarda su escala (`hedonic` o `jar`) en puntos enteros;
   - los `check` validan el rango de cada escala y que cada atributo tenga una sola escala: Global y Apariencia son de agrado, y todos los demás, de ajuste;
