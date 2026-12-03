@@ -55,7 +55,7 @@ La plataforma no es solo para alimentos. Cualquier investigación para decidir c
 
 | | Qué incluye | Estado |
 |---|---|---|
-| Núcleo común | Proyectos, productos, proveedores, historial de precios, fuentes, hipótesis, hallazgos, adjuntos, informes, exportación para IA y notas de excepción | Hecho |
+| Núcleo común | Proyectos (con clave y áreas), productos, proveedores, historial de precios, fuentes, hipótesis, hallazgos, adjuntos, informes, exportación para IA y notas de excepción | Hecho |
 | Alimentos | Nutrición, formulaciones versionadas, experimentos sobre recetas, evaluación sensorial | Hecho (caso: chocolate) |
 | Herramientas | Validar cualquier dependencia (repos, paquetes, librerías, apps, servicios, skills, plugins, servidores MCP, agentes, acciones de GitHub) frente a lo que ya se usa: catálogo, repositorios propios, evaluaciones con comprobaciones (criterio, resultado, base y evidencia), recomendación y decisión, adopciones e inventario | Base de datos y pantallas hechas (caso: `elementalsouls/Claude-BugHunter`). Crear o editar herramientas, comprobaciones y adopciones: por scripts, no desde la app |
 | Compras | Especificaciones técnicas por producto (atributo, valor, unidad y fuente) y experimentos sobre un producto (p. ej. medir el ruido de un abanico). El tipo de proyecto ya existe: `research_projects.module` (`food` o `tools`) muestra solo las pestañas que aplican, y compras añadirá su valor | Futuro |

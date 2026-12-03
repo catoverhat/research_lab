@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "attachments": {
+            "areas": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"notes": string | null,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"attachments": {
                   Row: {
                     "caption": string | null,"created_at": string,"experiment_id": string | null,"id": string,"kind": string,"owner_id": string,"product_id": string | null,"project_id": string | null,"source_id": string | null,"storage_path": string
                   }
@@ -40,6 +54,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attachments_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "attachments_project_id_fkey"
@@ -146,6 +166,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "findings_project_id_fkey"
@@ -263,6 +289,12 @@ isOneToOne: false
       foreignKeyName: "formulations_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "v_project_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "formulations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "v_research_context"
       referencedColumns: ["project_id"]
     }
@@ -284,6 +316,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hypotheses_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "hypotheses_project_id_fkey"
@@ -387,17 +425,23 @@ isOneToOne: false
                   ]
                 },"research_projects": {
                   Row: {
-                    "created_at": string,"id": string,"module": string,"objective": string | null,"owner_id": string,"scope": string | null,"status": string,"title": string
+                    "area_id": string | null,"created_at": string,"id": string,"key": string,"key_number": number,"module": string,"objective": string | null,"owner_id": string,"scope": string | null,"status": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"module"?: string,"objective"?: string | null,"owner_id"?: string,"scope"?: string | null,"status"?: string,"title": string
+                    "area_id"?: string | null,"created_at"?: string,"id"?: string,"key"?: string,"key_number"?: number,"module"?: string,"objective"?: string | null,"owner_id"?: string,"scope"?: string | null,"status"?: string,"title": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"module"?: string,"objective"?: string | null,"owner_id"?: string,"scope"?: string | null,"status"?: string,"title"?: string
+                    "area_id"?: string | null,"created_at"?: string,"id"?: string,"key"?: string,"key_number"?: number,"module"?: string,"objective"?: string | null,"owner_id"?: string,"scope"?: string | null,"status"?: string,"title"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "research_projects_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "areas"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"research_reports": {
                   Row: {
@@ -416,6 +460,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "research_reports_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "research_reports_project_id_fkey"
@@ -468,6 +518,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sources_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "sources_project_id_fkey"
@@ -590,6 +646,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_evaluations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "tool_evaluations_project_id_fkey"
@@ -720,6 +782,12 @@ isOneToOne: false
       foreignKeyName: "formulations_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "v_project_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "formulations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "v_research_context"
       referencedColumns: ["project_id"]
     }
@@ -740,6 +808,12 @@ isOneToOne: false
       foreignKeyName: "formulations_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "v_project_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "formulations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "v_research_context"
       referencedColumns: ["project_id"]
     }
@@ -755,6 +829,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "formulations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "formulations_project_id_fkey"
@@ -792,6 +872,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"v_project_list": {
+                  Row: {
+                    "area_id": string | null,"area_name": string | null,"created_at": string,"id": string,"key": string,"key_number": number,"module": string,"objective": string | null,"scope": string | null,"search_text": string | null,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "research_projects_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "areas"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"v_research_context": {
                   Row: {
                     "context": Json | null,"project_id": string
@@ -817,6 +911,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "formulations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "formulations_project_id_fkey"
@@ -849,6 +949,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "research_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tool_evaluations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "v_project_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "tool_evaluations_project_id_fkey"
@@ -913,6 +1019,9 @@ isOneToOne: false
                            },
 "keepalive":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"project_key_prefix":
+{ Args: { "module": string }; Returns: string
                            }
           }
           Enums: {

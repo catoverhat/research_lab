@@ -7,7 +7,9 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Término | En la base | Significado |
 |---|---|---|
 | Entrar / Salir | Supabase Auth | Iniciar y cerrar sesión, con contraseña o con passkey. La UI usa siempre este par |
-| Proyecto | `research_projects` | Una investigación con objetivo y alcance. Su `module` dice de qué tipo es (`food` o `tools`). Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo, no borrarlo |
+| Proyecto | `research_projects` | Una investigación con objetivo y alcance. Su `module` dice de qué tipo es (`food` o `tools`). Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo, no borrarlo. Tiene una clave y puede tener un área. Su tipo no cambia |
+| Clave | `research_projects.key`, `key_number` | El código corto de un proyecto: `ALI-1`, `HER-1` (y `COM-` cuando llegue compras). Prefijo del tipo y siguiente número del dueño en ese tipo. La asigna la base al crear el proyecto y no cambia nunca. Se cita en commits, conversaciones y en el contexto para la IA. Ver [nomenclature.md](nomenclature.md) |
+| Área | `areas`, `research_projects.area_id` | El tema con el que la persona usuaria agrupa sus proyectos («Comida y bebida», «Software»). Es un vocabulario propio y distinto del tipo (Módulo). Es opcional («Sin área»), su nombre no se repite (sin distinguir mayúsculas) y un área en uso no se borra. Ver [nomenclature.md](nomenclature.md) |
 | Módulo | `research_projects.module` | Lo propio de un tipo de investigación (alimentos y herramientas ahora, compras en el futuro). El resto es el núcleo común. Ver `architecture.md` |
 | Ingrediente | `ingredients` | La materia genérica: cacao, leche, azúcar. No tiene precio ni etiqueta |
 | Producto | `products` | Una presentación comercial concreta de un ingrediente: marca, nombre, tamaño del envase y unidad. Munné 5 oz y Munné 16 oz son dos productos |

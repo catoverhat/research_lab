@@ -13,6 +13,7 @@ Lee antes de trabajar:
 - [docs/glossary.md](docs/glossary.md): los términos del dominio. Úsalos igual en la UI, el código y los documentos.
 - [docs/scales.md](docs/scales.md): qué escala responde cada pregunta (agrado, ajuste, decisión). Léelo antes de tocar la evaluación sensorial.
 - [docs/examples.md](docs/examples.md): un ejercicio completo por tipo de investigación (inventado, no son datos).
+- [docs/nomenclature.md](docs/nomenclature.md): claves de proyecto y áreas, y por qué se eligieron. Léelo antes de crear un área o un tipo de proyecto.
 
 ## Forma de trabajar
 
@@ -54,6 +55,7 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 - En una comprobación, lo que dice la documentación de la herramienta es `claimed`, no `read`, hasta verlo en su código.
 - Las cantidades de receta van en la unidad del producto (`g`, `ml` o `unit`). Un producto con precios o en recetas no cambia de tamaño ni de unidad: otra presentación es otro producto.
 - Por ahora todos los precios son en DOP: las vistas suman sin separar monedas.
+- Un proyecto no cambia de tipo ni de clave: la clave (`ALI-1`, `HER-1`) la asigna la base y se cita en commits y conversaciones.
 
 ## Supabase: proyecto propio, mismo flujo que shots-bar
 

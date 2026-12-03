@@ -6,6 +6,7 @@ Fuente de verdad: `supabase/migrations/`. Este documento explica el porqué; el 
 
 ```mermaid
 erDiagram
+  AREAS ||--o{ RESEARCH_PROJECTS : agrupa
   RESEARCH_PROJECTS ||--o{ FORMULATIONS : contiene
   RESEARCH_PROJECTS ||--o{ HYPOTHESES : define
   RESEARCH_PROJECTS ||--o{ FINDINGS : concluye
@@ -71,6 +72,10 @@ Todas las tablas tienen además `owner_id → auth.users` (omitido en el diagram
 | 22 | La evaluación guarda dos cosas distintas: la `recommendation` (la del agente) y la `decision` (la del usuario, con `decided_on`), ambas `adopt`, `adopt_with_conditions`, `partial` o `reject`. La decisión solo va sobre una evaluación realizada. | «Veredicto» ya es el estado de una hipótesis. Quien recomienda y quien decide no son la misma persona, y pueden no coincidir. |
 | 23 | `tool_adoptions` registra lo que se usa: herramienta, ámbito (`workspace_id`, `null` = global), `extent` (`full` o `partial`), versión, fechas y la evaluación que lo respalda. Solo hay una adopción activa por herramienta y ámbito (índice único parcial, `nulls not distinct`). `v_tool_inventory` muestra las activas. | No es una copia de `package.json`: solo lo evaluado o lo que sirve para comparar. |
 | 24 | Sin cascada en la historia: una evaluación bloquea el borrado de su herramienta, su repositorio y su proyecto, y una adopción el de su herramienta y su repositorio. Las comprobaciones se borran con su evaluación. Al borrar un usuario se borra todo. | Igual que la decisión 9: para borrar hay que hacerlo a propósito. |
+| 25 | Cada proyecto tiene una clave (`research_projects.key`, `key_number`): `ALI-1`, `HER-1`. La asigna la base al crear el proyecto: el prefijo del tipo (función `project_key_prefix`, la única lista: `food` → `ALI`, `tools` → `HER`; un tipo sin prefijo falla) y el siguiente número del dueño en ese tipo. Los proyectos existentes se numeraron por fecha de creación. Los valores por defecto `0` y `''` de `key_number` y `key` son marcadores (así los tipos de la API no exigen la clave al insertar): el trigger los reemplaza siempre y un `check` impide que se queden. | Un nombre corto y estable para citar el proyecto en commits, conversaciones y en el contexto para la IA. Qué se eligió y qué se descartó: [nomenclature.md](nomenclature.md). |
+| 26 | El tipo (`module`) y la clave de un proyecto no cambian (trigger `keep_project_identity`). | Antes solo lo impedía la app. La clave se cita fuera de la base: si cambiara, las citas apuntarían a otro proyecto. |
+| 27 | Las áreas (`areas`, `research_projects.area_id`) son un vocabulario controlado del usuario para categorizar por tema, independiente del tipo. Nombre único por dueño sin distinguir mayúsculas, un área en uso no se borra y un proyecto puede no tener área. | Los nombres y el porqué: [nomenclature.md](nomenclature.md). |
+| 28 | La vista `v_project_list` tiene `search_text`: clave, título, objetivo, alcance y área, en minúsculas y sin tildes (`unaccent`). La lista de proyectos busca y filtra por tipo, estado y área con parámetros en la URL. | La regla de buscar sin tildes vive en la base, no en cada pantalla. |
 
 ## Vistas (todas `security_invoker = true`, así respetan el RLS de quien consulta)
 
@@ -85,6 +90,7 @@ Todas las tablas tienen además `owner_id → auth.users` (omitido en el diagram
 | `v_sensory_comparison` | Media por formulación, atributo y escala, solo de experimentos `completed` |
 | `v_tool_evaluation_summary` | Por evaluación: herramienta, ámbito, estado, recomendación y decisión, y los recuentos `checks`, `favorable`, `unfavorable`, `blocking`, `undetermined` y `criteria_without_check` (criterios sin comprobación) |
 | `v_tool_inventory` | Las adopciones activas: qué herramienta se usa, en qué ámbito y en qué medida |
+| `v_project_list` | Cada proyecto con su clave, su área y `search_text` (para buscar sin tildes) |
 | `v_research_context` | Un JSON por proyecto con todo lo necesario para retomar la investigación |
 
 Los contadores `ingredients_without_*` avisan cuando un coste o una nutrición es parcial. Un total parcial nunca se presenta como completo, y en `v_tool_evaluation_summary` tampoco una evaluación parcial (`criteria_without_check`, `undetermined`). En `v_formulation_nutrition`, cada nutriente es `null` si algún ingrediente no tiene ese dato (las etiquetas no siempre declaran fibra o sodio), y el contador indica los ingredientes sin ficha nutricional.
@@ -105,7 +111,7 @@ El JSON incluye: el proyecto, las hipótesis, los hallazgos, las formulaciones (
 
 ## Seguridad
 
-- Las 20 tablas tienen RLS activado, `revoke all from anon, authenticated`, `grant select, insert, update, delete to authenticated` y cuatro políticas (`select`, `insert`, `update` y `delete`) con `(select auth.uid()) = owner_id`.
+- Las 21 tablas tienen RLS activado, `revoke all from anon, authenticated`, `grant select, insert, update, delete to authenticated` y cuatro políticas (`select`, `insert`, `update` y `delete`) con `(select auth.uid()) = owner_id`.
 - `owner_id` tiene índice en todas las tablas, y cada FK tiene un índice que la encabeza.
 - Las vistas solo tienen `grant select to authenticated`. `anon` no ve nada salvo `public.keepalive()`.
 - Las funciones son `security invoker` con `search_path = ''`. No hay ninguna `security definer`. Las de trigger no las puede ejecutar ningún rol de la API, y las dos funciones de dominio solo `authenticated`.
@@ -114,6 +120,7 @@ El JSON incluye: el proyecto, las hipótesis, los hallazgos, las formulaciones (
   - `domain_rules.sql` prueba las decisiones 12 a 14, el check de moneda y que los borrados en cascada siguen funcionando.
   - `experiment_report.sql` prueba las decisiones 15 y 16, las estadísticas de `v_experiment_sensory` y el coste por ración.
   - `tools_module.sql` prueba las decisiones 17 a 24: el trigger `keep_completed_evaluations_completed`, los checks de evaluaciones y comprobaciones, la adopción activa única, los borrados bloqueados y las vistas.
+  - `project_organization.sql` prueba las decisiones 25 a 28: la clave y sus prefijos, los triggers `keep_project_identity` (tipo y clave no cambian) y `assign_project_key` (asignación de la clave; un proyecto sin clave asignada se rechaza), las áreas y `v_project_list`.
 
 ## Importación de los datos históricos (fase 2)
 
