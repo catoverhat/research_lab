@@ -579,6 +579,140 @@ await screenshot("tool-evaluation-dark");
 await page.click(toggle);
 assert.equal(await isDark(), false);
 
+// --- Project list: keys, search, filters, areas ---------------------------------------------------
+step("projects: keys, search without accents, filters and areas");
+const listForm = 'form[method="get"]';
+const listKeys = async () =>
+  (await page.$$eval("tbody tr", (r) => r.map((x) => x.innerText.match(/^[A-Z]{3}-\d+/)?.[0]))).filter(Boolean);
+const search = async (values) => {
+  await fill(listForm, { q: "", tipo: "", estado: "", area: "", ...values });
+  await nav(() => clickButton("Buscar"));
+};
+await page.goto(BASE, { waitUntil: "networkidle0" });
+const allKeys = await listKeys();
+assert.ok(allKeys.includes("ALI-1") && allKeys.includes("HER-1"), `the list shows the project keys: ${allKeys}`);
+const aliArea = await page.evaluate(() =>
+  [...document.querySelectorAll("tbody tr")].find((r) => r.innerText.startsWith("ALI-1"))?.querySelector('td[data-label="Área"]')?.innerText,
+);
+assert.ok(aliArea && aliArea !== "Sin área", "ALI-1 has its area");
+assert.equal(
+  await page.$eval('details select[name="area_id"] option', (o) => o.textContent),
+  "Sin área",
+  "the project form offers «Sin área» first",
+);
+await screenshot("projects");
+await phone(async () => {
+  await screenshot("projects-movil");
+  await openDetails("Áreas");
+  await screenshot("projects-areas-movil");
+});
+await page.click(toggle);
+await page.reload({ waitUntil: "networkidle0" });
+await settled();
+await screenshot("projects-dark");
+await page.click(toggle);
+assert.equal(await isDark(), false);
+assert.match(await text(), /^[\s\S]*2 proyectos/, "without filters the count is the total");
+
+// With a filter the filters panel is open on a phone (the page is loaded with it).
+await page.goto(`${BASE}/?tipo=tools`, { waitUntil: "networkidle0" });
+await phone(async () => {
+  assert.equal(await page.$eval("details.filters", (d) => d.open), true, "a filter in the URL opens «Filtros» on a phone");
+  await screenshot("projects-filters-movil");
+});
+
+await search({ q: "optimizacion" });
+assert.ok((await listKeys()).includes("ALI-1"), "«optimizacion» (no accent) finds the chocolate project");
+assert.match(await text(), /1 de \d+ proyectos/, "with a search the count says how many of the total");
+assert.equal(await page.$eval("form[role=search] [name=q]", (i) => i.getAttribute("autocomplete")), "off");
+await screenshot("projects-search");
+await search({ tipo: "tools" });
+const toolKeys = await listKeys();
+assert.ok(toolKeys.includes("HER-1") && toolKeys.every((k) => k.startsWith("HER-")), `Tipo = Herramientas: ${toolKeys}`);
+assert.equal(await page.$eval('[name="tipo"]', (s) => s.value), "tools", "the selector keeps the chosen value");
+const aliAreaId = await page.$eval('[name="area"]', (s, n) => [...s.options].find((o) => o.textContent === n)?.value, aliArea);
+await search({ area: aliAreaId });
+assert.ok((await listKeys()).includes("ALI-1"), "filtering by the area of ALI-1 keeps it");
+await search({ area: "none" });
+assert.ok(!(await listKeys()).includes("ALI-1"), "«Sin área» leaves out the projects that have one");
+await search({ q: "zzzxqj" });
+await waitText("Ningún proyecto coincide con «zzzxqj»");
+await screenshot("projects-empty");
+const clear = await page.evaluateHandle(() => [...document.querySelectorAll("main a")].find((a) => a.textContent === "Limpiar"));
+await nav(() => clear.click());
+assert.equal(await page.$eval('[name="q"]', (i) => i.value), "", "«Limpiar» empties the search");
+await page.goto(`${BASE}/?tipo=nope&area=x&estado=%25`, { waitUntil: "networkidle0" });
+assert.deepEqual(await listKeys(), allKeys, "unknown filter values are ignored");
+await page.goto(BASE, { waitUntil: "networkidle0" });
+
+// The data is real: the test area is created, renamed and deleted; an area in use survives the delete.
+const areaInput = (name) =>
+  page.evaluateHandle((n) => [...document.querySelectorAll('#areas ul input[name="name"]')].find((i) => i.value === n), name);
+const areaPanel = async () => {
+  await page.goto(BASE, { waitUntil: "networkidle0" });
+  await openDetails("Áreas");
+};
+await areaPanel();
+const areaCount = await page.$$eval("#areas ul li", (l) => l.length);
+await fill("#areas form.form-grid", { name: "Área e2e", notes: "Prueba" });
+await post(() => clickButton("Crear área"));
+await page.waitForFunction((n) => document.querySelectorAll("#areas ul li").length > n, {}, areaCount);
+await fill("#areas form.form-grid", { name: "área E2E" });
+await post(() => clickButton("Crear área"));
+await waitText("Ya existe un registro con esos datos.");
+await areaPanel();
+await screenshot("projects-areas");
+const created = await areaInput("Área e2e");
+assert.ok(await created.evaluate((i) => !!i), "the new area is listed");
+await created.evaluate((i) => (i.value = ""));
+await created.type("Área e2e renombrada");
+await post(() => created.press("Enter"));
+await areaPanel();
+assert.ok(await (await areaInput("Área e2e renombrada")).evaluate((i) => !!i), "the renamed area is listed");
+const deleteAreaButton = (name) =>
+  page.evaluate((n) => {
+    const li = [...document.querySelectorAll("#areas ul li")].find((l) => l.querySelector('input[name="name"]')?.value === n);
+    li.querySelector("button.btn-danger").click();
+  }, name);
+await post(() => deleteAreaButton("Área e2e renombrada"));
+await areaPanel();
+assert.equal(await page.$$eval("#areas ul li", (l) => l.length), areaCount, "the test area is gone");
+// An area in use offers no delete button (the database refuses it anyway): it says it is in use.
+const aliRow = await page.evaluate(
+  (n) => {
+    const li = [...document.querySelectorAll("#areas ul li")].find((l) => l.querySelector('input[name="name"]')?.value === n);
+    return { deletable: !!li.querySelector("button.btn-danger"), text: li.innerText };
+  },
+  aliArea,
+);
+assert.equal(aliRow.deletable, false, "an area in use has no delete button");
+assert.match(aliRow.text, /En uso · 1 proyecto/);
+await page.click(toggle);
+await page.reload({ waitUntil: "networkidle0" });
+await openDetails("Áreas");
+await settled();
+await screenshot("projects-areas-dark");
+await page.click(toggle);
+assert.equal(await isDark(), false);
+await page.goto(`${BASE}/?areas=1#areas`, { waitUntil: "networkidle0" });
+assert.equal(await page.$eval("#areas", (d) => d.open), true, "«Gestionar áreas» opens the panel");
+
+assert.equal((await page.goto(`${BASE}/projects/not-a-uuid`, { waitUntil: "networkidle0" })).status(), 404, "a bad project id is a 404");
+problems.splice(problems.findIndex((p) => p.includes("404")), 1); // the browser logs that expected 404
+await page.goto(BASE, { waitUntil: "networkidle0" });
+await openProjectOfType("Alimentos");
+assert.match(await page.title(), /^ALI-1 · /, "the tab names the key and the title");
+assert.doesNotMatch(await page.$eval("nav[aria-label='Migas de pan']", (n) => n.innerText), /ALI-1/, "the key is not repeated in the breadcrumb");
+assert.match(await page.$eval("h1", (h) => h.parentElement.innerText), new RegExp(`ALI-1[\\s\\S]*Tipo: Alimentos · Área: ${aliArea}`));
+await screenshot("project-header");
+await phone(() => screenshot("project-header-movil"));
+await page.click(toggle);
+await page.reload({ waitUntil: "networkidle0" });
+await settled();
+await screenshot("project-header-dark");
+await page.click(toggle);
+assert.equal(await isDark(), false);
+
 step("clean up: verdict, conclusion and the reference's scores");
 await page.goto(experimentUrl, { waitUntil: "networkidle0" });
 await page.select(verdictSelect, originalVerdict);
@@ -650,6 +784,7 @@ for (const [what, question] of [
   ["experiment", /^¿Borrar este experimento\?/],
   ["an evaluator's scores", /^¿Borrar todas las notas de .+ en este experimento\?$/],
   ["conclusion", /^¿Borrar esta conclusión\?$/],
+  ["area", /^¿Borrar el área «.+»\? Solo se puede si no tiene proyectos\.$/],
   ["passkey", /^¿Borrar la passkey .*creada el .+ Ya no podrás entrar con ella\.$/],
 ])
   assert.ok(dialogs.some((m) => question.test(m)), `deleting a ${what} asks first`);

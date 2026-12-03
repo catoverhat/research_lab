@@ -150,7 +150,7 @@
   }
   /* A status always names itself; the tone (src/shared/ui/badge.ts) only adds emphasis. */
   .badge {
-    @apply inline-flex items-center whitespace-nowrap rounded-full font-sans border border-outline-variant bg-surface-container-low px-2 py-0.5 text-xs font-semibold text-on-surface-variant;
+    @apply inline-flex items-center whitespace-nowrap rounded-full font-sans tracking-normal border border-outline-variant bg-surface-container-low px-2 py-0.5 text-xs font-semibold text-on-surface-variant;
   }
   .badge-success {
     @apply border-success bg-success-container text-on-success-container;
@@ -216,6 +216,16 @@
     }
     .table-scroll tbody :where(th, td:first-child:not([data-label])) {
       @apply pb-1 text-base font-semibold text-on-surface;
+    }
+  }
+  /* The project filters fold into «Filtros» on a phone; from 640px they are always in view (inline in the search row). */
+  @media (width >= 40rem) {
+    .filters,
+    .filters::details-content {
+      display: contents;
+    }
+    .filters > summary {
+      display: none;
     }
   }
   .danger-zone {

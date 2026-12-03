@@ -88,7 +88,7 @@ export function Field({
 }: {
   label: string;
   name: string;
-  hint?: string;
+  hint?: ReactNode;
   /** Spans the whole form grid (textareas). */
   wide?: boolean;
   /** One control (input, select or textarea): it gets aria-invalid and points to its error. */

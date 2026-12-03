@@ -21,7 +21,7 @@ export async function updateProject(id: string, _: FormState, formData: FormData
   const { data, state } = parseForm(projectSchema, formData);
   if (state) return state;
 
-  const { error } = await supabase.from("research_projects").update(data).eq("id", id);
+  const { error } = await supabase.from("research_projects").update(data).eq("id", id).select("id").single();
   if (error) return dbError(error);
   refresh();
   return { ok: true };

@@ -83,6 +83,7 @@ test("database errors map to form messages", () => {
     /solo .* DOP/,
   );
   assert.match(dbError({ code: "P0002", message: "formulation not found" }).error!, /ya no existe/);
+  assert.match(dbError({ code: "PGRST116", message: "0 rows" }).error!, /ya no existe/);
   // supabase/migrations/20261127222003_experiment_baseline_and_sensory_stats.sql
   assert.match(
     dbError({ code: "23514", message: "sensory evaluations need a completed or failed experiment" }).error!,

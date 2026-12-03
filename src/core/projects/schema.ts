@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { oneOf, optionalText, requiredText } from "@/shared/forms";
+import { oneOf, optionalId, optionalText, requiredText } from "@/shared/forms";
 
 export const projectStatus = {
   planned: "Planificado",
@@ -19,6 +19,15 @@ export const projectSchema = z.object({
   status: oneOf(projectStatus),
   objective: optionalText,
   scope: optionalText,
+  area_id: optionalId,
+});
+
+/** The list filters in the URL. An unknown value is ignored, as if there were no filter. */
+export const projectFilters = z.object({
+  q: z.string().max(200).catch(""),
+  tipo: oneOf(projectModule).optional().catch(undefined),
+  estado: oneOf(projectStatus).optional().catch(undefined),
+  area: z.union([z.literal("none"), z.guid()]).optional().catch(undefined),
 });
 
 // The type is chosen when the project is created and does not change afterwards.
