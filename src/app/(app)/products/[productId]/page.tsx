@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addPrice, deleteProduct, updateProduct } from "@/core/products/actions";
 import { ProductFields } from "@/core/products/product-fields";
@@ -7,6 +6,7 @@ import { TimeLine } from "@/shared/charts/time-line";
 import { productInUse } from "@/core/products/schema";
 import { dash, date, money, productLabel, text, today, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
+import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
@@ -44,9 +44,7 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
 
   return (
     <>
-      <p className="muted">
-        <Link href="/products">Productos</Link>
-      </p>
+      <Breadcrumb trail={[{ href: "/products", label: "Productos" }]}>{productLabel(p)}</Breadcrumb>
       <h1>{productLabel(p)}</h1>
 
       <section className="card">

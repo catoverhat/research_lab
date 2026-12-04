@@ -2,6 +2,7 @@
 // card per row, with the row title and each cell's column label.
 import { cva, cx } from "class-variance-authority";
 import type { ComponentProps, ReactNode } from "react";
+import { labelClass } from "@/shared/ui/label";
 
 const cell = cva("max-sm:border-0 max-sm:wrap-anywhere", {
   variants: {
@@ -80,7 +81,7 @@ export function RowTitle({
 export function Cell({ label, className, children, ...rest }: ComponentProps<"td"> & { label?: string }) {
   return (
     <td {...rest} className={cell({ labeled: Boolean(label), className })}>
-      {label && <span className="shrink-0 basis-[40%] pr-2 text-xs font-semibold text-on-surface-variant sm:hidden">{label}</span>}
+      {label && <span className={cx(labelClass, "shrink-0 basis-[40%] pr-2 sm:hidden")}>{label}</span>}
       {children}
     </td>
   );

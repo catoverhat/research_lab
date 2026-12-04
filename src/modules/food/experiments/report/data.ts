@@ -14,7 +14,7 @@ export async function loadExperimentReport(supabase: Client, projectId: string, 
       )
       .eq("id", experimentId)
       .maybeSingle(),
-    supabase.from("research_projects").select("title").eq("id", projectId).maybeSingle(),
+    supabase.from("research_projects").select("key, title").eq("id", projectId).maybeSingle(),
     // Every run of the project: this one, its reference, the options for "Comparar con".
     supabase
       .from("v_experiment_summary")
@@ -95,6 +95,7 @@ export async function loadExperimentReport(supabase: Client, projectId: string, 
     : null;
 
   return {
+    projectKey: project.key,
     projectTitle: project.title,
     experiment,
     formulation,

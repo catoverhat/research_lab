@@ -4,8 +4,10 @@ import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { date, label, num, productLabel, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
+import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
 import { LockIcon, NewVersionIcon, SaveIcon } from "@/shared/ui/icons";
+import { labelClass } from "@/shared/ui/label";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { experimentStatus, isRecorded } from "@/modules/food/experiments/schema";
 import {
@@ -34,7 +36,7 @@ const nutrients = [
 export const metadata = { title: "Receta" };
 
 // A field's own label on a phone card; hidden on wider screens, where the column header names it.
-const rowLabel = "min-w-20 shrink-0 text-xs font-semibold text-on-surface-variant sm:sr-only";
+const rowLabel = cx(labelClass, "min-w-20 shrink-0 sm:sr-only");
 
 export default async function FormulationPage({
   params,
@@ -48,7 +50,8 @@ export default async function FormulationPage({
   );
   if (!f) notFound();
 
-  const [ingredients, cost, nutrition, experiments, versions, products] = await Promise.all([
+  const [projectRes, ingredients, cost, nutrition, experiments, versions, products] = await Promise.all([
+    supabase.from("research_projects").select("key").eq("id", projectId).maybeSingle(),
     supabase
       .from("formulation_ingredients")
       .select("id, quantity, notes, products(brand, name, package_size, unit)")
@@ -62,7 +65,10 @@ export default async function FormulationPage({
     supabase.from("formulations").select("id, version").eq("project_id", projectId).eq("code", f.code).order("version"),
     supabase.from("products").select("id, brand, name, package_size, unit").order("brand").order("name"),
   ]);
+  const project = must(projectRes);
+  if (!project) notFound();
   const runs = must(experiments);
+  const allVersions = must(versions);
   // Same rule as the database trigger: completed or failed runs freeze the composition.
   const frozen = runs.some((e) => isRecorded(e.status));
   const c = must(cost);
@@ -70,19 +76,24 @@ export default async function FormulationPage({
 
   return (
     <>
-      <p className="muted">
-        <Link href={`/projects/${projectId}`}>Proyecto</Link> · Versiones:{" "}
-        {must(versions).map((v, i) => (
-          <span key={v.id}>
-            {i > 0 && " · "}
-            {v.id === f.id ? <strong>v{v.version}</strong> : <Link href={`/projects/${projectId}/formulations/${v.id}`}>v{v.version}</Link>}
-          </span>
-        ))}
-      </p>
+      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#recetas`, label: project.key }]}>
+        {f.code} v{f.version}
+      </Breadcrumb>
       <h1>
         {f.code} v{f.version} {f.name ? `· ${f.name}` : null}{" "}
         <span className={cx(badgeClass(f.status), "align-middle")}>{label(formulationStatus, f.status)}</span>
       </h1>
+      {allVersions.length > 1 && (
+        <p className="muted">
+          Versiones:{" "}
+          {allVersions.map((v, i) => (
+            <span key={v.id}>
+              {i > 0 && " · "}
+              {v.id === f.id ? <strong>v{v.version}</strong> : <Link href={`/projects/${projectId}/formulations/${v.id}`}>v{v.version}</Link>}
+            </span>
+          ))}
+        </p>
+      )}
 
       <section className="card">
         <h2>Ingredientes</h2>

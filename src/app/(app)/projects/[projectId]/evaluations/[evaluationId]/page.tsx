@@ -1,14 +1,16 @@
 import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { Constants } from "@/shared/database/database.types";
 import { evidenceLevel } from "@/core/findings/schema";
 import { date, label, text, today } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
 import { badgeClass } from "@/shared/ui/badge";
+import { Breadcrumb } from "@/shared/ui/breadcrumb";
+import { Fact } from "@/shared/ui/fact";
 import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
 import { ExternalLinkIcon } from "@/shared/ui/icons";
+import { labelClass } from "@/shared/ui/label";
 import { Options } from "@/shared/ui/options";
 import { PrintButton } from "@/shared/ui/print-button";
 import { StatTile } from "@/shared/ui/stat-tile";
@@ -33,13 +35,6 @@ export async function generateMetadata({ params }: Props) {
   return { title: data?.tools ? `${parts.filter(Boolean).join(" · ")} · Evaluación` : "Evaluación" };
 }
 
-const Fact = ({ name, children, wide }: { name: string; children: ReactNode; wide?: boolean }) => (
-  <div className={cx("space-y-1", wide && "md:col-span-2")}>
-    <dt className="text-xs font-semibold text-on-surface-variant">{name}</dt>
-    <dd className="whitespace-pre-line break-words">{children}</dd>
-  </div>
-);
-
 const criteriaCount = Constants.public.Enums.tool_criterion.length;
 
 export default async function EvaluationPage({ params }: Props) {
@@ -57,18 +52,14 @@ export default async function EvaluationPage({ params }: Props) {
 
   return (
     <article className="report space-y-6">
-      <nav aria-label="Migas de pan" className="print:hidden flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
-        <Link href={`/projects/${projectId}#evaluaciones`}>Proyecto «{r.projectTitle}»</Link>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page" className="text-on-surface">
-          Evaluación
-        </span>
-      </nav>
+      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#evaluaciones`, label: r.projectKey }]}>
+        Evaluación
+      </Breadcrumb>
 
       <header className="space-y-4 border-b border-outline-variant pb-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-on-surface-variant">Evaluación de herramienta</p>
+            <p className={labelClass}>Evaluación de herramienta</p>
             <h1 className="break-words">
               {tool.name} <span className={cx(badgeClass(e.status), "align-middle")}>{label(evaluationStatus, e.status)}</span>
             </h1>

@@ -1,5 +1,4 @@
 import { cx } from "class-variance-authority";
-import Link from "next/link";
 import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -10,6 +9,8 @@ import { ProjectFields } from "@/core/projects/project-fields";
 import { projectModule, projectStatus } from "@/core/projects/schema";
 import { label } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
+import { Breadcrumb } from "@/shared/ui/breadcrumb";
+import { Fact } from "@/shared/ui/fact";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { ExperimentsSection } from "@/modules/food/experiments/experiments-section";
 import { FormulationsSection } from "@/modules/food/formulations/formulations-section";
@@ -39,13 +40,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
 
   return (
     <>
-      <nav aria-label="Migas de pan" className="flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
-        <Link href="/">Proyectos</Link>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page" className="text-on-surface">
-          {project.title}
-        </span>
-      </nav>
+      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }]}>
+        {project.title}
+      </Breadcrumb>
       <div className="space-y-3">
         <p className="font-mono text-sm text-on-surface-variant">{project.key}</p>
         <h1>
@@ -55,20 +52,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
           Tipo: {label(projectModule, project.module)} · Área: {area?.name ?? "Sin área"}
         </p>
         {(project.objective || project.scope) && (
-          <div className="grid gap-4 md:grid-cols-2">
-            {project.objective && (
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-on-surface-variant">Objetivo</p>
-                <p className="whitespace-pre-line">{project.objective}</p>
-              </div>
-            )}
-            {project.scope && (
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-on-surface-variant">Alcance</p>
-                <p className="whitespace-pre-line">{project.scope}</p>
-              </div>
-            )}
-          </div>
+          <dl className="grid gap-4 md:grid-cols-2">
+            {project.objective && <Fact name="Objetivo">{project.objective}</Fact>}
+            {project.scope && <Fact name="Alcance">{project.scope}</Fact>}
+          </dl>
         )}
       </div>
       <details className="card">

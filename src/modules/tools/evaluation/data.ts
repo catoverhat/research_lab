@@ -24,14 +24,14 @@ export async function loadEvaluation(supabase: Client, projectId: string, evalua
       .eq("tool_evaluation_id", evaluationId)
       .order("created_at")
       .order("id"),
-    supabase.from("research_projects").select("title").eq("id", projectId).maybeSingle(),
+    supabase.from("research_projects").select("key").eq("id", projectId).maybeSingle(),
   ]);
   const evaluation = must(evaluationRes);
   const summary = must(summaryRes);
   const project = must(projectRes);
   if (!evaluation?.tools || !summary || !project) return null;
 
-  return { projectTitle: project.title, evaluation, tool: evaluation.tools, summary, checks: must(checksRes), findings: must(findingsRes) };
+  return { projectKey: project.key, evaluation, tool: evaluation.tools, summary, checks: must(checksRes), findings: must(findingsRes) };
 }
 
 export type EvaluationReport = NonNullable<Awaited<ReturnType<typeof loadEvaluation>>>;

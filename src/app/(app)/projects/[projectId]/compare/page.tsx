@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { date, label } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
+import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { PrintButton } from "@/shared/ui/print-button";
 import { Comparison } from "@/modules/food/experiments/comparison";
 import { experimentStatus } from "@/modules/food/experiments/schema";
@@ -21,7 +21,7 @@ export default async function ComparePage({
   const selected = [...new Set([e ?? []].flat())].filter((id) => z.guid().safeParse(id).success).slice(0, 12);
   const supabase = await requireUser();
   const [project, runsRes] = await Promise.all([
-    supabase.from("research_projects").select("id, title").eq("id", projectId).maybeSingle(),
+    supabase.from("research_projects").select("id, key").eq("id", projectId).maybeSingle(),
     supabase
       .from("v_experiment_summary")
       .select("*")
@@ -37,9 +37,7 @@ export default async function ComparePage({
 
   return (
     <article className="report space-y-6">
-      <p className="muted print:hidden">
-        <Link href={`/projects/${projectId}`}>{p.title}</Link>
-      </p>
+      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#experimentos`, label: p.key }]}>Comparar experimentos</Breadcrumb>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <h1>Comparar experimentos</h1>
         <PrintButton />

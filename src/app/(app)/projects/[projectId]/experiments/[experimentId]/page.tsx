@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { date, label, missing, money, num, signed } from "@/shared/format";
 import { displayName, sessionClaims } from "@/core/auth/user";
 import { requireUser } from "@/shared/supabase/server";
+import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { ActionForm, DeleteButton, SubmitButton } from "@/shared/ui/form";
 import { CompareIcon } from "@/shared/ui/icons";
+import { labelClass } from "@/shared/ui/label";
 import { PrintButton } from "@/shared/ui/print-button";
 import { StatTile, trendOf } from "@/shared/ui/stat-tile";
 import { deleteExperiment, updateExperiment } from "@/modules/food/experiments/actions";
@@ -62,15 +64,18 @@ export default async function ExperimentPage({ params }: Props) {
 
   return (
     <article className="report space-y-6">
-      <p className="muted print:hidden">
-        <Link href={`/projects/${projectId}`}>{r.projectTitle}</Link> · Receta{" "}
-        <Link href={`/projects/${projectId}/formulations/${f.id}`}>
-          {f.code} v{f.version}
-        </Link>
-      </p>
+      <Breadcrumb
+        trail={[
+          { href: "/", label: "Proyectos" },
+          { href: `/projects/${projectId}#experimentos`, label: r.projectKey },
+          { href: `/projects/${projectId}/formulations/${f.id}`, label: `${f.code} v${f.version}` },
+        ]}
+      >
+        Experimento
+      </Breadcrumb>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-on-surface-variant">Informe de experimento</p>
+          <p className={labelClass}>Informe de experimento</p>
           <h1>
             {f.code} v{f.version} · {date(e.performed_on, "sin fecha")}{" "}
             <span className={cx(badgeClass(e.status), "align-middle")}>{label(experimentStatus, e.status)}</span>
