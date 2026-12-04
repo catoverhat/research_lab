@@ -309,7 +309,7 @@ Vista de impresión: sin navegación y sin el formulario de decisión.
 
 ```text
 Pantalla: Proyecto «Elegir dependencias para mis proyectos» (insignias «Activo» y «Herramientas»), con objetivo y alcance en texto. No tiene Recetas ni Experimentos: en su lugar, Evaluaciones e Inventario.
-- «Evaluaciones»: tabla con Herramienta (enlace a la evaluación), Ámbito («Global» o el repositorio), Revisión (7 caracteres en monoespaciada, o «2.4.0»), Fecha, Estado, Recomendación, Decisión («Sin decidir» en una realizada; «—» en una planificada), Comprobaciones («11 · 7 a favor · 3 en contra») y Cobertura («Completa» o «falta 1 criterio»). De la más reciente a la más antigua, con las planificadas al final. Estado vacío: «Aún no hay evaluaciones».
+- «Evaluaciones»: tabla con Herramienta (enlace a la evaluación), Ámbito («Global» o el repositorio), Estado, Recomendación, Decisión («Sin decidir» en una realizada; «—» en una planificada), Comprobaciones («11 · 7 a favor · 3 en contra») y Cobertura («Completa» o «falta 1 criterio»). Bajo el nombre de la herramienta, en monoespaciada pequeña, la revisión (7 caracteres, o «2.4.0») y la fecha: «34f5195 · 03/12/2026». De la más reciente a la más antigua, con las planificadas al final. Estado vacío: «Aún no hay evaluaciones».
 - «Inventario», con la frase «Lo que usas hoy y dónde, en todos tus repositorios y de forma global.»: tabla con Herramienta, Tipo, Ámbito, Uso (Completa o En parte), Versión (completa, en monoespaciada) y Desde (fecha o «—»). Primero Global y después cada repositorio.
 - «Hipótesis y conclusiones», igual que en un proyecto de alimentos.
 - «Editar proyecto» plegable al final, sin campo de tipo: no se cambia.
@@ -326,7 +326,7 @@ Panel «Nuevo proyecto»: Título, Tipo (selector Alimentos / Herramientas, con 
 
 ```text
 Pantallas móviles, con el patrón de tarjetas de proyecto-movil:
-- Proyecto de herramientas: cada evaluación es una tarjeta con la herramienta como título y las insignias de Estado, Recomendación y Decisión juntas en una línea; Ámbito, Revisión, Fecha, Comprobaciones y Cobertura como pares etiqueta-valor.
+- Proyecto de herramientas: cada evaluación es una tarjeta con la herramienta como título (con la revisión y la fecha debajo) y las insignias de Estado, Recomendación y Decisión juntas en una línea; Ámbito, Comprobaciones y Cobertura como pares etiqueta-valor.
 - Evaluación: las cuatro cifras clave en 2 × 2; la revisión completa partida en varias líneas, sin desbordar; cada comprobación como bloque apilado (insignias, afirmación y evidencia partida por caracteres); el formulario de decisión a todo el ancho, con objetivos táctiles de 44 px.
 ```
 

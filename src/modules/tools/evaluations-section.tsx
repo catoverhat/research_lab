@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Constants } from "@/shared/database/database.types";
 import { date, label } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { badgeClass } from "@/shared/ui/badge";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
-import { checksSummary, shortRevision } from "./checks";
+import { checksParts, shortRevision } from "./checks";
 import { evaluationStatus, recommendation } from "./schema";
 
 const criteriaCount = Constants.public.Enums.tool_criterion.length;
@@ -33,8 +34,6 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
             <>
               <th>Herramienta</th>
               <th>Ámbito</th>
-              <th>Revisión</th>
-              <th>Fecha</th>
               <th>Estado</th>
               <th>Recomendación</th>
               <th>Decisión</th>
@@ -47,12 +46,25 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
             <Row key={e.evaluation_id}>
               <RowTitle className="sm:whitespace-nowrap">
                 <Link href={`/projects/${projectId}/evaluations/${e.evaluation_id}`}>{e.tool_name}</Link>
+                {(e.revision || e.evaluated_on) && (
+                  <span className="block font-mono text-xs font-normal text-on-surface-variant">
+                    {e.revision && (
+                      <span title={e.revision}>
+                        <span className="sr-only">Revisión </span>
+                        {shortRevision(e.revision)}
+                      </span>
+                    )}
+                    {e.revision && e.evaluated_on && " · "}
+                    {e.evaluated_on && (
+                      <span className="tabular-nums">
+                        <span className="sr-only">fecha </span>
+                        {date(e.evaluated_on)}
+                      </span>
+                    )}
+                  </span>
+                )}
               </RowTitle>
               <Cell label="Ámbito">{e.workspace_name ?? "Global"}</Cell>
-              <Cell label="Revisión" title={e.revision ?? undefined}>
-                {e.revision ? <code className="font-mono text-xs">{shortRevision(e.revision)}</code> : "—"}
-              </Cell>
-              <Cell label="Fecha">{e.evaluated_on ? <span className="font-mono text-xs tabular-nums">{date(e.evaluated_on)}</span> : "—"}</Cell>
               <Cell label="Estado">
                 <span className={badgeClass(e.status)}>{label(evaluationStatus, e.status)}</span>
               </Cell>
@@ -68,8 +80,18 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
                   "—"
                 )}
               </Cell>
-              <Cell label="Comprobaciones" className="sm:whitespace-nowrap text-sm">
-                {e.status === "planned" ? "—" : checksSummary(e)}
+              <Cell label="Comprobaciones" className="text-sm">
+                {e.status === "planned"
+                  ? "—"
+                  : // One wrapper: a flex Cell would make each part a non-wrapping flex item on phones
+                    <span>
+                      {checksParts(e).map((part, i) => (
+                        <Fragment key={part}>
+                          {i > 0 && " · "}
+                          <span className="whitespace-nowrap">{part}</span>
+                        </Fragment>
+                      ))}
+                    </span>}
               </Cell>
               <Cell label="Cobertura" className={`sm:whitespace-nowrap text-sm tabular-nums ${e.criteria_without_check ? "text-warning" : ""}`}>
                 {e.criteria_without_check == null ? "—" : `${criteriaCount - e.criteria_without_check} de ${criteriaCount}`}

@@ -26,7 +26,10 @@ function breakdown(c: Counts, always: boolean) {
 export const checksBreakdown = (s: Counts) => breakdown(s, true).join(" · ");
 
 /** "9 · 3 a favor · 6 en contra" (the table's column is already titled «Comprobaciones»). */
-export const checksSummary = (s: Counts & { checks: number | null }) => [`${s.checks ?? 0}`, ...breakdown(s, true)].join(" · ");
+export const checksSummary = (s: Counts & { checks: number | null }) => checksParts(s).join(" · ");
+
+/** The parts of `checksSummary`, so the table can keep each one on a single line. */
+export const checksParts = (s: Counts & { checks: number | null }) => [`${s.checks ?? 0}`, ...breakdown(s, true)];
 
 /** One criterion's line: "2 comprobaciones · 1 a favor · 1 en contra", or "Sin comprobar" when nothing was checked. */
 export function criterionSummary(checks: { result: string | null }[]) {
