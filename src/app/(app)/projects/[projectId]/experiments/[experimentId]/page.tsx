@@ -1,3 +1,4 @@
+import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
@@ -72,7 +73,7 @@ export default async function ExperimentPage({ params }: Props) {
           <p className="text-xs font-semibold text-on-surface-variant">Informe de experimento</p>
           <h1>
             {f.code} v{f.version} · {date(e.performed_on, "sin fecha")}{" "}
-            <span className={`${badgeClass(e.status)} align-middle`}>{label(experimentStatus, e.status)}</span>
+            <span className={cx(badgeClass(e.status), "align-middle")}>{label(experimentStatus, e.status)}</span>
           </h1>
           {f.name && <p className="text-on-surface-variant">{f.name}</p>}
           <p className="muted">Proyecto: {r.projectTitle}</p>

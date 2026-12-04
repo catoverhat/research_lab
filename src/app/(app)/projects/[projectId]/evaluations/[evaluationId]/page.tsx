@@ -1,3 +1,4 @@
+import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 const Fact = ({ name, children, wide }: { name: string; children: ReactNode; wide?: boolean }) => (
-  <div className={`space-y-1 ${wide ? "md:col-span-2" : ""}`}>
+  <div className={cx("space-y-1", wide && "md:col-span-2")}>
     <dt className="text-xs font-semibold text-on-surface-variant">{name}</dt>
     <dd className="whitespace-pre-line break-words">{children}</dd>
   </div>
@@ -69,7 +70,7 @@ export default async function EvaluationPage({ params }: Props) {
           <div className="space-y-1">
             <p className="text-xs font-semibold text-on-surface-variant">Evaluación de herramienta</p>
             <h1 className="break-words">
-              {tool.name} <span className={`${badgeClass(e.status)} align-middle`}>{label(evaluationStatus, e.status)}</span>
+              {tool.name} <span className={cx(badgeClass(e.status), "align-middle")}>{label(evaluationStatus, e.status)}</span>
             </h1>
             <p className="flex flex-wrap items-center gap-x-3 text-on-surface-variant">
               <span>

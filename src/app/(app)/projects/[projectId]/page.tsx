@@ -1,3 +1,4 @@
+import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
@@ -48,7 +49,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
       <div className="space-y-3">
         <p className="font-mono text-sm text-on-surface-variant">{project.key}</p>
         <h1>
-          {project.title} <span className={`${badgeClass(project.status)} align-middle`}>{label(projectStatus, project.status)}</span>
+          {project.title} <span className={cx(badgeClass(project.status), "align-middle")}>{label(projectStatus, project.status)}</span>
         </h1>
         <p className="muted">
           Tipo: {label(projectModule, project.module)} · Área: {area?.name ?? "Sin área"}

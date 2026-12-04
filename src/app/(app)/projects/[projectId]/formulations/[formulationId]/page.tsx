@@ -1,3 +1,4 @@
+import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
@@ -80,7 +81,7 @@ export default async function FormulationPage({
       </p>
       <h1>
         {f.code} v{f.version} {f.name ? `· ${f.name}` : null}{" "}
-        <span className={`${badgeClass(f.status)} align-middle`}>{label(formulationStatus, f.status)}</span>
+        <span className={cx(badgeClass(f.status), "align-middle")}>{label(formulationStatus, f.status)}</span>
       </h1>
 
       <section className="card">

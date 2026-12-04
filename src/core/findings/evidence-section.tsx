@@ -1,3 +1,4 @@
+import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { badgeClass } from "@/shared/ui/badge";
 import { label } from "@/shared/format";
@@ -36,7 +37,7 @@ export async function EvidenceSection({ supabase, projectId }: { supabase: Clien
           <ul className="space-y-1 text-sm">
             {hs.map((h) => (
               <li key={h.id}>
-                <span className={`${badgeClass(h.status)} mr-2`}>{label(hypothesisStatus, h.status)}</span>
+                <span className={cx(badgeClass(h.status), "mr-2")}>{label(hypothesisStatus, h.status)}</span>
                 {h.statement}
               </li>
             ))}

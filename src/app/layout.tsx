@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Commissioner, Spline_Sans_Mono } from "next/font/google";
+import { cx } from "class-variance-authority";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
@@ -16,7 +17,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = (await cookies()).get("theme")?.value;
   const scheme = theme === "light" || theme === "dark" ? theme : undefined;
   return (
-    <html lang="es-DO" className={[archivo.variable, commissioner.variable, splineMono.variable, scheme].filter(Boolean).join(" ")}>
+    <html lang="es-DO" className={cx(archivo.variable, commissioner.variable, splineMono.variable, scheme)}>
       <body>{children}</body>
     </html>
   );

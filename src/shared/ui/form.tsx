@@ -1,5 +1,6 @@
 "use client";
 
+import { cx } from "class-variance-authority";
 import {
   cloneElement,
   createContext,
@@ -148,7 +149,7 @@ export function ChoiceField({
   const all = empty === undefined ? options : [["", empty] as const, ...options];
   return (
     <fieldset className="field" aria-describedby={describedBy}>
-      <legend className={`mb-1 font-semibold ${errors ? "text-error" : ""}`}>{label}</legend>
+      <legend className={cx("mb-1 font-semibold", errors && "text-error")}>{label}</legend>
       {hint && (
         <small id={`${id}-hint`} className="muted">
           {hint}
@@ -156,7 +157,7 @@ export function ChoiceField({
       )}
       <div className={inline ? "flex flex-wrap gap-x-4" : "flex flex-col"}>
         {all.map(([value, text], i) => (
-          <label key={value} className={`flex min-h-9 items-center gap-2 ${value === "" ? "text-on-surface-variant" : ""}`}>
+          <label key={value} className={cx("flex min-h-9 items-center gap-2", value === "" && "text-on-surface-variant")}>
             <input
               type="radio"
               name={name}

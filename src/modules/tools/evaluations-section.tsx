@@ -1,3 +1,4 @@
+import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { Fragment } from "react";
 import { Constants } from "@/shared/database/database.types";
@@ -93,7 +94,7 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
                       ))}
                     </span>}
               </Cell>
-              <Cell label="Cobertura" className={`sm:whitespace-nowrap text-sm tabular-nums ${e.criteria_without_check ? "text-warning" : ""}`}>
+              <Cell label="Cobertura" className={cx("sm:whitespace-nowrap text-sm tabular-nums", e.criteria_without_check && "text-warning")}>
                 {e.criteria_without_check == null ? "—" : `${criteriaCount - e.criteria_without_check} de ${criteriaCount}`}
               </Cell>
             </Row>

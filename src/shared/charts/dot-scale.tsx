@@ -1,3 +1,4 @@
+import { cx } from "class-variance-authority";
 import { num, signed as signedNum } from "@/shared/format";
 import { chartColors as c } from "./palette";
 
@@ -45,7 +46,7 @@ export function DotScale({
   const plot = (W: number, L: number, R: number, className: string) => {
     const x = (v: number) => L + ((v - lo) / (hi - lo)) * (W - L - R);
     return (
-      <svg viewBox={`0 0 ${W} ${H}`} className={`w-full ${className}`} role="img" aria-label={`${caption}. ${rows.map(summary).join("; ")}.`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className={cx("w-full", className)} role="img" aria-label={`${caption}. ${rows.map(summary).join("; ")}.`}>
         {ticks.map((t) => (
           <g key={t}>
             <line

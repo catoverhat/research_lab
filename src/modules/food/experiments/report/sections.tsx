@@ -1,3 +1,4 @@
+import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { badgeClass } from "@/shared/ui/badge";
 import type { ReactNode } from "react";
@@ -411,7 +412,7 @@ export function ConclusionsSection({ r, findingActions, verdictForm }: { r: Expe
           {r.findings.map((f) => (
             <li key={f.id} className="space-y-1">
               <p>
-                <span className={`${badgeClass(f.evidence_level)} mr-2`}>{label(evidenceLevel, f.evidence_level)}</span>
+                <span className={cx(badgeClass(f.evidence_level), "mr-2")}>{label(evidenceLevel, f.evidence_level)}</span>
                 {f.statement}
               </p>
               {f.hypotheses && (

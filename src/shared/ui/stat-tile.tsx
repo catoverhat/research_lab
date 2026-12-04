@@ -1,4 +1,9 @@
+import { cva } from "class-variance-authority";
 import type { ReactNode } from "react";
+
+const trendTone = cva("font-mono text-xs font-medium tabular-nums", {
+  variants: { tone: { better: "text-success", worse: "text-error", neutral: "text-on-surface-variant" } },
+});
 
 export type Trend = { text: string; better: boolean | null };
 
@@ -7,14 +12,14 @@ export type Trend = { text: string; better: boolean | null };
  * never color alone; `better` says whether that change is good (null = neutral).
  */
 export function StatTile({ label, value, detail, trend }: { label: string; value: ReactNode; detail?: ReactNode; trend?: Trend }) {
-  const tone = trend?.better == null ? "text-on-surface-variant" : trend.better ? "text-success" : "text-error";
+  const tone = trend?.better == null ? "neutral" : trend.better ? "better" : "worse";
   return (
     <div className="space-y-1 rounded-md border border-outline-variant bg-surface-container-lowest p-4">
       <p className="text-xs font-semibold text-on-surface-variant">{label}</p>
       <p className="font-mono text-2xl font-medium text-on-surface tabular-nums">{value}</p>
       {detail && <p className="text-xs text-on-surface-variant">{detail}</p>}
       {trend && (
-        <p className={`font-mono text-xs font-medium tabular-nums ${tone}`}>
+        <p className={trendTone({ tone })}>
           {trend.text}
           {trend.better != null && <span className="sr-only">{trend.better ? " (mejor)" : " (peor)"}</span>}
         </p>
