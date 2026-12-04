@@ -90,7 +90,7 @@ export default async function EvaluationPage({ params }: Props) {
         <blockquote aria-label="Pregunta" className="rounded-md border border-outline-variant bg-surface-container-low p-4 text-base">«{e.question}»</blockquote>
       </header>
 
-      <section aria-label="Resumen de la evaluación" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Resumen de la evaluación" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
           label="Recomendación"
           value={
