@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-type Crumb = { href: string; label: string };
+// `ariaLabel` must contain the visible text (WCAG 2.5.3, Label in Name).
+type Crumb = { href: string; label: string; ariaLabel?: string };
 
 // The path from the root to this screen: links to the ancestors, then the current page. Navigation, so it never prints.
 export function Breadcrumb({ trail, children }: { trail: readonly Crumb[]; children: ReactNode }) {
@@ -10,7 +11,7 @@ export function Breadcrumb({ trail, children }: { trail: readonly Crumb[]; child
       <ol className="flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
         {trail.map((c) => (
           <li key={c.href} className="flex items-center gap-1">
-            <Link href={c.href}>{c.label}</Link>
+            <Link href={c.href} aria-label={c.ariaLabel}>{c.label}</Link>
             <span aria-hidden="true">›</span>
           </li>
         ))}

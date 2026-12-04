@@ -22,7 +22,7 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
   ).toSorted((a, b) => Number(a.status === "planned") - Number(b.status === "planned")); // planned last (the sort is stable)
 
   return (
-    <section id="evaluaciones" className="card">
+    <section id="evaluaciones" className="card scroll-mt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2>Evaluaciones</h2>
         <span className="muted">De la más reciente a la más antigua; planificadas al final.</span>

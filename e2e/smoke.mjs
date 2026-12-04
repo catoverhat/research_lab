@@ -900,6 +900,14 @@ assert.ok(
 );
 await nav(() => evaluationLink.click());
 assert.match(new URL(page.url()).pathname, /\/evaluations\/[0-9a-f-]{36}$/);
+assert.match(
+  await page.$eval(
+    "nav[aria-label='Migas de pan'] a[href$='#evaluaciones']",
+    (a) => a.getAttribute("aria-label"),
+  ),
+  /^Proyecto [A-Z]+-\d+, sección Evaluaciones$/,
+  "the project crumb names the project and the section",
+);
 assert.equal(
   await page.$$eval("[data-criterion]", (c) => c.length),
   8,
