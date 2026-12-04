@@ -118,6 +118,24 @@ const phone = async (fn) => {
       0,
       "no sideways scroll on a phone: " + new URL(page.url()).pathname,
     );
+    // Content wider than its own box is clipped by an ancestor without making the page scroll.
+    // Scrollable boxes (overflow auto or scroll) and content inside a visually hidden box (sr-only:
+    // a 1px box that clips) are allowed.
+    const clipped = await page.evaluate(() => {
+      const inHiddenBox = (el) => {
+        for (let a = el; a && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).overflowX !== "visible" && a.getBoundingClientRect().width <= 1) return true;
+        }
+        return false;
+      };
+      return [...document.querySelectorAll("main *")]
+        .filter((el) => !["INPUT", "SELECT", "TEXTAREA", "OPTION"].includes(el.tagName))
+        .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
+        .filter((el) => getComputedStyle(el).overflowX === "visible" && !inHiddenBox(el))
+        .slice(0, 3)
+        .map((el) => `<${el.tagName.toLowerCase()}> ${(el.textContent ?? "").trim().slice(0, 60)}`);
+    });
+    assert.deepEqual(clipped, [], "no clipped content on a phone: " + new URL(page.url()).pathname);
     await fn();
   } finally {
     await page.setViewport(viewport);
@@ -756,6 +774,16 @@ assert.deepEqual(
   ]),
   [false, false, true],
   "print shows the report, not the navigation or the capture forms",
+);
+// print:hidden must win over the element's other display utilities (flex, grid, sm:flex).
+assert.deepEqual(
+  await page.evaluate(() =>
+    [...document.querySelectorAll('[class~="print:hidden"]')]
+      .filter((el) => el.checkVisibility())
+      .map((el) => el.outerHTML.slice(0, 80)),
+  ),
+  [],
+  "every print:hidden element is hidden when printing",
 );
 await screenshot("experiment-report-print");
 await page.emulateMediaType("screen");

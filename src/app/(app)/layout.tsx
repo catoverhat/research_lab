@@ -13,11 +13,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <>
       <a
         href="#main"
-        className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30"
+        className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 print:hidden"
       >
         Saltar al contenido
       </a>
-      <header className="relative border-b border-outline-variant bg-surface-container-lowest">
+      <header className="relative border-b border-outline-variant bg-surface-container-lowest print:hidden">
         <nav aria-label="Principal" className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:px-6">
           <Link
             href="/"

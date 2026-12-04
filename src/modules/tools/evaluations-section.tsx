@@ -45,7 +45,7 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
             <tbody>
               {evaluations.map((e) => (
                 <tr key={e.evaluation_id}>
-                  <td className="whitespace-nowrap">
+                  <td className="sm:whitespace-nowrap">
                     <Link href={`/projects/${projectId}/evaluations/${e.evaluation_id}`}>{e.tool_name}</Link>
                   </td>
                   <td data-label="Ámbito">{e.workspace_name ?? "Global"}</td>
@@ -68,10 +68,10 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
                       "—"
                     )}
                   </td>
-                  <td data-label="Comprobaciones" className="whitespace-nowrap text-sm">
+                  <td data-label="Comprobaciones" className="sm:whitespace-nowrap text-sm">
                     {e.status === "planned" ? "—" : checksSummary(e)}
                   </td>
-                  <td data-label="Cobertura" className={`whitespace-nowrap text-sm tabular-nums ${e.criteria_without_check ? "text-warning" : ""}`}>
+                  <td data-label="Cobertura" className={`sm:whitespace-nowrap text-sm tabular-nums ${e.criteria_without_check ? "text-warning" : ""}`}>
                     {e.criteria_without_check == null ? "—" : `${criteriaCount - e.criteria_without_check} de ${criteriaCount}`}
                   </td>
                 </tr>

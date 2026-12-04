@@ -56,7 +56,7 @@ export default async function EvaluationPage({ params }: Props) {
 
   return (
     <article className="report space-y-6">
-      <nav aria-label="Migas de pan" className="no-print flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
+      <nav aria-label="Migas de pan" className="print:hidden flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
         <Link href={`/projects/${projectId}#evaluaciones`}>Proyecto «{r.projectTitle}»</Link>
         <span aria-hidden="true">›</span>
         <span aria-current="page" className="text-on-surface">
@@ -161,7 +161,7 @@ export default async function EvaluationPage({ params }: Props) {
       </section>
 
       {e.status !== "cancelled" && (
-        <section className="card no-print bg-surface-container-low" aria-labelledby="decision">
+        <section className="card print:hidden bg-surface-container-low" aria-labelledby="decision">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="decision">Decisión</h2>
             {completed && (e.decision ? <span className={badgeClass(e.decision)}>{label(recommendation, e.decision)} · {date(e.decided_on)}</span> : noDecision)}

@@ -78,7 +78,7 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
                 const url = extra?.sources?.url;
                 return (
                   <tr key={h.price_id}>
-                    <td className="whitespace-nowrap">{date(h.observed_on)}</td>
+                    <td className="sm:whitespace-nowrap">{date(h.observed_on)}</td>
                     <td data-label="Precio">{money(h.price, h.currency ?? undefined)}</td>
                     <td data-label={`Por ${unitLabel(p.unit)}`}>{money(h.unit_cost, h.currency ?? undefined, 4)}</td>
                     <td data-label="Proveedor">

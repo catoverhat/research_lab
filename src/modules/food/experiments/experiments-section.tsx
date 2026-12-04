@@ -49,7 +49,7 @@ export async function ExperimentsSection({ supabase, projectId }: { supabase: Cl
             <tbody>
               {runs.map((e) => (
                 <tr key={e.experiment_id}>
-                  <td className="whitespace-nowrap">
+                  <td className="sm:whitespace-nowrap">
                     <Link href={`/projects/${projectId}/experiments/${e.experiment_id}`}>
                       {date(e.performed_on, "Sin fecha")}
                     </Link>

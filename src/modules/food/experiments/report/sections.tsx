@@ -40,7 +40,7 @@ export function HypothesisSection({ r }: { r: ExperimentReport }) {
       ) : (
         <p className="muted">
           Este experimento no tiene una hipótesis vinculada.
-          <span className="no-print"> Se elige en «Editar datos del experimento».</span>
+          <span className="print:hidden"> Se elige en «Editar datos del experimento».</span>
         </p>
       )}
     </Section>
@@ -61,7 +61,7 @@ export function DesignSection({ r, projectId }: { r: ExperimentReport; projectId
         <p className="muted">
           Sin referencia: los resultados no se comparan con un control.
           {r.suggestedReference && (
-            <span className="no-print"> Sugerencia: {runLabel(r.suggestedReference)} (versión anterior de esta receta).</span>
+            <span className="print:hidden"> Sugerencia: {runLabel(r.suggestedReference)} (versión anterior de esta receta).</span>
           )}
         </p>
       )}
@@ -120,7 +120,7 @@ export function MethodSection({ r, projectId }: { r: ExperimentReport; projectId
           <LockIcon className="mt-0.5 text-primary" />
           <span>
             La composición quedó congelada al registrar el experimento: un cambio se hace en una versión nueva de la receta.{" "}
-            <Link href={`/projects/${projectId}/formulations/${f.id}`} className="no-print">
+            <Link href={`/projects/${projectId}/formulations/${f.id}`} className="print:hidden">
               Ver la receta
             </Link>
           </span>
@@ -145,7 +145,7 @@ export function MethodSection({ r, projectId }: { r: ExperimentReport; projectId
             {r.composition.map((l) => (
               <tr key={l.product_id}>
                 <td>{l.products ? productLabel(l.products) : "—"}</td>
-                <td data-label="Cantidad" className="tabular-nums whitespace-nowrap">
+                <td data-label="Cantidad" className="tabular-nums sm:whitespace-nowrap">
                   {num(l.quantity)} {unitLabel(l.products?.unit)}
                 </td>
                 <td data-label="Notas" className="whitespace-pre-line">{text(l.notes)}</td>
@@ -287,7 +287,7 @@ export function ResultsSection({ r, evaluationsTable }: { r: ExperimentReport; e
         {rows.length === 0 ? (
           <p className="muted">
             Sin evaluaciones todavía.
-            <span className="no-print"> Se registran en «Registrar evaluación sensorial».</span>
+            <span className="print:hidden"> Se registran en «Registrar evaluación sensorial».</span>
           </p>
         ) : (
           (["hedonic", "jar"] as const).map((scale) => {
@@ -413,7 +413,7 @@ export function ConclusionsSection({ r, findingActions, verdictForm }: { r: Expe
       {r.findings.length === 0 ? (
         <p className="muted">
           Sin conclusiones todavía.
-          <span className="no-print"> Se añaden en «Añadir conclusión».</span>
+          <span className="print:hidden"> Se añaden en «Añadir conclusión».</span>
         </p>
       ) : (
         <ul className="space-y-3">

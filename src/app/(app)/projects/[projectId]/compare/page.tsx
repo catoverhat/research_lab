@@ -37,7 +37,7 @@ export default async function ComparePage({
 
   return (
     <article className="report space-y-6">
-      <p className="muted no-print">
+      <p className="muted print:hidden">
         <Link href={`/projects/${projectId}`}>{p.title}</Link>
       </p>
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -52,7 +52,7 @@ export default async function ComparePage({
         </p>
       ) : (
         // A GET form: the selection lives in the URL, so a comparison can be bookmarked or shared.
-        <form className="card no-print space-y-3">
+        <form className="card print:hidden space-y-3">
           <fieldset className="grid gap-1 sm:grid-cols-2">
             <legend className="mb-2 text-sm font-semibold">Experimentos (elige dos o más; en la gráfica, hasta cuatro)</legend>
             {runs.map((r) => (

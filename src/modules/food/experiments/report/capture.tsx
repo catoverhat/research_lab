@@ -29,7 +29,7 @@ export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; exp
               <th key={a}>{attributeLabel(a)}</th>
             ))}
             <th>Comentario</th>
-            <th className="no-print">
+            <th className="print:hidden">
               <span className="sr-only">Acciones</span>
             </th>
           </tr>
@@ -42,7 +42,7 @@ export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; exp
                 <td data-label={attributeLabel(a)} key={a}>{score(ev, a)}</td>
               ))}
               <td data-label="Comentario" className="whitespace-pre-line">{text(r.evaluations.find((e) => e.evaluator === ev && e.comment)?.comment)}</td>
-              <td className="no-print text-right">
+              <td className="print:hidden text-right">
                 <DeleteButton
                   action={deleteEvaluation.bind(null, experimentId, ev)}
                   confirm={`¿Borrar todas las notas de ${ev} en este experimento?`}
@@ -153,7 +153,7 @@ export function ConclusionForm({ r, projectId, experimentId }: { r: ExperimentRe
 
 export function FindingDelete({ id }: { id: string }) {
   return (
-    <DeleteButton action={deleteFinding.bind(null, id)} confirm="¿Borrar esta conclusión?" target="esta conclusión" className="no-print">
+    <DeleteButton action={deleteFinding.bind(null, id)} confirm="¿Borrar esta conclusión?" target="esta conclusión" className="print:hidden">
       Borrar
     </DeleteButton>
   );
@@ -163,7 +163,7 @@ export function FindingDelete({ id }: { id: string }) {
 export function VerdictForm({ r }: { r: ExperimentReport }) {
   if (!r.hypothesis) return null;
   return (
-    <ActionForm action={updateHypothesisStatus.bind(null, r.hypothesis.id)} className="no-print flex flex-wrap items-end gap-2">
+    <ActionForm action={updateHypothesisStatus.bind(null, r.hypothesis.id)} className="print:hidden flex flex-wrap items-end gap-2">
       <Field label="Cambiar el veredicto de la hipótesis" name="status">
         <select name="status" defaultValue={r.hypothesis.status}>
           <Options labels={hypothesisStatus} />

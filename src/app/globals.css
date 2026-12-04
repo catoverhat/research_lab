@@ -198,8 +198,10 @@
     .table-scroll tbody tr {
       @apply mb-3 space-y-1 rounded-md border border-outline-variant bg-surface-container-lowest p-3;
     }
+    /* A card cannot scroll sideways: a long unbroken value (a name, a hash) breaks instead of being
+       clipped. A column that must not wrap on a desktop says so with sm:whitespace-nowrap. */
     .table-scroll tbody :where(td, th) {
-      @apply block border-0 p-0;
+      @apply block border-0 p-0 wrap-anywhere;
     }
     /* Label | value on one line (text, badge and "(+25%)" stay together); a long label wraps and
        the row grows instead of overlapping the next one. Labels stay audible: they name the value
@@ -254,9 +256,9 @@
   }
 }
 
-/* Reports print as documents, always light: no navigation, forms or capture blocks. A long
-   section may span pages, but a heading stays with what follows and a figure or table row is
-   never cut. */
+/* Reports print as documents, always light. Navigation, forms and capture blocks hide themselves
+   with print:hidden. A long section may span pages, but a heading stays with what follows and a
+   figure or table row is never cut. */
 @media print {
   :root,
   :root.dark {
@@ -264,11 +266,6 @@
   }
   body {
     @apply bg-surface-container-lowest;
-  }
-  header:has(nav),
-  .no-print,
-  a[href="#main"] {
-    display: none !important;
   }
   .card,
   .table-scroll {

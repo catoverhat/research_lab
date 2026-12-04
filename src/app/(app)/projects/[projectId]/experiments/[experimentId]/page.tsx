@@ -61,7 +61,7 @@ export default async function ExperimentPage({ params }: Props) {
 
   return (
     <article className="report space-y-6">
-      <p className="muted no-print">
+      <p className="muted print:hidden">
         <Link href={`/projects/${projectId}`}>{r.projectTitle}</Link> · Receta{" "}
         <Link href={`/projects/${projectId}/formulations/${f.id}`}>
           {f.code} v{f.version}
@@ -78,7 +78,7 @@ export default async function ExperimentPage({ params }: Props) {
           <p className="muted">Proyecto: {r.projectTitle}</p>
         </div>
         {/* Two equal buttons across the phone; side by side with the title on wider screens. */}
-        <div className="no-print grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+        <div className="print:hidden grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <Link href={compareHref} className="btn btn-secondary no-underline">
             <CompareIcon />
             Comparar
@@ -123,7 +123,7 @@ export default async function ExperimentPage({ params }: Props) {
       <ConclusionsSection r={r} findingActions={(id) => <FindingDelete id={id} />} verdictForm={<VerdictForm r={r} />} />
       <LimitationsSection r={r} />
 
-      <div className="no-print space-y-4">
+      <div className="print:hidden space-y-4">
         <h2>Registrar datos</h2>
         {recorded ? (
           <details id="capture-evaluation" className="card">

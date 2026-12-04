@@ -144,10 +144,10 @@ export default async function ProjectsPage({
                         {p.title}
                       </Link>
                     </td>
-                    <td data-label="Tipo" className="whitespace-nowrap">
+                    <td data-label="Tipo" className="sm:whitespace-nowrap">
                       {label(projectModule, p.module)}
                     </td>
-                    <td data-label="Área" className="whitespace-nowrap">
+                    <td data-label="Área" className="sm:whitespace-nowrap">
                       {p.area_name ?? "Sin área"}
                     </td>
                     <td data-label="Estado">

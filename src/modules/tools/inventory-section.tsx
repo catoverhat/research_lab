@@ -34,7 +34,7 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
             <tbody>
               {inventory.map((a) => (
                 <tr key={a.adoption_id}>
-                  <td className="whitespace-nowrap">{a.tool_name}</td>
+                  <td className="sm:whitespace-nowrap">{a.tool_name}</td>
                   <td data-label="Tipo">{label(toolKind, a.tool_kind)}</td>
                   <td data-label="Ámbito">{a.workspace_name ?? "Global"}</td>
                   <td data-label="Uso">{label(adoptionExtent, a.extent)}</td>
