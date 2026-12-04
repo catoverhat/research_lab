@@ -33,7 +33,7 @@ La regla: **un modelo más barato hace lo que es de solo lectura, o lo que una m
 
 ## 1. Entender
 
-- Relee las reglas de `AGENTS.md` que toquen la tarea y los documentos que cite para esa área.
+- Relee las reglas de `CLAUDE.md` que toquen la tarea y los documentos que cite para esa área.
 - **Mapea con `Explore`:** los archivos afectados, quién llama a qué, los tests y los tipos. Si hay zonas independientes (base, app, e2e), lanza un `Explore` por zona, en paralelo.
 - **Si la pregunta es de análisis** («¿qué se rompe si…?») o Haiku devuelve algo incompleto o contradictorio, repítela con `model: "sonnet"`.
 - Pide conclusiones con `ruta:línea`, no archivos enteros. Lo que marque como «requiere análisis» lo resuelves tú o el `Explore` con Sonnet.
@@ -51,7 +51,7 @@ Escribe el plan en tu respuesta, corto:
 Lanza un `implementer` por paso, o por grupo de pasos que tocan los mismos archivos. Cada agente empieza sin tu contexto, así que su encargo lo lleva todo:
 - el objetivo y por qué;
 - los archivos que puede tocar, y que no toque otros;
-- las reglas de `AGENTS.md` que aplican, citadas, no «sigue AGENTS.md»;
+- las reglas de `CLAUDE.md` que aplican, citadas, no «sigue CLAUDE.md»;
 - lo que encontró `Explore`, con rutas y líneas;
 - el criterio de aceptación y las comprobaciones que debe ejecutar;
 - qué debe reportar: archivos cambiados, comprobaciones con su resultado y dudas.
@@ -62,9 +62,9 @@ Lanza un `implementer` por paso, o por grupo de pasos que tocan los mismos archi
 - **Comprobaciones** (las ejecutas tú):
   - siempre: `pnpm typecheck`, `pnpm test` y `pnpm build`;
   - si hay migración: `pnpm supabase:test:local`;
-  - si cambia una pantalla o una acción: `pnpm test:e2e` (ver «Frontend» y «Avisos de herramientas» en `AGENTS.md`).
+  - si cambia una pantalla o una acción: `pnpm test:e2e` (ver «Frontend» y «Avisos de herramientas» en `CLAUDE.md`).
 - **Capturas:** si cambia una pantalla, ejecuta la e2e con `E2E_SCREENSHOTS` y abre tú (Read) las capturas de esa pantalla: escritorio y móvil, claro y oscuro. No te fíes del «se ve bien» de un agente ni de que la e2e pase: comprueba textos y elementos, no el aspecto.
-- **Revisores:** pasa los que pide `AGENTS.md`; a `ui-ux-reviewer`, con la carpeta de capturas.
+- **Revisores:** pasa los que pide `CLAUDE.md`; a `ui-ux-reviewer`, con la carpeta de capturas.
 - **Correcciones:** devuélveselas al mismo `implementer` (SendMessage) con el hallazgo y dónde está. No las corriges tú.
 
 ## Atasco
@@ -75,7 +75,7 @@ Lanza un `implementer` por paso, o por grupo de pasos que tocan los mismos archi
 
 ## 5. Entregar
 
-- Los cambios quedan **sin commit**: el usuario los revisa en git («Forma de trabajar» en `AGENTS.md`).
+- Los cambios quedan **sin commit**: el usuario los revisa en git («Forma de trabajar» en `CLAUDE.md`).
 - Resume qué se hizo, qué se comprobó y qué no.
-- Propón el mensaje de commit según «Commits» en `AGENTS.md`: asunto `tipo(ámbito): descripción` en imperativo, y en el cuerpo `Why:`, `What:` y `Verificado:`.
+- Propón el mensaje de commit según «Commits» en `CLAUDE.md`: asunto `tipo(ámbito): descripción` en imperativo, y en el cuerpo `Why:`, `What:` y `Verificado:`.
 - **Evalúa a los agentes en una línea:** qué agente falló o se quedó corto, y en qué. Si un tipo de tarea falla a menudo con Haiku, súbela a Sonnet en la tabla de «Quién hace qué». Si Sonnet la resuelve siempre a la primera, puedes probarla con Haiku. Así la tabla mejora con el uso.

@@ -6,4 +6,4 @@
 - `web-design-guidelines/references/command.md` coincide con el SHA-256 que declara su `SKILL.md` (con saltos de línea LF).
 - Se revisaron enteras antes de copiarlas. Al actualizarlas, vuelve a leerlas: es contenido externo que los agentes siguen como instrucciones.
 
-Las usan `.claude/agents/nextjs-reviewer.md` y `.claude/agents/ui-ux-reviewer.md`. Si una regla choca con `AGENTS.md`, manda `AGENTS.md`.
+Las usan `.claude/agents/nextjs-reviewer.md` y `.claude/agents/ui-ux-reviewer.md`. Si una regla choca con `CLAUDE.md`, manda `CLAUDE.md`.

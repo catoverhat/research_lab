@@ -1,4 +1,4 @@
-# AGENTS.md
+# CLAUDE.md
 
 ## Proyecto
 
@@ -185,4 +185,4 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 
 ### Next.js arrancado por un agente
 
-- `next dev` lanzado por un agente añade a este archivo un bloque en inglés (`nextjs-agent-rules`) que repite la regla de leer `node_modules/next/dist/docs/`. Está desactivado con `agentRules: false` en `next.config.ts`, y con esa opción el propio `next dev` quita el bloque. Si vuelve a aparecer, revisa esa opción antes de hacer commit.
+- `next dev` lanzado por un agente crea o actualiza un `AGENTS.md` con un bloque en inglés (`nextjs-agent-rules`) que repite la regla de leer `node_modules/next/dist/docs/`. Está desactivado con `agentRules: false` en `next.config.ts`. Las reglas de este proyecto viven en este `CLAUDE.md` (el nombre que lee Claude Code; Codex no se usa): si aparece un `AGENTS.md`, revisa esa opción y no lo confirmes.

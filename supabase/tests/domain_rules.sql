@@ -1,4 +1,4 @@
--- Domain rules that live in the database (see "Forma de trabajar" in AGENTS.md):
+-- Domain rules that live in the database (see "Forma de trabajar" in CLAUDE.md):
 -- recorded experiments stay recorded, products in use keep their presentation, prices are DOP,
 -- and multi-step operations (new recipe version, price with its source) are one transaction.
 begin;

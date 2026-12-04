@@ -39,4 +39,4 @@ Necesita:
 
 Busca el navegador en las rutas habituales; si no lo encuentra, indícalo con `E2E_BROWSER`. Con `E2E_SCREENSHOTS=<carpeta>` guarda capturas de página completa del informe de experimento (en pantalla y al imprimir), del comparador y del historial de precios, para revisar las gráficas a ojo.
 
-Despliegue y reglas: [AGENTS.md](AGENTS.md). Modelo de datos: [docs/database-design.md](docs/database-design.md).
+Despliegue y reglas: [CLAUDE.md](CLAUDE.md). Modelo de datos: [docs/database-design.md](docs/database-design.md).

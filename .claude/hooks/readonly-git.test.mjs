@@ -24,7 +24,7 @@ test("anything that could change something is blocked", () => {
     "rm -rf src",
     "git commit -m x",
     "git push",
-    "git checkout -- AGENTS.md",
+    "git checkout -- CLAUDE.md",
     "git reset --hard",
     "git -c core.pager=sh log",
     "GIT_PAGER=sh git log",
