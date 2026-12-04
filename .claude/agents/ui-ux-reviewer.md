@@ -39,7 +39,8 @@ Contenido y consistencia:
 
 Diseño y móvil:
 - Jerarquía visual clara: la acción principal destaca y las destructivas se distinguen.
-- En pantallas estrechas, las tablas anchas hacen scroll horizontal y los formularios pasan a una columna.
+- En pantallas estrechas, las tablas pasan a tarjetas y los formularios a una columna.
+- Juzga con el contenido más largo posible, no solo con el de las capturas: nombres sin espacios, todos los recuentos a la vez («8 · 2 a favor · 5 en contra · 1 sin determinar»), textos de usuario largos. Busca `whitespace-nowrap` sin `sm:`, anchos fijos y `truncate` en celdas y cabeceras: lo que en escritorio cabe, en la tarjeta del móvil se recorta. Un `!important` o una regla de `globals.css` que pisa una utilidad también es un hallazgo.
 - Hay estados vacíos con texto útil y estados de carga sin saltos de diseño.
 
 ## Respuesta
