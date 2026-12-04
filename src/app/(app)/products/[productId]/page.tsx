@@ -8,6 +8,7 @@ import { productInUse } from "@/core/products/schema";
 import { dash, date, money, productLabel, text, today, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
 import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
 export const metadata = { title: "Producto" };
 
@@ -60,44 +61,43 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
         {prices.length === 0 ? (
           <p className="muted">Sin precios registrados.</p>
         ) : (
-          <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
+          <Table
+            head={
+              <>
                 <th>Fecha</th>
                 <th>Precio</th>
                 <th>Por {unitLabel(p.unit)}</th>
                 <th>Proveedor</th>
                 <th>Disponible</th>
                 <th>Notas</th>
-              </tr>
-            </thead>
-            <tbody>
-              {prices.map((h) => {
-                const extra = h.price_id ? extrasById.get(h.price_id) : undefined;
-                const url = extra?.sources?.url;
-                return (
-                  <tr key={h.price_id}>
-                    <td className="sm:whitespace-nowrap">{date(h.observed_on)}</td>
-                    <td data-label="Precio">{money(h.price, h.currency ?? undefined)}</td>
-                    <td data-label={`Por ${unitLabel(p.unit)}`}>{money(h.unit_cost, h.currency ?? undefined, 4)}</td>
-                    <td data-label="Proveedor">
-                      {url ? (
-                        <a href={url} target="_blank" rel="noreferrer">
-                          {text(h.supplier)}
-                        </a>
-                      ) : (
-                        text(h.supplier)
-                      )}
-                    </td>
-                    <td data-label="Disponible">{stock(h.in_stock)}</td>
-                    <td data-label="Notas" className="whitespace-pre-line">{text(extra?.notes)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          </div>
+              </>
+            }
+          >
+            {prices.map((h) => {
+              const extra = h.price_id ? extrasById.get(h.price_id) : undefined;
+              const url = extra?.sources?.url;
+              return (
+                <Row key={h.price_id}>
+                  <RowTitle className="sm:whitespace-nowrap">{date(h.observed_on)}</RowTitle>
+                  <Cell label="Precio">{money(h.price, h.currency ?? undefined)}</Cell>
+                  <Cell label={`Por ${unitLabel(p.unit)}`}>{money(h.unit_cost, h.currency ?? undefined, 4)}</Cell>
+                  <Cell label="Proveedor">
+                    {url ? (
+                      <a href={url} target="_blank" rel="noreferrer">
+                        {text(h.supplier)}
+                      </a>
+                    ) : (
+                      text(h.supplier)
+                    )}
+                  </Cell>
+                  <Cell label="Disponible">{stock(h.in_stock)}</Cell>
+                  <Cell label="Notas" className="whitespace-pre-line">
+                    {text(extra?.notes)}
+                  </Cell>
+                </Row>
+              );
+            })}
+          </Table>
         )}
         <h3>Añadir precio</h3>
         <p className="muted">Los precios no se editan: cada observación es una fila nueva.</p>

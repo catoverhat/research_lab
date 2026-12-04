@@ -5,6 +5,7 @@ import { maxSeries } from "@/shared/charts/palette";
 import type { Tables } from "@/shared/database/database.types";
 import { date, label, missing, money, num, productLabel, unitLabel } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { compositionMatrix, type Line } from "./report/compare";
 import { experimentStatus } from "./schema";
 import { attributeLabel, byAttribute, scaleName, scaleNote, scaleOf, scaleRange, scoreText } from "./sensory";
@@ -64,42 +65,40 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
     <div className="space-y-6">
       <section className="card" aria-labelledby="cmp-summary">
         <h2 id="cmp-summary">Cifras clave</h2>
-        <div className="table-scroll">
-          <table className="tabular-nums">
-            <thead>
-              <tr>
-                <th>Experimento</th>
-                <th>Estado</th>
-                <th>Nota global, de 1 a 9 (n = evaluadores)</th>
-                <th>Coste por ración (precios de su fecha)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {runs.map((r) => {
-                const overall = stat(r.experiment_id, "overall");
-                return (
-                  <tr key={r.experiment_id}>
-                    <td>
-                      <Link href={`/projects/${projectId}/experiments/${r.experiment_id}`}>{runName(r)}</Link>
-                    </td>
-                    <td data-label="Estado">
-                      <span className={badgeClass(r.status)}>{label(experimentStatus, r.status)}</span>
-                    </td>
-                    <td data-label="Nota global">
-                      {overall
-                        ? `${num(overall.avg_score, 1)} (n=${overall.evaluations}${(overall.evaluations ?? 0) >= 2 ? `, desv. ${num(overall.stddev_score, 2)}` : ""})`
-                        : "—"}
-                    </td>
-                    <td data-label="Coste por ración">
-                      {money(r.cost_per_serving)}
-                      {!!r.ingredients_without_price && <span className="warning"> · {missing(r.ingredients_without_price, "precio")}</span>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          head={
+            <>
+              <th>Experimento</th>
+              <th>Estado</th>
+              <th>Nota global, de 1 a 9 (n = evaluadores)</th>
+              <th>Coste por ración (precios de su fecha)</th>
+            </>
+          }
+          className="tabular-nums"
+        >
+          {runs.map((r) => {
+            const overall = stat(r.experiment_id, "overall");
+            return (
+              <Row key={r.experiment_id}>
+                <RowTitle>
+                  <Link href={`/projects/${projectId}/experiments/${r.experiment_id}`}>{runName(r)}</Link>
+                </RowTitle>
+                <Cell label="Estado">
+                  <span className={badgeClass(r.status)}>{label(experimentStatus, r.status)}</span>
+                </Cell>
+                <Cell label="Nota global">
+                  {overall
+                    ? `${num(overall.avg_score, 1)} (n=${overall.evaluations}${(overall.evaluations ?? 0) >= 2 ? `, desv. ${num(overall.stddev_score, 2)}` : ""})`
+                    : "—"}
+                </Cell>
+                <Cell label="Coste por ración">
+                  {money(r.cost_per_serving)}
+                  {!!r.ingredients_without_price && <span className="warning"> · {missing(r.ingredients_without_price, "precio")}</span>}
+                </Cell>
+              </Row>
+            );
+          })}
+        </Table>
       </section>
 
       <section className="card" aria-labelledby="cmp-sensory">
@@ -133,39 +132,37 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
                     }))}
                     series={charted.map((r) => ({ key: key(r.experiment_id), label: runName(r) }))}
                   />
-                  <div className="table-scroll">
-                    <table className="tabular-nums">
-                      <thead>
-                        <tr>
-                          <th>Atributo</th>
-                          {runs.map((r) => (
-                            <th key={r.experiment_id}>{runName(r)}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {scaleAttributes.map((a) => (
-                          <tr key={a}>
-                            <td>{attributeLabel(a)}</td>
-                            {runs.map((r) => {
-                              const s = stat(r.experiment_id, a);
-                              return (
-                                <td data-label={runName(r)} key={r.experiment_id}>
-                                  {s ? `${scoreText(scale, s.avg_score)} (n=${s.evaluations})` : "—"}
-                                  {/* A JAR mean of 0 can hide answers on both sides: the counts show them. */}
-                                  {s && scale === "jar" && (
-                                    <span className="block text-on-surface-variant">
-                                      le falta {s.too_little ?? "—"} · justo {s.just_right ?? "—"} · se pasa {s.too_much ?? "—"}
-                                    </span>
-                                  )}
-                                </td>
-                              );
-                            })}
-                          </tr>
+                  <Table
+                    head={
+                      <>
+                        <th>Atributo</th>
+                        {runs.map((r) => (
+                          <th key={r.experiment_id}>{runName(r)}</th>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
+                      </>
+                    }
+                    className="tabular-nums"
+                  >
+                    {scaleAttributes.map((a) => (
+                      <Row key={a}>
+                        <RowTitle>{attributeLabel(a)}</RowTitle>
+                        {runs.map((r) => {
+                          const s = stat(r.experiment_id, a);
+                          return (
+                            <Cell label={runName(r)} key={r.experiment_id}>
+                              {s ? `${scoreText(scale, s.avg_score)} (n=${s.evaluations})` : "—"}
+                              {/* A JAR mean of 0 can hide answers on both sides: the counts show them. */}
+                              {s && scale === "jar" && (
+                                <span className="block text-on-surface-variant">
+                                  le falta {s.too_little ?? "—"} · justo {s.just_right ?? "—"} · se pasa {s.too_much ?? "—"}
+                                </span>
+                              )}
+                            </Cell>
+                          );
+                        })}
+                      </Row>
+                    ))}
+                  </Table>
                 </div>
               );
             })}
@@ -176,78 +173,74 @@ export async function Comparison({ supabase, projectId, runs }: { supabase: Clie
       <section className="card" aria-labelledby="cmp-composition">
         <h2 id="cmp-composition">Composición</h2>
         <p className="muted">Las filas marcadas «Cambia» son las que difieren entre los experimentos.</p>
-        <div className="table-scroll">
-          <table className="tabular-nums">
-            <thead>
-              <tr>
-                <th>Producto</th>
-                {runs.map((r) => (
-                  <th key={r.experiment_id}>{runName(r)}</th>
+        <Table
+          head={
+            <>
+              <th>Producto</th>
+              {runs.map((r) => (
+                <th key={r.experiment_id}>{runName(r)}</th>
+              ))}
+            </>
+          }
+          className="tabular-nums"
+        >
+          {matrix.map((row) => {
+            const values = runs.map((r) => row.quantities[key(r.experiment_id)]);
+            const differs = new Set(values).size > 1;
+            return (
+              <Row key={row.productId} className={differs ? "font-semibold" : undefined}>
+                <RowTitle>
+                  {row.label}
+                  {differs && <span className="badge badge-warning ml-2 font-normal">Cambia</span>}
+                </RowTitle>
+                {values.map((v, i) => (
+                  <Cell label={runName(runs[i])} key={runs[i].experiment_id}>{v == null ? "—" : `${num(v)} ${unitLabel(row.unit)}`}</Cell>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {matrix.map((row) => {
-                const values = runs.map((r) => row.quantities[key(r.experiment_id)]);
-                const differs = new Set(values).size > 1;
-                return (
-                  <tr key={row.productId} className={differs ? "font-semibold" : undefined}>
-                    <td>
-                      {row.label}
-                      {differs && <span className="badge badge-warning ml-2 font-normal">Cambia</span>}
-                    </td>
-                    {values.map((v, i) => (
-                      <td data-label={runName(runs[i])} key={runs[i].experiment_id}>{v == null ? "—" : `${num(v)} ${unitLabel(row.unit)}`}</td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+              </Row>
+            );
+          })}
+        </Table>
       </section>
 
       <section className="card" aria-labelledby="cmp-nutrition">
         <h2 id="cmp-nutrition">Nutrición por ración</h2>
         <p className="muted">«—»: a algún ingrediente le falta ese dato, así que no se suma.</p>
-        <div className="table-scroll">
-          <table className="tabular-nums">
-            <thead>
-              <tr>
-                <th>
-                  <span className="sr-only">Nutriente</span>
-                </th>
-                {runs.map((r) => (
-                  <th key={r.experiment_id}>{runName(r)}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {nutrients.map(([k, name, unit]) => (
-                <tr key={k}>
-                  <th>{name}</th>
-                  {runs.map((r) => {
-                    const v = nutrition.find((n) => n.formulation_id === r.formulation_id)?.[k] ?? null;
-                    return (
-                      <td data-label={runName(r)} key={r.experiment_id}>
-                        {num(v, 1)} {v != null && unit}
-                      </td>
-                    );
-                  })}
-                </tr>
+        <Table
+          head={
+            <>
+              <th>
+                <span className="sr-only">Nutriente</span>
+              </th>
+              {runs.map((r) => (
+                <th key={r.experiment_id}>{runName(r)}</th>
               ))}
-              {/* A nutrient left blank means an ingredient lacks it: this row says how many. */}
-              <tr>
-                <th>Ingredientes sin ficha</th>
-                {runs.map((r) => (
-                  <td data-label={runName(r)} key={r.experiment_id}>
-                    {num(nutrition.find((n) => n.formulation_id === r.formulation_id)?.ingredients_without_nutrition, 0)}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+            </>
+          }
+          className="tabular-nums"
+        >
+          {nutrients.map(([k, name, unit]) => (
+            <Row key={k}>
+              <RowTitle as="th">{name}</RowTitle>
+              {runs.map((r) => {
+                const v = nutrition.find((n) => n.formulation_id === r.formulation_id)?.[k] ?? null;
+                return (
+                  <Cell label={runName(r)} key={r.experiment_id}>
+                    {num(v, 1)} {v != null && unit}
+                  </Cell>
+                );
+              })}
+            </Row>
+          ))}
+          {/* A nutrient left blank means an ingredient lacks it: this row says how many. */}
+          <Row>
+            <RowTitle as="th">Ingredientes sin ficha</RowTitle>
+            {runs.map((r) => (
+              <Cell label={runName(r)} key={r.experiment_id}>
+                {num(nutrition.find((n) => n.formulation_id === r.formulation_id)?.ingredients_without_nutrition, 0)}
+              </Cell>
+            ))}
+          </Row>
+        </Table>
       </section>
     </div>
   );

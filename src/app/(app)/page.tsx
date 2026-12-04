@@ -10,6 +10,7 @@ import { label, text } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
 import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
 export const metadata = { title: "Proyectos" };
 
@@ -124,41 +125,38 @@ export default async function ProjectsPage({
               </>
             )}
           </p>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Proyecto</th>
-                  <th>Tipo</th>
-                  <th>Área</th>
-                  <th>Estado</th>
-                  <th>Objetivo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {projects.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <Link href={`/projects/${p.id}`}>
-                        <span className="mr-2 font-mono text-xs text-on-surface-variant">{p.key}</span>
-                        {p.title}
-                      </Link>
-                    </td>
-                    <td data-label="Tipo" className="sm:whitespace-nowrap">
-                      {label(projectModule, p.module)}
-                    </td>
-                    <td data-label="Área" className="sm:whitespace-nowrap">
-                      {p.area_name ?? "Sin área"}
-                    </td>
-                    <td data-label="Estado">
-                      <span className={badgeClass(p.status)}>{label(projectStatus, p.status)}</span>
-                    </td>
-                    <td data-label="Objetivo">{text(p.objective)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            head={
+              <>
+                <th>Proyecto</th>
+                <th>Tipo</th>
+                <th>Área</th>
+                <th>Estado</th>
+                <th>Objetivo</th>
+              </>
+            }
+          >
+            {projects.map((p) => (
+              <Row key={p.id}>
+                <RowTitle>
+                  <Link href={`/projects/${p.id}`}>
+                    <span className="mr-2 font-mono text-xs text-on-surface-variant">{p.key}</span>
+                    {p.title}
+                  </Link>
+                </RowTitle>
+                <Cell label="Tipo" className="sm:whitespace-nowrap">
+                  {label(projectModule, p.module)}
+                </Cell>
+                <Cell label="Área" className="sm:whitespace-nowrap">
+                  {p.area_name ?? "Sin área"}
+                </Cell>
+                <Cell label="Estado">
+                  <span className={badgeClass(p.status)}>{label(projectStatus, p.status)}</span>
+                </Cell>
+                <Cell label="Objetivo">{text(p.objective)}</Cell>
+              </Row>
+            ))}
+          </Table>
         </>
       )}
       <details id="nuevo-proyecto" className="card" open={params.nuevo === "1"}>

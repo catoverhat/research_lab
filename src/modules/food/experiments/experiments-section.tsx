@@ -3,6 +3,7 @@ import { badgeClass } from "@/shared/ui/badge";
 import { date, label, num } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { CostCell } from "../formulations/formulations-section";
 import { createExperiment } from "./actions";
 import { ExperimentFields } from "./experiment-fields";
@@ -35,40 +36,37 @@ export async function ExperimentsSection({ supabase, projectId }: { supabase: Cl
       {runs.length === 0 ? (
         <p className="muted">Aún no hay experimentos.</p>
       ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Receta</th>
-                <th>Estado</th>
-                <th>Coste del lote (precios de su fecha)</th>
-                <th>Nota global</th>
-              </tr>
-            </thead>
-            <tbody>
-              {runs.map((e) => (
-                <tr key={e.experiment_id}>
-                  <td className="sm:whitespace-nowrap">
-                    <Link href={`/projects/${projectId}/experiments/${e.experiment_id}`}>
-                      {date(e.performed_on, "Sin fecha")}
-                    </Link>
-                  </td>
-                  <td data-label="Receta">
-                    {e.code} v{e.version}
-                  </td>
-                  <td data-label="Estado">
-                    <span className={badgeClass(e.status)}>{label(experimentStatus, e.status)}</span>
-                  </td>
-                  <td data-label="Coste del lote">
-                    <CostCell value={e.total_cost} missing={e.ingredients_without_price} />
-                  </td>
-                  <td data-label="Nota global">{num(e.overall_score, 1)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          head={
+            <>
+              <th>Fecha</th>
+              <th>Receta</th>
+              <th>Estado</th>
+              <th>Coste del lote (precios de su fecha)</th>
+              <th>Nota global</th>
+            </>
+          }
+        >
+          {runs.map((e) => (
+            <Row key={e.experiment_id}>
+              <RowTitle className="sm:whitespace-nowrap">
+                <Link href={`/projects/${projectId}/experiments/${e.experiment_id}`}>
+                  {date(e.performed_on, "Sin fecha")}
+                </Link>
+              </RowTitle>
+              <Cell label="Receta">
+                {e.code} v{e.version}
+              </Cell>
+              <Cell label="Estado">
+                <span className={badgeClass(e.status)}>{label(experimentStatus, e.status)}</span>
+              </Cell>
+              <Cell label="Coste del lote">
+                <CostCell value={e.total_cost} missing={e.ingredients_without_price} />
+              </Cell>
+              <Cell label="Nota global">{num(e.overall_score, 1)}</Cell>
+            </Row>
+          ))}
+        </Table>
       )}
       <details>
         <summary>Nuevo experimento</summary>

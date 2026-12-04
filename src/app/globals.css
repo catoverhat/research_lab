@@ -168,58 +168,6 @@
   .notice {
     @apply rounded-md border border-outline-variant bg-surface-container-low p-4 text-sm;
   }
-  /* Tables. From 640px: a frame that scrolls sideways, the first column in view. On a phone: one
-     card per row (the Stitch mobile pattern); the unlabeled cell (or the row header) is the
-     title, and every other cell shows its column from data-label. */
-  .table-scroll caption {
-    @apply px-3 pt-2;
-  }
-  @media (width >= 40rem) {
-    .table-scroll {
-      @apply overflow-x-auto rounded-md border border-outline-variant;
-    }
-    .table-scroll :where(td, th):first-child {
-      @apply sticky left-0 border-r border-outline-variant bg-surface-container-lowest;
-    }
-    .table-scroll thead th:first-child {
-      @apply bg-surface-container-low;
-    }
-  }
-  @media (width < 40rem) {
-    .table-scroll caption {
-      @apply block px-0;
-    }
-    .table-scroll :where(table, tbody, tr) {
-      display: block;
-    }
-    .table-scroll thead {
-      @apply sr-only;
-    }
-    .table-scroll tbody tr {
-      @apply mb-3 space-y-1 rounded-md border border-outline-variant bg-surface-container-lowest p-3;
-    }
-    /* A card cannot scroll sideways: a long unbroken value (a name, a hash) breaks instead of being
-       clipped. A column that must not wrap on a desktop says so with sm:whitespace-nowrap. */
-    .table-scroll tbody :where(td, th) {
-      @apply block border-0 p-0 wrap-anywhere;
-    }
-    /* Label | value on one line (text, badge and "(+25%)" stay together); a long label wraps and
-       the row grows instead of overlapping the next one. Labels stay audible: they name the value
-       wherever the browser drops the table semantics of a block-displayed table. */
-    .table-scroll td[data-label] {
-      @apply flex items-baseline gap-x-1 py-0.5;
-    }
-    .table-scroll td[data-label]::before {
-      content: attr(data-label);
-      @apply shrink-0 basis-[40%] pr-2 text-xs font-semibold text-on-surface-variant;
-    }
-    .table-scroll td:empty {
-      display: none;
-    }
-    .table-scroll tbody :where(th, td:first-child:not([data-label])) {
-      @apply pb-1 text-base font-semibold text-on-surface;
-    }
-  }
   /* The project filters fold into «Filtros» on a phone; from 640px they are always in view (inline in the search row). */
   @media (width >= 40rem) {
     .filters,
@@ -267,8 +215,7 @@
   body {
     @apply bg-surface-container-lowest;
   }
-  .card,
-  .table-scroll {
+  .card {
     @apply border-outline;
   }
   h2,

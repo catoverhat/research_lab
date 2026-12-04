@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/shared/supabase/browser";
 import { DeleteIcon } from "@/shared/ui/icons";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { authMessage } from "./messages";
 
 type Passkey = { id: string; friendly_name?: string; created_at: string; last_used_at?: string };
@@ -35,46 +36,43 @@ export function Passkeys() {
       {passkeys === undefined && !error && <p className="muted">Cargando…</p>}
       {passkeys?.length === 0 && <p className="muted">Aún no tienes passkeys.</p>}
       {passkeys && passkeys.length > 0 && (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Creada</th>
-                <th>Último uso</th>
-                <th>
-                  <span className="sr-only">Acciones</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {/* Not a DeleteButton: it calls Supabase Auth from the browser, not a server action, so it asks here. */}
-              {passkeys.map((p) => (
-                <tr key={p.id}>
-                  <td>{p.friendly_name || "Passkey"}</td>
-                  <td data-label="Creada">{when(p.created_at)}</td>
-                  <td data-label="Último uso">{when(p.last_used_at)}</td>
-                  <td className="text-right">
-                    <button
-                      className="btn btn-danger"
-                      disabled={pending}
-                      aria-label={`Borrar ${p.friendly_name || "passkey"} (creada ${when(p.created_at)})`}
-                      onClick={() =>
-                        window.confirm(
-                          `¿Borrar la passkey ${p.friendly_name ? `«${p.friendly_name}» ` : ""}creada el ${when(p.created_at)}? Ya no podrás entrar con ella.`,
-                        ) &&
-                        run(() => createClient().auth.passkey.delete({ passkeyId: p.id }))
-                      }
-                    >
-                      <DeleteIcon />
-                      Borrar
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          head={
+            <>
+              <th>Nombre</th>
+              <th>Creada</th>
+              <th>Último uso</th>
+              <th>
+                <span className="sr-only">Acciones</span>
+              </th>
+            </>
+          }
+        >
+          {/* Not a DeleteButton: it calls Supabase Auth from the browser, not a server action, so it asks here. */}
+          {passkeys.map((p) => (
+            <Row key={p.id}>
+              <RowTitle>{p.friendly_name || "Passkey"}</RowTitle>
+              <Cell label="Creada">{when(p.created_at)}</Cell>
+              <Cell label="Último uso">{when(p.last_used_at)}</Cell>
+              <Cell className="text-right">
+                <button
+                  className="btn btn-danger"
+                  disabled={pending}
+                  aria-label={`Borrar ${p.friendly_name || "passkey"} (creada ${when(p.created_at)})`}
+                  onClick={() =>
+                    window.confirm(
+                      `¿Borrar la passkey ${p.friendly_name ? `«${p.friendly_name}» ` : ""}creada el ${when(p.created_at)}? Ya no podrás entrar con ella.`,
+                    ) &&
+                    run(() => createClient().auth.passkey.delete({ passkeyId: p.id }))
+                  }
+                >
+                  <DeleteIcon />
+                  Borrar
+                </button>
+              </Cell>
+            </Row>
+          ))}
+        </Table>
       )}
       <button className="btn" disabled={pending} onClick={() => run(() => createClient().auth.registerPasskey())}>
         Añadir passkey

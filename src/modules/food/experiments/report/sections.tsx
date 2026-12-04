@@ -5,6 +5,7 @@ import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
 import { DotScale } from "@/shared/charts/dot-scale";
 import { LockIcon } from "@/shared/ui/icons";
 import { dash, date, label, missing, money, num, percent, productLabel, signed, text, unitLabel } from "@/shared/format";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { experimentStatus, isRecorded } from "../schema";
 import { attributeLabel, scaleName, scaleNote, scaleRange, scoreText, type Scale } from "../sensory";
 import { compositionDiff, delta, sensoryRows, type SensoryRow } from "./compare";
@@ -69,38 +70,35 @@ export function DesignSection({ r, projectId }: { r: ExperimentReport; projectId
         (isReplicate ? (
           <p>Misma receta que la referencia: es una réplica del experimento.</p>
         ) : (
-          <div className="table-scroll">
-            <table>
-              <caption className="pb-2 text-left text-sm text-on-surface-variant">Qué cambia respecto a la referencia</caption>
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Referencia</th>
-                  <th>Este</th>
-                  <th>Cambio</th>
-                </tr>
-              </thead>
-              <tbody>
-                {diff.map((d) => (
-                  <tr key={d.productId} className={d.change === "same" ? "text-on-surface-variant" : undefined}>
-                    <td>{d.label}</td>
-                    <td data-label="Referencia" className="tabular-nums">{d.reference == null ? "—" : `${num(d.reference)} ${unitLabel(d.unit)}`}</td>
-                    <td data-label="Este" className="tabular-nums">{d.current == null ? "—" : `${num(d.current)} ${unitLabel(d.unit)}`}</td>
-                    <td data-label="Cambio">
-                      {d.change === "same" ? (
-                        changeLabel.same
-                      ) : (
-                        <span className="badge badge-warning">
-                          {changeLabel[d.change]}
-                          {d.change === "changed" && ` (${signed((d.current ?? 0) - (d.reference ?? 0))} ${unitLabel(d.unit)})`}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            caption="Qué cambia respecto a la referencia"
+            head={
+              <>
+                <th>Producto</th>
+                <th>Referencia</th>
+                <th>Este</th>
+                <th>Cambio</th>
+              </>
+            }
+          >
+            {diff.map((d) => (
+              <Row key={d.productId} className={d.change === "same" ? "text-on-surface-variant" : undefined}>
+                <RowTitle>{d.label}</RowTitle>
+                <Cell label="Referencia" className="tabular-nums">{d.reference == null ? "—" : `${num(d.reference)} ${unitLabel(d.unit)}`}</Cell>
+                <Cell label="Este" className="tabular-nums">{d.current == null ? "—" : `${num(d.current)} ${unitLabel(d.unit)}`}</Cell>
+                <Cell label="Cambio">
+                  {d.change === "same" ? (
+                    changeLabel.same
+                  ) : (
+                    <span className="badge badge-warning">
+                      {changeLabel[d.change]}
+                      {d.change === "changed" && ` (${signed((d.current ?? 0) - (d.reference ?? 0))} ${unitLabel(d.unit)})`}
+                    </span>
+                  )}
+                </Cell>
+              </Row>
+            ))}
+          </Table>
         ))}
     </Section>
   );
@@ -126,34 +124,33 @@ export function MethodSection({ r, projectId }: { r: ExperimentReport; projectId
           </span>
         </p>
       )}
-      <div className="table-scroll">
-        <table>
-          <caption className="pb-2 text-left text-sm text-on-surface-variant">
+      <Table
+        caption={
+          <>
             Receta {f.code} v{f.version}
             {f.name && ` · ${f.name}`}
             {f.servings && ` · ${num(f.servings)} ${f.servings === 1 ? "ración" : "raciones"}`}
             {f.serving_size && ` de ${num(f.serving_size)} ${unitLabel(f.serving_unit)}`}
-          </caption>
-          <thead>
-            <tr>
-              <th>Producto</th>
-              <th>Cantidad</th>
-              <th>Notas</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.composition.map((l) => (
-              <tr key={l.product_id}>
-                <td>{l.products ? productLabel(l.products) : "—"}</td>
-                <td data-label="Cantidad" className="tabular-nums sm:whitespace-nowrap">
-                  {num(l.quantity)} {unitLabel(l.products?.unit)}
-                </td>
-                <td data-label="Notas" className="whitespace-pre-line">{text(l.notes)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          </>
+        }
+        head={
+          <>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Notas</th>
+          </>
+        }
+      >
+        {r.composition.map((l) => (
+          <Row key={l.product_id}>
+            <RowTitle>{l.products ? productLabel(l.products) : "—"}</RowTitle>
+            <Cell label="Cantidad" className="tabular-nums sm:whitespace-nowrap">
+              {num(l.quantity)} {unitLabel(l.products?.unit)}
+            </Cell>
+            <Cell label="Notas" className="whitespace-pre-line">{text(l.notes)}</Cell>
+          </Row>
+        ))}
+      </Table>
       <div>
         <h3>Preparación</h3>
         <Prose value={f.instructions} empty="No registrada." />
@@ -229,46 +226,44 @@ function ScaleResults({ scale, rows, referenceLabel }: { scale: Scale; rows: Sen
         signed={jar}
         rows={rows.map((s) => ({ label: attributeLabel(s.attribute), value: s.avg, min: s.min, max: s.max, reference: s.reference }))}
       />
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Atributo</th>
-              <th>Evaluaciones</th>
-              {jar && <th>Le falta</th>}
-              {jar && <th>Justo</th>}
-              {jar && <th>Se pasa</th>}
-              <th>Media</th>
-              <th>Rango</th>
-              {!jar && <th>Desv. típica</th>}
-              {hasRef && <th>Referencia</th>}
-              {hasRef && !jar && <th>Diferencia</th>}
-            </tr>
-          </thead>
-          <tbody className="tabular-nums">
-            {rows.map((s) => (
-              <tr key={s.attribute}>
-                <td>{attributeLabel(s.attribute)}</td>
-                <td data-label="Evaluaciones">{s.evaluations}</td>
-                {jar && <td data-label="Le falta">{s.tooLittle ?? dash}</td>}
-                {jar && <td data-label="Justo">{s.justRight ?? dash}</td>}
-                {jar && <td data-label="Se pasa">{s.tooMuch ?? dash}</td>}
-                <td data-label="Media">{scoreText(scale, s.avg)}</td>
-                <td data-label="Rango">
-                  {scoreText(scale, s.min)} a {scoreText(scale, s.max)}
-                </td>
-                {!jar && <td data-label="Desv. típica">{num(s.stddev, 2)}</td>}
-                {hasRef && <td data-label="Referencia">{scoreText(scale, s.reference)}</td>}
-                {hasRef && !jar && (
-                  <td data-label="Diferencia">
-                    <Diff current={s.avg} reference={s.reference} noPercent />
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table
+        head={
+          <>
+            <th>Atributo</th>
+            <th>Evaluaciones</th>
+            {jar && <th>Le falta</th>}
+            {jar && <th>Justo</th>}
+            {jar && <th>Se pasa</th>}
+            <th>Media</th>
+            <th>Rango</th>
+            {!jar && <th>Desv. típica</th>}
+            {hasRef && <th>Referencia</th>}
+            {hasRef && !jar && <th>Diferencia</th>}
+          </>
+        }
+        className="tabular-nums"
+      >
+        {rows.map((s) => (
+          <Row key={s.attribute}>
+            <RowTitle>{attributeLabel(s.attribute)}</RowTitle>
+            <Cell label="Evaluaciones">{s.evaluations}</Cell>
+            {jar && <Cell label="Le falta">{s.tooLittle ?? dash}</Cell>}
+            {jar && <Cell label="Justo">{s.justRight ?? dash}</Cell>}
+            {jar && <Cell label="Se pasa">{s.tooMuch ?? dash}</Cell>}
+            <Cell label="Media">{scoreText(scale, s.avg)}</Cell>
+            <Cell label="Rango">
+              {scoreText(scale, s.min)} a {scoreText(scale, s.max)}
+            </Cell>
+            {!jar && <Cell label="Desv. típica">{num(s.stddev, 2)}</Cell>}
+            {hasRef && <Cell label="Referencia">{scoreText(scale, s.reference)}</Cell>}
+            {hasRef && !jar && (
+              <Cell label="Diferencia">
+                <Diff current={s.avg} reference={s.reference} noPercent />
+              </Cell>
+            )}
+          </Row>
+        ))}
+      </Table>
     </div>
   );
 }
@@ -305,92 +300,88 @@ export function ResultsSection({ r, evaluationsTable }: { r: ExperimentReport; e
           {ref && `; la referencia, con los del ${date(ref.performed_on, "día de hoy")}`}.
           {ref && ref.performed_on !== r.summary.performed_on && " La diferencia incluye los cambios de precio entre esas fechas, no solo los de la receta."}
         </p>
-        <div className="table-scroll">
-          <table className="tabular-nums">
-            <thead>
-              <tr>
-                <th>
-                  <span className="sr-only">Coste</span>
-                </th>
-                <th>Este experimento</th>
-                {ref && <th>Referencia</th>}
-                {ref && <th>Diferencia</th>}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>Lote</th>
-                <td data-label="Este experimento">{money(r.summary.total_cost)}</td>
-                {ref && <td data-label="Referencia">{money(ref.total_cost)}</td>}
-                {ref && (
-                  <td data-label="Diferencia">
-                    <Diff current={r.summary.total_cost} reference={ref.total_cost} money />
-                  </td>
-                )}
-              </tr>
-              <tr>
-                <th>Por ración</th>
-                <td data-label="Este experimento">{money(r.summary.cost_per_serving)}</td>
-                {ref && <td data-label="Referencia">{money(ref.cost_per_serving)}</td>}
-                {ref && (
-                  <td data-label="Diferencia">
-                    <Diff current={r.summary.cost_per_serving} reference={ref.cost_per_serving} money />
-                  </td>
-                )}
-              </tr>
-              <tr>
-                <th>Precios</th>
-                <td data-label="Este experimento">{prices(r.summary.ingredients_without_price)}</td>
-                {ref && <td data-label="Referencia">{prices(ref.ingredients_without_price)}</td>}
-                {ref && <td />}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <Table
+          head={
+            <>
+              <th>
+                <span className="sr-only">Coste</span>
+              </th>
+              <th>Este experimento</th>
+              {ref && <th>Referencia</th>}
+              {ref && <th>Diferencia</th>}
+            </>
+          }
+          className="tabular-nums"
+        >
+          <Row>
+            <RowTitle as="th">Lote</RowTitle>
+            <Cell label="Este experimento">{money(r.summary.total_cost)}</Cell>
+            {ref && <Cell label="Referencia">{money(ref.total_cost)}</Cell>}
+            {ref && (
+              <Cell label="Diferencia">
+                <Diff current={r.summary.total_cost} reference={ref.total_cost} money />
+              </Cell>
+            )}
+          </Row>
+          <Row>
+            <RowTitle as="th">Por ración</RowTitle>
+            <Cell label="Este experimento">{money(r.summary.cost_per_serving)}</Cell>
+            {ref && <Cell label="Referencia">{money(ref.cost_per_serving)}</Cell>}
+            {ref && (
+              <Cell label="Diferencia">
+                <Diff current={r.summary.cost_per_serving} reference={ref.cost_per_serving} money />
+              </Cell>
+            )}
+          </Row>
+          <Row>
+            <RowTitle as="th">Precios</RowTitle>
+            <Cell label="Este experimento">{prices(r.summary.ingredients_without_price)}</Cell>
+            {ref && <Cell label="Referencia">{prices(ref.ingredients_without_price)}</Cell>}
+            {ref && <td className="max-sm:hidden" />}
+          </Row>
+        </Table>
       </div>
 
       <div className="space-y-2">
         <h3>Nutrición por ración</h3>
         {n && <p className="muted">«—»: a algún ingrediente le falta ese dato, así que no se suma.</p>}
         {n ? (
-          <div className="table-scroll">
-            <table className="tabular-nums">
-              <thead>
-                <tr>
-                  <th>
-                    <span className="sr-only">Nutriente</span>
-                  </th>
-                  <th>Este experimento</th>
-                  {ref && <th>Referencia</th>}
-                  {ref && <th>Diferencia</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {nutrients.map(([key, name, unit]) => {
-                  const cur = n[key];
-                  const refValue = r.referenceNutrition?.[key] ?? null;
-                  return (
-                    <tr key={key}>
-                      <th>{name}</th>
-                      <td data-label="Este experimento">
-                        {num(cur, 1)} {cur != null && unit}
-                      </td>
-                      {ref && (
-                        <td data-label="Referencia">
-                          {num(refValue, 1)} {refValue != null && unit}
-                        </td>
-                      )}
-                      {ref && (
-                        <td data-label="Diferencia">
-                          <Diff current={cur} reference={refValue} unit={unit} />
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            head={
+              <>
+                <th>
+                  <span className="sr-only">Nutriente</span>
+                </th>
+                <th>Este experimento</th>
+                {ref && <th>Referencia</th>}
+                {ref && <th>Diferencia</th>}
+              </>
+            }
+            className="tabular-nums"
+          >
+            {nutrients.map(([key, name, unit]) => {
+              const cur = n[key];
+              const refValue = r.referenceNutrition?.[key] ?? null;
+              return (
+                <Row key={key}>
+                  <RowTitle as="th">{name}</RowTitle>
+                  <Cell label="Este experimento">
+                    {num(cur, 1)} {cur != null && unit}
+                  </Cell>
+                  {ref && (
+                    <Cell label="Referencia">
+                      {num(refValue, 1)} {refValue != null && unit}
+                    </Cell>
+                  )}
+                  {ref && (
+                    <Cell label="Diferencia">
+                      <Diff current={cur} reference={refValue} unit={unit} />
+                    </Cell>
+                  )}
+                </Row>
+              );
+            })}
+          </Table>
         ) : (
           <p className="muted">Sin datos nutricionales para esta receta.</p>
         )}

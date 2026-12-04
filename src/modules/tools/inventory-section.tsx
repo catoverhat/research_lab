@@ -1,5 +1,6 @@
 import { date, label } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { adoptionExtent, toolKind } from "./schema";
 
 export async function InventorySection({ supabase }: { supabase: Client }) {
@@ -19,32 +20,29 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
       {inventory.length === 0 ? (
         <p className="muted">Aún no hay herramientas en uso.</p>
       ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Herramienta</th>
-                <th>Tipo</th>
-                <th>Ámbito</th>
-                <th>Uso</th>
-                <th>Versión</th>
-                <th>Desde</th>
-              </tr>
-            </thead>
-            <tbody>
-              {inventory.map((a) => (
-                <tr key={a.adoption_id}>
-                  <td className="sm:whitespace-nowrap">{a.tool_name}</td>
-                  <td data-label="Tipo">{label(toolKind, a.tool_kind)}</td>
-                  <td data-label="Ámbito">{a.workspace_name ?? "Global"}</td>
-                  <td data-label="Uso">{label(adoptionExtent, a.extent)}</td>
-                  <td data-label="Versión">{a.version ? <code className="inline-block max-w-56 break-all font-mono text-xs">{a.version}</code> : "—"}</td>
-                  <td data-label="Desde">{a.adopted_on ? <span className="font-mono text-xs tabular-nums">{date(a.adopted_on)}</span> : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          head={
+            <>
+              <th>Herramienta</th>
+              <th>Tipo</th>
+              <th>Ámbito</th>
+              <th>Uso</th>
+              <th>Versión</th>
+              <th>Desde</th>
+            </>
+          }
+        >
+          {inventory.map((a) => (
+            <Row key={a.adoption_id}>
+              <RowTitle className="sm:whitespace-nowrap">{a.tool_name}</RowTitle>
+              <Cell label="Tipo">{label(toolKind, a.tool_kind)}</Cell>
+              <Cell label="Ámbito">{a.workspace_name ?? "Global"}</Cell>
+              <Cell label="Uso">{label(adoptionExtent, a.extent)}</Cell>
+              <Cell label="Versión">{a.version ? <code className="inline-block max-w-56 break-all font-mono text-xs">{a.version}</code> : "—"}</Cell>
+              <Cell label="Desde">{a.adopted_on ? <span className="font-mono text-xs tabular-nums">{date(a.adopted_on)}</span> : "—"}</Cell>
+            </Row>
+          ))}
+        </Table>
       )}
     </section>
   );

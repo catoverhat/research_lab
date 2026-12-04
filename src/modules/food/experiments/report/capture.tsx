@@ -3,6 +3,7 @@ import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
 import { dash, text } from "@/shared/format";
 import { ActionForm, ChoiceField, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { deleteEvaluation, saveEvaluation } from "../actions";
 import { attributeLabel, byAttribute, defaultAttributes, isLiking, jarPrompt, scaleHint, scaleOf, scalePoints, scoreText } from "../sensory";
 import type { ExperimentReport } from "./data";
@@ -17,45 +18,41 @@ export function EvaluationsTable({ r, experimentId }: { r: ExperimentReport; exp
     return e ? scoreText(scaleOf(e.attribute), e.score, 0) : dash;
   };
   return (
-    <div className="table-scroll">
-      <table className="tabular-nums">
-        <caption className="pb-2 text-left text-sm text-on-surface-variant">
-          Notas por evaluador: agrado de 1 a 9; ajuste de −2 a +2 (0 = justo)
-        </caption>
-        <thead>
-          <tr>
-            <th>Evaluador</th>
-            {attributes.map((a) => (
-              <th key={a}>{attributeLabel(a)}</th>
-            ))}
-            <th>Comentario</th>
-            <th className="print:hidden">
-              <span className="sr-only">Acciones</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {evaluators.map((ev) => (
-            <tr key={ev}>
-              <td>{ev}</td>
-              {attributes.map((a) => (
-                <td data-label={attributeLabel(a)} key={a}>{score(ev, a)}</td>
-              ))}
-              <td data-label="Comentario" className="whitespace-pre-line">{text(r.evaluations.find((e) => e.evaluator === ev && e.comment)?.comment)}</td>
-              <td className="print:hidden text-right">
-                <DeleteButton
-                  action={deleteEvaluation.bind(null, experimentId, ev)}
-                  confirm={`¿Borrar todas las notas de ${ev} en este experimento?`}
-                  target={`las notas de ${ev}`}
-                >
-                  Borrar
-                </DeleteButton>
-              </td>
-            </tr>
+    <Table
+      caption="Notas por evaluador: agrado de 1 a 9; ajuste de −2 a +2 (0 = justo)"
+      head={
+        <>
+          <th>Evaluador</th>
+          {attributes.map((a) => (
+            <th key={a}>{attributeLabel(a)}</th>
           ))}
-        </tbody>
-      </table>
-    </div>
+          <th>Comentario</th>
+          <th className="print:hidden">
+            <span className="sr-only">Acciones</span>
+          </th>
+        </>
+      }
+      className="tabular-nums"
+    >
+      {evaluators.map((ev) => (
+        <Row key={ev}>
+          <RowTitle>{ev}</RowTitle>
+          {attributes.map((a) => (
+            <Cell label={attributeLabel(a)} key={a}>{score(ev, a)}</Cell>
+          ))}
+          <Cell label="Comentario" className="whitespace-pre-line">{text(r.evaluations.find((e) => e.evaluator === ev && e.comment)?.comment)}</Cell>
+          <Cell className="print:hidden text-right">
+            <DeleteButton
+              action={deleteEvaluation.bind(null, experimentId, ev)}
+              confirm={`¿Borrar todas las notas de ${ev} en este experimento?`}
+              target={`las notas de ${ev}`}
+            >
+              Borrar
+            </DeleteButton>
+          </Cell>
+        </Row>
+      ))}
+    </Table>
   );
 }
 

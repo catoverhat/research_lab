@@ -4,6 +4,7 @@ import { ProductFields } from "@/core/products/product-fields";
 import { dash, date, money, productLabel, text, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
 export const metadata = { title: "Productos" };
 
@@ -27,48 +28,45 @@ export default async function ProductsPage() {
       {products.length === 0 ? (
         <p className="muted">Aún no hay productos. Crea el primero con «Nuevo producto».</p>
       ) : (
-        <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
+        <Table
+          head={
+            <>
               <th>Producto</th>
               <th>Ingrediente</th>
               <th>Último precio</th>
               <th>Coste por unidad</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((p) => {
-              const price = latestByProduct.get(p.id);
-              return (
-                <tr key={p.id}>
-                  <td>
-                    <Link href={`/products/${p.id}`}>{productLabel(p)}</Link>
-                  </td>
-                  <td data-label="Ingrediente">{text(p.ingredients?.name)}</td>
-                  <td data-label="Último precio">
-                    {price ? (
-                      <>
-                        {money(price.price, price.currency ?? undefined)}
-                        <span className="muted">
-                          {" "}
-                          · <span className="whitespace-nowrap">{date(price.observed_on)}</span>
-                          {price.supplier && ` · ${price.supplier}`}
-                        </span>
-                      </>
-                    ) : (
-                      dash
-                    )}
-                  </td>
-                  <td data-label="Coste por unidad">
-                    {price ? `${money(price.unit_cost, price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}` : dash}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        </div>
+            </>
+          }
+        >
+          {products.map((p) => {
+            const price = latestByProduct.get(p.id);
+            return (
+              <Row key={p.id}>
+                <RowTitle>
+                  <Link href={`/products/${p.id}`}>{productLabel(p)}</Link>
+                </RowTitle>
+                <Cell label="Ingrediente">{text(p.ingredients?.name)}</Cell>
+                <Cell label="Último precio">
+                  {price ? (
+                    <>
+                      {money(price.price, price.currency ?? undefined)}
+                      <span className="muted">
+                        {" "}
+                        · <span className="whitespace-nowrap">{date(price.observed_on)}</span>
+                        {price.supplier && ` · ${price.supplier}`}
+                      </span>
+                    </>
+                  ) : (
+                    dash
+                  )}
+                </Cell>
+                <Cell label="Coste por unidad">
+                  {price ? `${money(price.unit_cost, price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}` : dash}
+                </Cell>
+              </Row>
+            );
+          })}
+        </Table>
       )}
       <details className="card">
         <summary>Nuevo producto</summary>

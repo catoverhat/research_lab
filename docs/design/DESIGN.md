@@ -218,7 +218,7 @@ Neutros fríos de papel técnico y pizarra. Un único color de acento (`primary`
 
 ## Layout & Spacing
 
-En escritorio, contenido centrado con ancho máximo de `1200px` y márgenes de `24px`. En móvil (`390px`), una columna con objetivos táctiles de `44px` de alto en botones, enlaces de navegación y campos. Escala de espaciado en múltiplos de `4px`. En escritorio, las tablas anchas se desplazan en horizontal dentro de su marco, con la primera columna fija; en el móvil, cada fila es una tarjeta con su título y la etiqueta de cada columna (`data-label`). Las gráficas SVG tienen una geometría estrecha para el móvil, para que el texto no se encoja.
+En escritorio, contenido centrado con ancho máximo de `1200px` y márgenes de `24px`. En móvil (`390px`), una columna con objetivos táctiles de `44px` de alto en botones, enlaces de navegación y campos. Escala de espaciado en múltiplos de `4px`. En escritorio, las tablas anchas se desplazan en horizontal dentro de su marco, con la primera columna fija; en el móvil, cada fila es una tarjeta con su título y la etiqueta de cada columna. Las gráficas SVG tienen una geometría estrecha para el móvil, para que el texto no se encoja.
 
 ## Elevation & Depth
 

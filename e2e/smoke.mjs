@@ -398,7 +398,14 @@ const openProjectOfType = async (type) => {
   const link = await page.evaluateHandle(
     (t) =>
       [...document.querySelectorAll("tbody tr")]
-        .find((r) => r.querySelector('td[data-label="Tipo"]')?.innerText === t)
+        .find(
+          (r) =>
+            r.children[
+              [...document.querySelectorAll("thead th")].findIndex(
+                (th) => th.innerText === "Tipo",
+              )
+            ]?.innerText === t,
+        )
         ?.querySelector("a"),
     type,
   );
@@ -717,6 +724,23 @@ assert.match(
 );
 assert.match(report, /Evaluado por 2 personas/);
 await screenshot("experiment-report");
+// The first row of the recipe table (the one with a «Cantidad» column), as the person reads it.
+const quantityRowText = () =>
+  page.evaluate(
+    () =>
+      [...document.querySelectorAll("table")]
+        .find((t) =>
+          [...t.querySelectorAll("thead th")].some(
+            (th) => th.textContent === "Cantidad",
+          ),
+        )
+        ?.querySelector("tbody tr")?.innerText,
+  );
+assert.doesNotMatch(
+  await quantityRowText(),
+  /Cantidad/,
+  "on a desktop the column header names the column, not each cell",
+);
 await phone(async () => {
   assert.equal(
     await page.$$eval(
@@ -730,14 +754,9 @@ await phone(async () => {
     "300",
     "on a phone the chart uses its narrow geometry (labels stay readable)",
   );
-  assert.equal(
-    await page.$eval(
-      ".table-scroll td[data-label]",
-      (td) =>
-        getComputedStyle(td, "::before").content ===
-        JSON.stringify(td.dataset.label),
-    ),
-    true,
+  assert.match(
+    await quantityRowText(),
+    /Cantidad/,
     "on a phone each table row is a card whose cells show their column",
   );
   await screenshot("experiment-report-movil");
@@ -962,7 +981,11 @@ const aliArea = await page.evaluate(
   () =>
     [...document.querySelectorAll("tbody tr")]
       .find((r) => r.innerText.startsWith("ALI-1"))
-      ?.querySelector('td[data-label="Área"]')?.innerText,
+      ?.children[
+        [...document.querySelectorAll("thead th")].findIndex(
+          (th) => th.innerText === "Área",
+        )
+      ]?.innerText,
 );
 assert.ok(aliArea && aliArea !== "Sin área", "ALI-1 has its area");
 assert.equal(

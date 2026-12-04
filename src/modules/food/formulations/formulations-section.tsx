@@ -3,6 +3,7 @@ import { badgeClass } from "@/shared/ui/badge";
 import { label, missing as missingText, money, text } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
+import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { createFormulation } from "./actions";
 import { FormulationFields } from "./formulation-fields";
 import { formulationStatus } from "./schema";
@@ -40,43 +41,40 @@ export async function FormulationsSection({ supabase, projectId }: { supabase: C
       {recipes.length === 0 ? (
         <p className="muted">Aún no hay recetas.</p>
       ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Receta</th>
-                <th>Nombre</th>
-                <th>Estado</th>
-                <th>Coste por ración (precios actuales)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recipes.map((f) => {
-                const cost = costById.get(f.id);
-                return (
-                  <tr key={f.id}>
-                    <td>
-                      <Link href={`/projects/${projectId}/formulations/${f.id}`}>
-                        {f.code} v{f.version}
-                      </Link>
-                    </td>
-                    <td data-label="Nombre">{text(f.name)}</td>
-                    <td data-label="Estado">
-                      <span className={badgeClass(f.status)}>{label(formulationStatus, f.status)}</span>
-                    </td>
-                    <td data-label="Coste por ración">
-                      <CostCell
-                        value={cost?.cost_per_serving ?? cost?.total_cost ?? null}
-                        batch={cost?.cost_per_serving == null}
-                        missing={cost?.ingredients_without_price ?? null}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          head={
+            <>
+              <th>Receta</th>
+              <th>Nombre</th>
+              <th>Estado</th>
+              <th>Coste por ración (precios actuales)</th>
+            </>
+          }
+        >
+          {recipes.map((f) => {
+            const cost = costById.get(f.id);
+            return (
+              <Row key={f.id}>
+                <RowTitle>
+                  <Link href={`/projects/${projectId}/formulations/${f.id}`}>
+                    {f.code} v{f.version}
+                  </Link>
+                </RowTitle>
+                <Cell label="Nombre">{text(f.name)}</Cell>
+                <Cell label="Estado">
+                  <span className={badgeClass(f.status)}>{label(formulationStatus, f.status)}</span>
+                </Cell>
+                <Cell label="Coste por ración">
+                  <CostCell
+                    value={cost?.cost_per_serving ?? cost?.total_cost ?? null}
+                    batch={cost?.cost_per_serving == null}
+                    missing={cost?.ingredients_without_price ?? null}
+                  />
+                </Cell>
+              </Row>
+            );
+          })}
+        </Table>
       )}
       <details>
         <summary>Nueva receta</summary>
