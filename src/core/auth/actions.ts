@@ -62,7 +62,7 @@ export async function updateName(
 }
 
 export async function signOut() {
-  const supabase = await createClient();
+  const supabase = await requireUser();
   await supabase.auth.signOut();
   redirect("/login");
 }
