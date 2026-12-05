@@ -13,3 +13,5 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /e2e/.auth/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

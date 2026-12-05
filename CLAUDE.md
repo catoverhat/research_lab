@@ -107,6 +107,10 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
   - Mientras se itera: `pnpm test` y solo el archivo de la e2e afectado (`pnpm test:e2e products`).
   - Una vez, antes de entregar: la e2e completa (`pnpm test:e2e`) y después los revisores. Los revisores van una vez por entrega, no por iteración.
   - Si falla, lee primero el error y su `error-context.md` en `test-results/` (texto con lo que había en la página). Abre una captura solo si el texto no basta.
+- Para mirar o manejar la app mientras se trabaja (una comprobación que no se repite), usa la skill `playwright-cli` (`npx playwright cli`, la que trae la versión fija de Playwright del proyecto), no un script suelto. Lee la instantánea, que es texto, y busca en ella con `find`; una captura solo para ver el aspecto. Está en prueba desde el 2026-12-05 (decidido por el usuario), con estas condiciones:
+  - el perfil va en memoria y con Edge (`.playwright/cli.config.json`): nada de `--persistent`;
+  - nunca contra producción ni con cuentas reales;
+  - las salidas van a `.playwright-cli/` (ignorada en git, puede guardar credenciales).
 - Si cambia una pantalla, ejecuta su archivo de la e2e con `E2E_SCREENSHOTS=<carpeta fuera del repo>` y abre las capturas de esa pantalla (escritorio y móvil, claro y oscuro) antes de entregar. La carpeta guarda la ejecución anterior, y `changed.txt` lista solo las capturas que cambiaron: las demás no hace falta abrirlas otra vez. Si la e2e no la captura, añade la captura (`shot`, en `e2e/fixtures.ts`). Sin mirar sus capturas, una pantalla no está revisada: la e2e comprueba textos y elementos, no cómo se ve.
 - Antes de entregar cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer` con la carpeta de capturas. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
 
