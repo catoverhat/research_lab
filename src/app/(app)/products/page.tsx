@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { createProduct } from "@/core/products/actions";
 import { ProductFields } from "@/core/products/product-fields";
-import { dash, date, money, productLabel, text, unitLabel } from "@/shared/format";
+import {
+  dash,
+  date,
+  money,
+  productLabel,
+  text,
+  unitLabel,
+} from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
@@ -16,7 +23,9 @@ export default async function ProductsPage() {
       .select("id, brand, name, package_size, unit, ingredients(name)")
       .order("brand")
       .order("name"),
-    supabase.from("v_product_unit_cost").select("product_id, price, currency, observed_on, supplier, unit_cost"),
+    supabase
+      .from("v_product_unit_cost")
+      .select("product_id, price, currency, observed_on, supplier, unit_cost"),
     supabase.from("ingredients").select("name").order("name"),
   ]);
   const products = must(productsResult);
@@ -26,7 +35,9 @@ export default async function ProductsPage() {
     <>
       <h1>Productos</h1>
       {products.length === 0 ? (
-        <p className="muted">Aún no hay productos. Crea el primero con «Nuevo producto».</p>
+        <p className="muted">
+          Aún no hay productos. Crea el primero con «Nuevo producto».
+        </p>
       ) : (
         <Table
           head={
@@ -52,7 +63,10 @@ export default async function ProductsPage() {
                       {money(price.price, price.currency ?? undefined)}
                       <span className="muted">
                         {" "}
-                        · <span className="whitespace-nowrap">{date(price.observed_on)}</span>
+                        ·{" "}
+                        <span className="whitespace-nowrap">
+                          {date(price.observed_on)}
+                        </span>
                         {price.supplier && ` · ${price.supplier}`}
                       </span>
                     </>
@@ -61,7 +75,9 @@ export default async function ProductsPage() {
                   )}
                 </Cell>
                 <Cell label="Coste por unidad">
-                  {price ? `${money(price.unit_cost, price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}` : dash}
+                  {price
+                    ? `${money(price.unit_cost, price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}`
+                    : dash}
                 </Cell>
               </Row>
             );
@@ -70,9 +86,14 @@ export default async function ProductsPage() {
       )}
       <details className="card">
         <summary>Nuevo producto</summary>
-        <p className="muted">Una presentación concreta: 5 oz y 16 oz de la misma marca son dos productos.</p>
+        <p className="muted">
+          Una presentación concreta: 5 oz y 16 oz de la misma marca son dos
+          productos.
+        </p>
         <ActionForm action={createProduct} className="form-grid">
-          <ProductFields ingredientNames={must(ingredients).map((i) => i.name)} />
+          <ProductFields
+            ingredientNames={must(ingredients).map((i) => i.name)}
+          />
           <div>
             <SubmitButton>Crear producto</SubmitButton>
           </div>
