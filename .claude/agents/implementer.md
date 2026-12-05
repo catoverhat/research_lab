@@ -18,7 +18,7 @@ Reglas:
   - nunca uses `--remote`.
 - **Next.js:** antes de usar una API, lee su guía en `node_modules/next/dist/docs/`.
 - **Git:** no hagas `git commit` ni `git push`, ni cambies de rama. Los cambios se quedan sin commit.
-- **Comprobaciones:** ejecuta las del encargo (`pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm supabase:test:local`…). Un paso con una comprobación en rojo no está terminado.
+- **Comprobaciones:** ejecuta las del encargo (`pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm supabase:test:local`…). Un paso con una comprobación en rojo no está terminado.
 
 Si te atascas (el mismo error dos veces, o no sabes por qué falla), no adivines: para y reporta el error exacto, lo que probaste y tu hipótesis.
 

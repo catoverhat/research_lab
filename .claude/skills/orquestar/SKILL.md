@@ -60,7 +60,7 @@ Lanza un `implementer` por paso, o por grupo de pasos que tocan los mismos archi
 
 - **Diff:** lee el diff de cada paso con `git diff`. No te fíes del resumen del agente.
 - **Comprobaciones** (las ejecutas tú):
-  - siempre: `pnpm typecheck`, `pnpm test` y `pnpm build`;
+  - siempre: `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`;
   - si hay migración: `pnpm supabase:test:local`;
   - si cambia una pantalla o una acción: `pnpm test:e2e` (ver «Frontend» y «Avisos de herramientas» en `CLAUDE.md`).
 - **Capturas:** si cambia una pantalla, ejecuta la e2e con `E2E_SCREENSHOTS` y abre tú (Read) las capturas de esa pantalla: escritorio y móvil, claro y oscuro. No te fíes del «se ve bien» de un agente ni de que la e2e pase: comprueba textos y elementos, no el aspecto.
