@@ -10,3 +10,6 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 /.vscode/
+/test-results/
+/playwright-report/
+/e2e/.auth/

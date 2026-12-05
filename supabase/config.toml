@@ -298,7 +298,8 @@ enabled = true
 [auth.webauthn]
 rp_display_name = "Research Lab"
 rp_id = "localhost"
-rp_origins = ["http://localhost:3000"]
+# 3000: pnpm dev. 3001: the app that pnpm test:e2e starts for itself, so it never clashes with pnpm dev.
+rp_origins = ["http://localhost:3000", "http://localhost:3001"]
 
 # Configure MFA via WebAuthn
 # [auth.mfa.web_authn]

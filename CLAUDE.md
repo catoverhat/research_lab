@@ -102,8 +102,12 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
   - Las lecturas no van en `actions.ts`: ese archivo es solo para escrituras. Con `"use server"`, cada función que exporta es un endpoint público (POST).
   - La lógica pura (filtrar, ordenar, calcular) va en su propio archivo, con sus pruebas, como `core/products/list.ts`.
   - Las pantallas que aún leen dentro de la página pasan a `data.ts` cuando se toquen.
-- Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm lint`, `pnpm knip`, `pnpm test` y `pnpm build`. knip (`knip.jsonc`) falla con un archivo, una exportación o una dependencia sin uso: bórralos, no los ignores. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.
-- Si cambia una pantalla, ejecuta la e2e con `E2E_SCREENSHOTS=<carpeta fuera del repo>` y abre las capturas de esa pantalla (escritorio y móvil, claro y oscuro) antes de entregar. Si la e2e no la captura, añade la captura en `e2e/smoke.mjs`. Sin mirar sus capturas, una pantalla no está revisada: la e2e comprueba textos y elementos, no cómo se ve.
+- Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm lint`, `pnpm knip`, `pnpm test` y `pnpm build`. knip (`knip.jsonc`) falla con un archivo, una exportación o una dependencia sin uso: bórralos, no los ignores. Si cambia una pantalla o una acción, también la e2e de esa área (Playwright, ver README) y, si no cubre el cambio, añádelo en su archivo de `e2e/`.
+- La e2e cuesta: se ejecuta lo justo (decidido por el usuario el 2026-12-05).
+  - Mientras se itera: `pnpm test` y solo el archivo de la e2e afectado (`pnpm test:e2e products`).
+  - Una vez, antes de entregar: la e2e completa (`pnpm test:e2e`) y después los revisores. Los revisores van una vez por entrega, no por iteración.
+  - Si falla, lee primero el error y su `error-context.md` en `test-results/` (texto con lo que había en la página). Abre una captura solo si el texto no basta.
+- Si cambia una pantalla, ejecuta su archivo de la e2e con `E2E_SCREENSHOTS=<carpeta fuera del repo>` y abre las capturas de esa pantalla (escritorio y móvil, claro y oscuro) antes de entregar. La carpeta guarda la ejecución anterior, y `changed.txt` lista solo las capturas que cambiaron: las demás no hace falta abrirlas otra vez. Si la e2e no la captura, añade la captura (`shot`, en `e2e/fixtures.ts`). Sin mirar sus capturas, una pantalla no está revisada: la e2e comprueba textos y elementos, no cómo se ve.
 - Antes de entregar cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer` con la carpeta de capturas. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
 
 ## Reglas de datos
@@ -177,14 +181,15 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 ### Turnstile y navegadores automatizados
 
 - En modo "Managed", Turnstile no entrega token a un navegador automatizado. `pnpm test:e2e` solo funciona en local, con las claves de prueba de Cloudflare. En producción, comprueba que el widget se pinte sin error de dominio; la entrada real la hace una persona.
-- `puppeteer.launch()` no arranca Edge en este Windows. Lanza el navegador con `--remote-debugging-port=0` y conéctate leyendo el puerto de `DevToolsActivePort` (ver `e2e/smoke.mjs`).
+- Playwright usa el Edge instalado (`channel: "msedge"` en `playwright.config.ts`), así que no hace falta `playwright install`. Con Puppeteer, `launch()` no arrancaba Edge en este Windows; con Playwright sí.
 
 ### Terminales en Windows
 
 - Git Bash convierte en ruta de Windows cualquier argumento que empiece por `/`: `curl -w "/login"` imprime `C:/Program Files/Git/login`. Evita empezar así o usa `MSYS_NO_PATHCONV=1`.
 - PowerShell 5.1 parte los argumentos con comillas de los programas nativos: un `git commit -m` de varias líneas falla. Escribe el mensaje en un archivo y usa `git commit -F <archivo>`.
-- Parar `pnpm start` matando solo el proceso de pnpm deja vivo `next start` en el puerto 3000: el siguiente `pnpm start` falla con `EADDRINUSE` y la e2e prueba la compilación anterior. Para el proceso que escucha en el 3000 (`Get-NetTCPConnection -LocalPort 3000 -State Listen`, luego `Stop-Process` con su `OwningProcess`).
-- Si el 3000 lo ocupa un `next dev` que no arrancó el agente, no lo pares. La e2e contra él agota los 30 s de una navegación (compila cada página al pedirla) y deja datos a medias. Usa `pnpm exec next start -p 3001` con `E2E_BASE_URL=http://localhost:3001`: todo pasa salvo las passkeys, porque `rp_origins` solo admite el 3000.
+- `pnpm test:e2e` compila y arranca su propia app en `http://localhost:3001`, y la para al terminar. El 3000 queda para `pnpm dev`, y `rp_origins` (`supabase/config.toml`) admite los dos. Si el 3001 está ocupado, la e2e falla al empezar. Mira quién escucha (`Get-NetTCPConnection -LocalPort 3001 -State Listen`): si es un resto de una ejecución del agente, para ese proceso (`Stop-Process` con su `OwningProcess`); si no, pregunta.
+- Parar `pnpm start` matando solo el proceso de pnpm deja vivo `next start` en su puerto, y el siguiente falla con `EADDRINUSE`. Para el proceso que escucha en ese puerto, como arriba.
+- Si el 3000 lo ocupa un `next dev` que no arrancó el agente, no lo pares. La e2e no lo usa.
 - Con `core.autocrlf=true`, Git convierte a CRLF al hacer checkout. El SHA-256 de un archivo clonado no coincide con el publicado: calcúlalo sobre `git show HEAD:<ruta>`. En este repo no pasa: `.gitattributes` fuerza LF, que es lo que exige Biome.
 
 ### Linter de DESIGN.md (`@google/design.md`)

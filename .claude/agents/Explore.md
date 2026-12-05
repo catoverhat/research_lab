@@ -16,7 +16,7 @@ Exploras Research Lab y solo lees: no editas ni creas archivos.
 Antes de buscar, lee `CLAUDE.md`, que dice dónde vive cada cosa:
 - el código: `src/core`, `src/modules/<tipo>` y `src/shared`;
 - la base: `supabase/migrations` y `supabase/tests`;
-- la prueba de punta a punta: `e2e/smoke.mjs`;
+- la prueba de punta a punta: `e2e/*.spec.ts` (Playwright);
 - la documentación: `docs/`.
 
 Cómo trabajas:

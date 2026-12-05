@@ -26,7 +26,7 @@
 Hecho y probado en local, con los datos del chocolate importados:
 - Login con email y contraseña o con passkey, protegido con Turnstile. Gestión de passkeys en `/account`.
 - Proyectos (lista, alta, edición), productos (alta, edición, borrado), precios (solo añadir, con proveedor y URL de la fuente), formulaciones (ingredientes, coste, nutrición, congelación y versión nueva) y experimentos (alta, edición, borrado).
-- Prueba de punta a punta (`pnpm test:e2e`, en `e2e/smoke.mjs`) en Edge sin ventana, con un autenticador WebAuthn virtual.
+- Prueba de punta a punta (`pnpm test:e2e`, con Playwright, un archivo por área en `e2e/`) en Edge sin ventana, con un autenticador WebAuthn virtual.
 - Revisión con los agentes `nextjs-reviewer` y `ui-ux-reviewer`, y sus hallazgos aplicados. Las reglas que protegen datos pasaron a la base (migración `20261127162447_domain_rules_in_database`, aplicada también en hosted).
 
 Publicado el 2026-11-27 (ver "Entornos" en `architecture.md`):
