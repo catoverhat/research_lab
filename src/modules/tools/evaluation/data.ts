@@ -66,7 +66,3 @@ export async function loadEvaluation(
     findings: must(findingsRes),
   };
 }
-
-export type EvaluationReport = NonNullable<
-  Awaited<ReturnType<typeof loadEvaluation>>
->;

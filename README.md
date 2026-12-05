@@ -18,6 +18,7 @@ pnpm supabase:types          # regenera src/shared/database/database.types.ts
 pnpm typecheck
 pnpm lint                    # Biome: formato (80 columnas), reglas de React, Next y accesibilidad, y fronteras entre carpetas
 pnpm format                  # Biome: formatea todo el repo
+pnpm knip                    # archivos, exportaciones y dependencias sin uso
 pnpm test                    # tests unitarios (node --test)
 pnpm dev                     # app en http://localhost:3000
 pnpm supabase:stop

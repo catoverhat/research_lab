@@ -70,7 +70,7 @@ Co-Authored-By: … (solo si lo escribió un agente)
   - `Refs: ALI-1` cuando el cambio afecta a los datos de un proyecto de investigación (ver [docs/nomenclature.md](docs/nomenclature.md)).
   - `BREAKING CHANGE: …`, o `!` antes de los dos puntos, si rompe algo existente: borra datos o cambia su sentido, o cambia una URL o un contrato.
   - `Co-Authored-By:` cuando lo escribe un agente.
-- **Un commit, un cambio lógico:** la migración va con sus tests, tipos y documentos; las pantallas, aparte. Cada commit pasa `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`. La CI (`.github/workflows/ci.yml`) lo repite en cada push a `main` y en cada PR, junto con `pnpm audit` y los tests pgTAP; la e2e sigue siendo local.
+- **Un commit, un cambio lógico:** la migración va con sus tests, tipos y documentos; las pantallas, aparte. Cada commit pasa `pnpm typecheck`, `pnpm lint`, `pnpm knip`, `pnpm test` y `pnpm build`. La CI (`.github/workflows/ci.yml`) lo repite en cada push a `main` y en cada PR, junto con `pnpm audit` y los tests pgTAP; la e2e sigue siendo local.
 - Lo que nunca se confirma está en «Supabase». En Windows, el mensaje va en un archivo con `git commit -F` (ver «Terminales en Windows»).
 
 ## Alcance actual
@@ -94,7 +94,7 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 - Las rutas están tipadas (`typedRoutes`, más `noUncheckedIndexedAccess` en el tsconfig): `pnpm typecheck` falla con un `href` o un `redirect` a una ruta que no existe. Un componente que recibe un `href` es genérico con `Route<T>` (como `Breadcrumb` y `NavLink`), y una ruta guardada en una constante lleva `as const`; nunca `as Route`.
 - Antes de usar una API de Next.js, lee su guía en `node_modules/next/dist/docs/`: esta versión cambia APIs y convenciones (`proxy.ts` en vez de `middleware.ts`, `refresh()`, TypeScript 7 con el CLI).
 - Cada página y cada Server Action empieza con `requireUser()`. Valida con Zod en el servidor (`src/shared/forms.ts`). No uses la clave secreta en la app.
-- Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.
+- Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm lint`, `pnpm knip`, `pnpm test` y `pnpm build`. knip (`knip.jsonc`) falla con un archivo, una exportación o una dependencia sin uso: bórralos, no los ignores. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.
 - Si cambia una pantalla, ejecuta la e2e con `E2E_SCREENSHOTS=<carpeta fuera del repo>` y abre las capturas de esa pantalla (escritorio y móvil, claro y oscuro) antes de entregar. Si la e2e no la captura, añade la captura en `e2e/smoke.mjs`. Sin mirar sus capturas, una pantalla no está revisada: la e2e comprueba textos y elementos, no cómo se ve.
 - Antes de entregar cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer` con la carpeta de capturas. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
 
