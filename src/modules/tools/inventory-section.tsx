@@ -45,7 +45,7 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
               <Cell label="Uso">{label(adoptionExtent, a.extent)}</Cell>
               <Cell label="Versión">
                 {a.version ? (
-                  <code className="inline-block max-w-56 break-all font-mono text-xs">
+                  <code className="block max-w-56 break-all font-mono text-xs">
                     {a.version}
                   </code>
                 ) : (

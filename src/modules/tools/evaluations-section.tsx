@@ -106,19 +106,14 @@ export async function EvaluationsSection({
                 )}
               </Cell>
               <Cell label="Comprobaciones" className="text-sm">
-                {e.status === "planned" ? (
-                  "—"
-                ) : (
-                  // One wrapper: a flex Cell would make each part a non-wrapping flex item on phones
-                  <span>
-                    {checksParts(e).map((part, i) => (
+                {e.status === "planned"
+                  ? "—"
+                  : checksParts(e).map((part, i) => (
                       <Fragment key={part}>
                         {i > 0 && " · "}
                         <span className="whitespace-nowrap">{part}</span>
                       </Fragment>
                     ))}
-                  </span>
-                )}
               </Cell>
               <Cell
                 label="Cobertura"

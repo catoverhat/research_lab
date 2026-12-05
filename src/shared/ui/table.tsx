@@ -99,7 +99,8 @@ export function Cell({
           {label}
         </span>
       )}
-      {children}
+      {/* One wrapper: on a phone the cell is a flex row, and each loose part would become its own column. */}
+      <div>{children}</div>
     </td>
   );
 }
