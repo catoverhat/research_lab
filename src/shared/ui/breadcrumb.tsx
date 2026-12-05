@@ -1,15 +1,20 @@
+import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 // `ariaLabel` starts with the visible text (WCAG 2.2, SC 2.5.3 Label in Name: it must contain it; starting with it is the W3C's best practice).
-type Crumb = { href: string; label: string; ariaLabel?: string };
+type Crumb<T extends string> = {
+  href: Route<T>;
+  label: string;
+  ariaLabel?: string;
+};
 
 // The path from the root to this screen: links to the ancestors, then the current page. Navigation, so it never prints.
-export function Breadcrumb({
+export function Breadcrumb<T extends string>({
   trail,
   children,
 }: {
-  trail: readonly Crumb[];
+  trail: readonly Crumb<T>[];
   children: ReactNode;
 }) {
   return (

@@ -61,9 +61,9 @@ export async function saveEvaluation(
   const { data, fieldErrors } = parseEvaluation(formData);
   if (fieldErrors) return { error: "Revisa los campos marcados.", fieldErrors };
 
-  const commentOn =
-    data.scores.find((s) => s.attribute === "overall")?.attribute ??
-    data.scores[0].attribute;
+  const commentOn = (
+    data.scores.find((s) => s.attribute === "overall") ?? data.scores[0]
+  )?.attribute;
   const { error } = await supabase.from("sensory_evaluations").upsert(
     data.scores.map((s) => ({
       experiment_id: experimentId,

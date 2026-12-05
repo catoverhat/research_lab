@@ -277,11 +277,14 @@ export async function Comparison({
                     </span>
                   )}
                 </RowTitle>
-                {values.map((v, i) => (
-                  <Cell label={runName(runs[i])} key={runs[i].experiment_id}>
-                    {v == null ? "—" : `${num(v)} ${unitLabel(row.unit)}`}
-                  </Cell>
-                ))}
+                {runs.map((r, i) => {
+                  const v = values[i];
+                  return (
+                    <Cell label={runName(r)} key={r.experiment_id}>
+                      {v == null ? "—" : `${num(v)} ${unitLabel(row.unit)}`}
+                    </Cell>
+                  );
+                })}
               </Row>
             );
           })}

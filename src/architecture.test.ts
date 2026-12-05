@@ -136,7 +136,7 @@ test("an incomplete override is detected", () => {
     /core\/auth: no override/,
   );
   assert.match(
-    mutate((o) => (options(o, "src/shared").patterns![0].group = [])).join(
+    mutate((o) => (options(o, "src/shared").patterns![0]!.group = [])).join(
       "\n",
     ),
     /shared: "@\/core\/\*\*" is not in the patterns/,

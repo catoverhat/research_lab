@@ -9,7 +9,7 @@
     "start": "next start",
     "test": "node --import ./test-hooks.mjs --test \"src/**/*.test.ts\" \".claude/hooks/*.test.mjs\"",
     "test:e2e": "node e2e/smoke.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "lint": "biome check",
     "format": "biome format --write",
     "supabase:start": "supabase start",

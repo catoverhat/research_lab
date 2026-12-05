@@ -41,7 +41,7 @@ test("a serving size needs its unit, and the other way round", () => {
     serving_size: "250",
   });
   assert.equal(sizeOnly.success, false);
-  assert.deepEqual(sizeOnly.error?.issues[0].path, ["serving_size"]);
+  assert.deepEqual(sizeOnly.error?.issues[0]?.path, ["serving_size"]);
   assert.equal(
     formulationSchema.safeParse({ ...recipe, serving_unit: "ml" }).success,
     false,

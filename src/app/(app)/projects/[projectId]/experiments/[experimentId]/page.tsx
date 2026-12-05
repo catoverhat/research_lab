@@ -85,7 +85,9 @@ export default async function ExperimentPage({ params }: Props) {
   );
   const evaluators = new Set(r.evaluations.map((x) => x.evaluator)).size;
   const recorded = isRecorded(e.status);
-  const compareHref = `/projects/${projectId}/compare?e=${experimentId}${ref ? `&e=${ref.experiment_id}` : ""}`;
+  // `as const` keeps the template type, so typedRoutes can check the route.
+  const compareHref =
+    `/projects/${projectId}/compare?e=${experimentId}${ref ? `&e=${ref.experiment_id}` : ""}` as const;
 
   return (
     <article className="report space-y-6">

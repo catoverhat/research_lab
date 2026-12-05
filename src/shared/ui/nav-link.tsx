@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,13 +9,13 @@ import type { ReactNode } from "react";
  * Navigation link marked as current: "page" on its own page, "true" inside its section
  * (`sections` are path prefixes ending in "/", e.g. "/projects/").
  */
-export function NavLink({
+export function NavLink<T extends string>({
   href,
   sections = [],
   className = "nav-link",
   children,
 }: {
-  href: string;
+  href: Route<T>;
   sections?: string[];
   className?: string;
   children: ReactNode;

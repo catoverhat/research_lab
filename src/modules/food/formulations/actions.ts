@@ -11,9 +11,6 @@ import {
   newFormulationSchema,
 } from "./schema";
 
-const path = (projectId: string, id: string) =>
-  `/projects/${projectId}/formulations/${id}`;
-
 export async function createFormulation(
   projectId: string,
   _: FormState,
@@ -29,7 +26,7 @@ export async function createFormulation(
     .select("id")
     .single();
   if (error) return dbError(error);
-  redirect(path(projectId, row.id));
+  redirect(`/projects/${projectId}/formulations/${row.id}`);
 }
 
 export async function updateFormulation(
@@ -74,7 +71,7 @@ export async function createVersion(
     { source_formulation_id: id },
   );
   if (error) return dbError(error);
-  redirect(path(projectId, newId));
+  redirect(`/projects/${projectId}/formulations/${newId}`);
 }
 
 export async function addIngredient(
