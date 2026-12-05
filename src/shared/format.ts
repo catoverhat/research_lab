@@ -10,6 +10,7 @@ export const money = (
     : new Intl.NumberFormat("es-DO", {
         style: "currency",
         currency,
+        minimumFractionDigits: digits,
         maximumFractionDigits: digits,
       }).format(value);
 
@@ -68,14 +69,14 @@ export const today = () =>
 export const unitLabel = (unit: string | null | undefined) =>
   unit === "unit" ? "ud." : (unit ?? dash);
 
-/** "Munné Chocolate 453.6 g" */
+/** "Munné Chocolate 453.6 g", with a no-break space so the size never wraps apart from its unit. */
 export const productLabel = (p: {
   brand: string | null;
   name: string;
   package_size: number;
   unit: string;
 }) =>
-  [p.brand, p.name, `${num(p.package_size, 1)} ${unitLabel(p.unit)}`]
+  [p.brand, p.name, `${num(p.package_size, 1)}\u00a0${unitLabel(p.unit)}`]
     .filter(Boolean)
     .join(" ");
 

@@ -214,7 +214,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           Catálogo de presentaciones comerciales vinculadas a ingredientes o ítems de comparación, con su historial de precios por proveedor.
         </p>
       </div>
+      <span class="font-mono text-mono-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">142 en catálogo</span>
     </div>
+
+    <!-- Barra de búsqueda + filtros rápidos para catálogos grandes -->
+    <section aria-label="Buscar y filtrar productos" class="flex flex-col gap-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <label class="relative flex items-center flex-1 min-w-[280px]">
+          <span class="sr-only">Buscar producto, marca o ingrediente</span>
+          <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input id="buscador-productos" type="search" placeholder="Buscar producto, marca o ingrediente…" oninput="filtrarProductos()" class="min-h-[44px] w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+        </label>
+
+        <div role="group" aria-label="Filtros rápidos" class="flex flex-wrap items-center gap-gutter-xs">
+          <button type="button" data-filtro="todos" onclick="seleccionarFiltro(&#39;todos&#39;, this)" class="filtro-btn inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">
+            Todos (142)
+          </button>
+          <button type="button" data-filtro="sin-precio" onclick="seleccionarFiltro(&#39;sin-precio&#39;, this)" class="filtro-btn inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+            Sin precio (8)
+          </button>
+          <button type="button" data-filtro="antiguos" onclick="seleccionarFiltro(&#39;antiguos&#39;, this)" class="filtro-btn inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+            +30 días (14)
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-md">
+        <span id="conteo-resultados" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Mostrando 4 de 142
+        </span>
+        <label class="flex items-center gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Ordenar:</span>
+          <select aria-label="Ordenar productos" class="min-h-[44px] rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md">
+            <option selected>Más recientes</option>
+            <option>Nombre (A–Z)</option>
+            <option>Menor coste/ud</option>
+          </select>
+        </label>
+      </div>
+    </section>
 
     <!-- Tabla de productos -->
     <section aria-label="Catálogo de productos" class="w-full overflow-x-auto rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
@@ -225,10 +263,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Ingrediente</th>
             <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Último precio</th>
             <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Coste por unidad</th>
+            <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Acción</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-          <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <tr data-estado="vigente" data-texto="harina de trigo todo uso 2 kg molinos modernos" class="producto-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
             <td class="px-gutter-md py-gutter-md">
               <div class="flex flex-col gap-gutter-xs">
                 <a href="../producto-detalle/ProductoDetalle.html" class="font-body text-title-md text-light-primary dark:text-dark-primary hover:underline w-fit">
@@ -245,9 +284,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div data-design-text-token="body-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">21/11/2026</div>
             </td>
             <td class="px-gutter-md py-gutter-md font-mono text-mono-md tabular-nums text-right">RD$0.06 / g</td>
+            <td class="px-gutter-md py-gutter-md text-right">
+              <a href="../producto-detalle/ProductoDetalle.html#anadir-precio" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-sm rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span>Precio</span>
+              </a>
+            </td>
           </tr>
 
-          <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <tr data-estado="vigente" data-texto="sal marina fina 500 g sal refinada del caribe" class="producto-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
             <td class="px-gutter-md py-gutter-md">
               <div class="flex flex-col gap-gutter-xs">
                 <a href="#" class="font-body text-title-md text-light-primary dark:text-dark-primary hover:underline w-fit">
@@ -264,9 +309,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div data-design-text-token="body-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">15/11/2026</div>
             </td>
             <td class="px-gutter-md py-gutter-md font-mono text-mono-md tabular-nums text-right">RD$0.09 / g</td>
+            <td class="px-gutter-md py-gutter-md text-right">
+              <a href="../producto-detalle/ProductoDetalle.html#anadir-precio" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-sm rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span>Precio</span>
+              </a>
+            </td>
           </tr>
 
-          <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <tr data-estado="antiguos" data-texto="café arábica tostado medio 340 g jarabacoa origen" class="producto-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
             <td class="px-gutter-md py-gutter-md">
               <div class="flex flex-col gap-gutter-xs">
                 <a href="#" class="font-body text-title-md text-light-primary dark:text-dark-primary hover:underline w-fit">
@@ -280,12 +331,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <td class="px-gutter-md py-gutter-md font-body text-body-md">Café molido / en grano</td>
             <td class="px-gutter-md py-gutter-md font-mono text-mono-md tabular-nums text-right">
               <div>RD$385.00</div>
-              <div data-design-text-token="body-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">24/11/2026</div>
+              <div data-design-text-token="body-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">01/11/2026</div>
             </td>
             <td class="px-gutter-md py-gutter-md font-mono text-mono-md tabular-nums text-right">RD$1.13 / g</td>
+            <td class="px-gutter-md py-gutter-md text-right">
+              <a href="../producto-detalle/ProductoDetalle.html#anadir-precio" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-sm rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span>Precio</span>
+              </a>
+            </td>
           </tr>
 
-          <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <tr data-estado="sin-precio" data-texto="papel vegetal para horno 25 ud genérico" class="producto-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
             <td class="px-gutter-md py-gutter-md">
               <div class="flex flex-col gap-gutter-xs">
                 <a href="#" class="font-body text-title-md text-light-primary dark:text-dark-primary hover:underline w-fit">
@@ -297,12 +354,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </td>
             <td class="px-gutter-md py-gutter-md font-body text-body-md">Papel vegetal para horno</td>
+            <td class="px-gutter-md py-gutter-md font-mono text-mono-md tabular-nums text-right text-light-warning dark:text-dark-warning">— · Sin precio</td>
             <td class="px-gutter-md py-gutter-md font-mono text-mono-md tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">—</td>
-            <td class="px-gutter-md py-gutter-md font-mono text-mono-md tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">—</td>
+            <td class="px-gutter-md py-gutter-md text-right">
+              <a href="../producto-detalle/ProductoDetalle.html#anadir-precio" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-sm rounded border border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span>Precio</span>
+              </a>
+            </td>
           </tr>
         </tbody>
       </table>
     </section>
+
+    <!-- Paginación progresiva para listas largas -->
+    <div class="flex justify-center">
+      <button type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-primary dark:text-dark-primary font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+        Cargar 20 productos más
+      </button>
+    </div>
 
     <!-- Panel plegable: Nuevo producto -->
     <details class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
@@ -344,6 +414,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </details>
 
   </main>
+
+  <script>
+    let filtroActual = 'todos';
+    function seleccionarFiltro(filtro, btn) {
+      filtroActual = filtro;
+      document.querySelectorAll('.filtro-btn').forEach(b => {
+        b.className = 'filtro-btn inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container';
+      });
+      btn.className = 'filtro-btn inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md';
+      filtrarProductos();
+    }
+    function filtrarProductos() {
+      const q = (document.getElementById('buscador-productos').value || '').toLowerCase().trim();
+      const rows = document.querySelectorAll('.producto-row');
+      let visibles = 0;
+      rows.forEach(row => {
+        const matchTexto = !q || row.dataset.texto.includes(q);
+        const matchEstado = filtroActual === 'todos' || row.dataset.estado === filtroActual;
+        const ok = matchTexto && matchEstado;
+        row.classList.toggle('hidden', !ok);
+        if (ok) visibles++;
+      });
+      document.getElementById('conteo-resultados').textContent = 'Mostrando ' + visibles + ' de 142';
+    }
+  </script>
 
 
 

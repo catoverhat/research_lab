@@ -191,6 +191,9 @@ const phone = async (fn) => {
 // Screenshots right after a theme switch wait for the 100ms color transitions to end.
 const settled = () =>
   page.waitForFunction(() => document.getAnimations().length === 0);
+const toggle = 'button[aria-label="Cambiar entre modo claro y oscuro"]';
+const isDark = () =>
+  page.evaluate(() => document.documentElement.classList.contains("dark"));
 const text = () => page.evaluate(() => document.body.innerText);
 const waitText = (t, timeout = 15000) =>
   page.waitForFunction(
@@ -305,9 +308,36 @@ assert.equal(
   "Productos",
 );
 assert.ok(await page.$('a[href="#main"]'), "skip link to the content");
+await screenshot("products");
+await phone(() => screenshot("products-movil"));
+await page.click(toggle);
+await page.reload({ waitUntil: "networkidle0" });
+await settled();
+await screenshot("products-dark");
+await page.click(toggle);
+assert.equal(await isDark(), false);
+
+const ingredientRuns = (
+  await page.$$eval("tbody tr td:nth-child(2)", (cells) =>
+    cells.map((c) => c.innerText.trim()),
+  )
+).filter((v, i, all) => v !== all[i - 1]);
+assert.equal(
+  new Set(ingredientRuns).size,
+  ingredientRuns.length,
+  "products of one ingredient sit together",
+);
 
 step("create a product with a new ingredient");
-await openDetails("Nuevo producto");
+assert.ok(await page.$('main a[href="/products?nuevo=1#nuevo-producto"]'));
+await page.goto(`${BASE}/products?nuevo=1#nuevo-producto`, {
+  waitUntil: "networkidle0",
+});
+assert.equal(
+  await page.$eval("#nuevo-producto", (d) => d.open),
+  true,
+  "«Nuevo producto» at the top opens the form",
+);
 await fill("details form", {
   brand: "Prueba",
   name: "Azúcar smoke",
@@ -317,7 +347,7 @@ await fill("details form", {
 });
 await nav(() => clickButton("Crear producto"));
 assert.match(new URL(page.url()).pathname, /^\/products\/[0-9a-f-]{36}$/);
-await waitText("Prueba Azúcar smoke 1,000 g");
+await waitText("Prueba Azúcar smoke 1,000\u00a0g");
 
 step("duplicate product is rejected with a message");
 const productUrl = page.url();
@@ -332,8 +362,26 @@ await fill("details form", {
 await clickButton("Crear producto");
 await waitText("Ya existe un registro con esos datos.");
 
+step("find the new product without accents, filter it, open its price form");
+await page.goto(`${BASE}/products?q=azucar+SMOKE`, {
+  waitUntil: "networkidle0",
+});
+assert.equal(await page.$$eval("tbody tr", (r) => r.length), 1);
+assert.match(await text(), /Sin precio/);
+await page.select('select[name="filtro"]', "sin-precio");
+await nav(() => clickButton("Buscar"));
+assert.equal(
+  new URL(page.url()).searchParams.get("q"),
+  "azucar SMOKE",
+  "a price filter keeps the search",
+);
+assert.equal(await page.$$eval("tbody tr", (r) => r.length), 1);
+await screenshot("products-search");
+await phone(() => screenshot("products-search-movil"));
+await nav(() => page.click('tbody a[href$="#anadir-precio"]'));
+assert.equal(page.url(), `${productUrl}#anadir-precio`);
+
 step("add a price with a new supplier and source URL");
-await page.goto(productUrl, { waitUntil: "networkidle0" });
 await fill("section form", {
   price: "125.50",
   supplier: "Super Smoke",
@@ -383,6 +431,18 @@ assert.equal(
 await page.waitForSelector("section .recharts-surface", { timeout: 10000 });
 await screenshot("product-price-history");
 await phone(() => screenshot("product-price-history-movil"));
+
+step("the list filters by the age of the latest price (today's here)");
+const ageRows = async (filtro) => {
+  await page.goto(`${BASE}/products?q=azucar+smoke&filtro=${filtro}`, {
+    waitUntil: "networkidle0",
+  });
+  return page.$$eval("tbody tr", (r) => r.length);
+};
+assert.equal(await ageRows("7-dias"), 1);
+assert.equal(await ageRows("mas-30-dias"), 0);
+assert.match(await text(), /Ningún producto coincide/);
+await page.goto(productUrl, { waitUntil: "networkidle0" });
 
 step("edit product notes");
 await openDetails("Editar producto");
@@ -854,9 +914,6 @@ await screenshot("experiment-report-print");
 await page.emulateMediaType("screen");
 
 step("theme: the toggle switches to dark and the choice survives a reload");
-const toggle = 'button[aria-label="Cambiar entre modo claro y oscuro"]';
-const isDark = () =>
-  page.evaluate(() => document.documentElement.classList.contains("dark"));
 await page.click(toggle);
 await page.reload({ waitUntil: "networkidle0" });
 assert.equal(

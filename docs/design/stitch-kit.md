@@ -2,7 +2,7 @@
 
 Para rediseñar la interfaz de Research Lab con [Google Stitch](https://stitch.withgoogle.com) (fase 4b). Solo texto: no hace falta subir capturas ni datos reales. Todos los ejemplos son inventados y de temas distintos, para que el diseño sirva a cualquier investigación.
 
-**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8).
+**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8). **Ronda 4 (05/12/2026):** lista de productos, recibida, verificada y aplicada (sección 9).
 
 ## Cómo usarlo
 
@@ -335,3 +335,27 @@ Pantallas móviles, con el patrón de tarjetas de proyecto-movil:
 ```text
 No añadas formularios para crear herramientas, evaluaciones, comprobaciones ni adopciones: se registran fuera de la app. No inventes puntuaciones globales, porcentajes de confianza ni medidores: solo los recuentos de comprobaciones y la cobertura de criterios.
 ```
+
+## 9. Ronda 4: lista de productos (05/12/2026)
+
+La lista se veía mal en el móvil (el precio se partía en dos columnas) y no ayudaba a comparar. Se pidió a Stitch una versión para catálogos grandes.
+
+**Recibido**, en [`stitch/`](stitch/): `productos` (sustituye al de la ronda 1; el anterior queda en el historial de git) y `productos-movil`.
+
+**Verificado:** la misma configuración de colores que el `DESIGN.md`. Los scripts solo hacen la demostración (filtrar las filas, cambiar el modo y abrir el menú). Los recursos son los públicos de siempre: Tailwind por CDN, Google Fonts y Material Symbols.
+
+**Aplicado** (decidido por el usuario):
+- Buscador por producto, marca o ingrediente, sin distinguir acentos ni mayúsculas.
+- Filtro «Último precio», con el recuento en cada opción: «Todos», «Sin precio», «Últimos 7 días», «Últimos 30 días», «Más de 30 días» y «Más de 90 días». Stitch proponía botones con «Sin precio» y «+30 días». El usuario pidió elegir la antigüedad, y un solo selector evita combinar «Sin precio» con una antigüedad, que siempre daría una lista vacía.
+- «Ordenar»: «Ingrediente, más barato primero» (por defecto), «Nombre (A–Z)» y «Precio más reciente».
+- «Añadir precio» en cada fila: lleva al formulario de la ficha (`#anadir-precio`). En primario si el producto no tiene precio.
+- «Sin precio» en advertencia; la fecha y el proveedor, debajo del precio. Una fecha de más de 30 días va en advertencia con «(+30 días)».
+
+**No aplicado o distinto, a propósito:**
+- Cifras a la derecha y en monoespaciada: van como en las demás tablas (decidido por el usuario).
+- La tarjeta propia del móvil: la tabla usa el patrón compartido de `Table` (etiqueta y valor), como todas.
+- «Cargar 20 productos más»: se cargan todos.
+- Nombre y marca en dos líneas: el nombre del producto ya lleva la marca (`productLabel`).
+- «Menor coste/ud» entre todos los productos: el coste por unidad solo se compara dentro de un ingrediente y de una unidad (g y ml no se comparan), por eso ordena primero por ingrediente y por unidad.
+- El orden y la búsqueda se aplican con «Buscar» (un formulario sin JavaScript, como en Proyectos), no al escribir.
+- «Guardar producto»: la app dice «Crear producto». El botón «Nuevo producto» va también arriba, como en Proyectos.

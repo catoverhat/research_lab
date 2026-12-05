@@ -134,7 +134,7 @@ export default async function ProductPage({
             })}
           </Table>
         )}
-        <h3>Añadir precio</h3>
+        <h3 id="anadir-precio">Añadir precio</h3>
         <p className="muted">
           Los precios no se editan: cada observación es una fila nueva.
         </p>
