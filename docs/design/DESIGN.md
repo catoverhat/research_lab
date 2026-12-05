@@ -247,9 +247,17 @@ Clases en `src/app/globals.css`:
 - Do dar a las diferencias signo y porcentaje: `+1.5 (+25%)`, `−RD$20.89 (−19%)`.
 - Do decir «mejor» o «peor» con flecha, palabra y color a la vez, y solo cuando los datos alcanzan; si no, la diferencia va neutra en `on-surface-variant`.
 - Do poner cada estado en una insignia con su texto.
-- Don't usar el color como única señal de un estado.
+- Don't usar el color como única señal de un estado (SC 1.4.1 *Use of Color*).
 - Don't mostrar botones deshabilitados para lo que no se puede hacer: explica la regla y ofrece la acción válida (por ejemplo, crear una versión nueva).
 - Don't usar más de un color de acento por pantalla.
+
+## Accessibility
+
+Objetivo: **WCAG 2.2, nivel AA** (Recomendación del W3C, versión del 12/12/2024). Lo que cumple la 2.2 cumple también la 2.1 y la 2.0: los criterios nuevos se añaden al final de su pauta y los demás conservan su número. La única excepción es el 4.1.1 (*Parsing*), que la 2.2 retiró. Por eso un criterio se cita por número y nombre, en inglés como en la norma: SC 2.5.3 *Label in Name*.
+
+Donde este documento pide más que el mínimo AA, manda este documento: los objetivos táctiles de `44px` en el móvil son el nivel AAA (SC 2.5.5 *Target Size (Enhanced)*); el mínimo AA es de 24 px (SC 2.5.8 *Target Size (Minimum)*).
+
+Cuando el W3C publique una versión nueva como Recomendación, se revisa esta sección y se actualiza el objetivo. WCAG 3.0 sigue en borrador y cambia el modelo (requisitos en lugar de criterios numerados): adoptarla será una revisión completa, no un cambio de número.
 
 ## Motion
 

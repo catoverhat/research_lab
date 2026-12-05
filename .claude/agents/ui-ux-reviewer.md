@@ -19,7 +19,7 @@ Accesibilidad:
 - Cada control tiene una etiqueta visible (`Field`) o `aria-label`. Los botones dicen lo que hacen.
 - Los errores se anuncian (`role="alert"` o `aria-live`) y aparecen junto al campo, en lenguaje claro.
 - El foco se ve, el orden de tabulación es lógico y todo funciona con teclado. Los encabezados van en orden (`h1` → `h2` → `h3`). Las tablas usan `th`.
-- Contraste suficiente (WCAG AA). Un estado nunca se comunica solo con color. Los objetivos táctiles miden al menos 24 px.
+- Contraste suficiente (SC 1.4.3 *Contrast (Minimum)* y SC 1.4.11 *Non-text Contrast*). El objetivo de accesibilidad es el de `docs/design/DESIGN.md` («Accessibility»: WCAG 2.2, nivel AA): cita cada hallazgo de accesibilidad por su criterio (por ejemplo, SC 2.5.3 *Label in Name*). Un estado nunca se comunica solo con color (SC 1.4.1 *Use of Color*). Los objetivos táctiles miden al menos 24 px (SC 2.5.8 *Target Size (Minimum)*); el diseño pide 44 px en el móvil, y no cumplirlo es un hallazgo del diseño, no de WCAG.
 
 Formularios:
 - `required`, `type`, `min`, `step` y `autocomplete` correctos. Los valores por defecto ahorran trabajo (fecha de hoy, último proveedor).
