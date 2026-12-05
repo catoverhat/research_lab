@@ -76,7 +76,7 @@ export default async function FormulationPage({
 
   return (
     <>
-      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#recetas`, label: project.key, ariaLabel: `Proyecto ${project.key}, sección Recetas` }]}>
+      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#recetas`, label: project.key, ariaLabel: `${project.key}, sección Recetas del proyecto` }]}>
         {f.code} v{f.version}
       </Breadcrumb>
       <h1>

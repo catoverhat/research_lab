@@ -67,7 +67,7 @@ export default async function ExperimentPage({ params }: Props) {
       <Breadcrumb
         trail={[
           { href: "/", label: "Proyectos" },
-          { href: `/projects/${projectId}#experimentos`, label: r.projectKey, ariaLabel: `Proyecto ${r.projectKey}, sección Experimentos` },
+          { href: `/projects/${projectId}#experimentos`, label: r.projectKey, ariaLabel: `${r.projectKey}, sección Experimentos del proyecto` },
           { href: `/projects/${projectId}/formulations/${f.id}`, label: `${f.code} v${f.version}` },
         ]}
       >

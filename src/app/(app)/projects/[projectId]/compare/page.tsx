@@ -37,7 +37,7 @@ export default async function ComparePage({
 
   return (
     <article className="report space-y-6">
-      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#experimentos`, label: p.key, ariaLabel: `Proyecto ${p.key}, sección Experimentos` }]}>Comparar experimentos</Breadcrumb>
+      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#experimentos`, label: p.key, ariaLabel: `${p.key}, sección Experimentos del proyecto` }]}>Comparar experimentos</Breadcrumb>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <h1>Comparar experimentos</h1>
         <PrintButton />

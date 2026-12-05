@@ -52,7 +52,7 @@ export default async function EvaluationPage({ params }: Props) {
 
   return (
     <article className="report space-y-6">
-      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#evaluaciones`, label: r.projectKey, ariaLabel: `Proyecto ${r.projectKey}, sección Evaluaciones` }]}>
+      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#evaluaciones`, label: r.projectKey, ariaLabel: `${r.projectKey}, sección Evaluaciones del proyecto` }]}>
         Evaluación
       </Breadcrumb>
 

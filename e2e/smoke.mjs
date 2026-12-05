@@ -905,7 +905,7 @@ assert.match(
     "nav[aria-label='Migas de pan'] a[href$='#evaluaciones']",
     (a) => a.getAttribute("aria-label"),
   ),
-  /^Proyecto [A-Z]+-\d+, sección Evaluaciones$/,
+  /^[A-Z]+-\d+, sección Evaluaciones del proyecto$/,
   "the project crumb names the project and the section",
 );
 assert.equal(
