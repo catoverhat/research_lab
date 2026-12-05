@@ -4,6 +4,7 @@ import {
   deleteProduct,
   updateProduct,
 } from "@/core/products/actions";
+import { loadProduct } from "@/core/products/data";
 import { ProductFields } from "@/core/products/product-fields";
 import { hasTrend, priceSeries } from "@/core/products/price-series";
 import { TimeLine } from "@/shared/charts/time-line";
@@ -17,7 +18,7 @@ import {
   today,
   unitLabel,
 } from "@/shared/format";
-import { must, requireUser } from "@/shared/supabase/server";
+import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import {
   ActionForm,
@@ -39,35 +40,9 @@ export default async function ProductPage({
 }) {
   const { productId } = await params;
   const supabase = await requireUser();
-  const [product, history, extras, ingredients, suppliers] = await Promise.all([
-    supabase
-      .from("products")
-      .select(
-        "*, ingredients(name), product_prices(count), formulation_ingredients(count)",
-      )
-      .eq("id", productId)
-      .maybeSingle(),
-    supabase
-      .from("v_price_history")
-      .select(
-        "price_id, price, currency, observed_on, supplier, in_stock, unit_cost",
-      )
-      .eq("product_id", productId)
-      .order("observed_on", { ascending: false })
-      .order("created_at", { ascending: false })
-      .order("price_id"),
-    // The view has no notes or source; fetch them per price.
-    supabase
-      .from("product_prices")
-      .select("id, notes, sources(url)")
-      .eq("product_id", productId),
-    supabase.from("ingredients").select("name").order("name"),
-    supabase.from("suppliers").select("name").order("name"),
-  ]);
-  const p = must(product);
-  if (!p) notFound();
-  const prices = must(history);
-  const extrasById = new Map(must(extras).map((e) => [e.id, e]));
+  const data = await loadProduct(supabase, productId);
+  if (!data) notFound();
+  const { product: p, prices, ingredientNames, supplierNames } = data;
   const latest = prices[0];
   const series = priceSeries(prices);
 
@@ -102,36 +77,32 @@ export default async function ProductPage({
               </>
             }
           >
-            {prices.map((h) => {
-              const extra = h.price_id ? extrasById.get(h.price_id) : undefined;
-              const url = extra?.sources?.url;
-              return (
-                <Row key={h.price_id}>
-                  <RowTitle className="sm:whitespace-nowrap">
-                    {date(h.observed_on)}
-                  </RowTitle>
-                  <Cell label="Precio">
-                    {money(h.price, h.currency ?? undefined)}
-                  </Cell>
-                  <Cell label={`Por ${unitLabel(p.unit)}`}>
-                    {money(h.unit_cost, h.currency ?? undefined, 4)}
-                  </Cell>
-                  <Cell label="Proveedor">
-                    {url ? (
-                      <a href={url} target="_blank" rel="noreferrer">
-                        {text(h.supplier)}
-                      </a>
-                    ) : (
-                      text(h.supplier)
-                    )}
-                  </Cell>
-                  <Cell label="Disponible">{stock(h.in_stock)}</Cell>
-                  <Cell label="Notas" className="whitespace-pre-line">
-                    {text(extra?.notes)}
-                  </Cell>
-                </Row>
-              );
-            })}
+            {prices.map((h) => (
+              <Row key={h.price_id}>
+                <RowTitle className="sm:whitespace-nowrap">
+                  {date(h.observed_on)}
+                </RowTitle>
+                <Cell label="Precio">
+                  {money(h.price, h.currency ?? undefined)}
+                </Cell>
+                <Cell label={`Por ${unitLabel(p.unit)}`}>
+                  {money(h.unit_cost, h.currency ?? undefined, 4)}
+                </Cell>
+                <Cell label="Proveedor">
+                  {h.url ? (
+                    <a href={h.url} target="_blank" rel="noreferrer">
+                      {text(h.supplier)}
+                    </a>
+                  ) : (
+                    text(h.supplier)
+                  )}
+                </Cell>
+                <Cell label="Disponible">{stock(h.in_stock)}</Cell>
+                <Cell label="Notas" className="whitespace-pre-line">
+                  {text(h.notes)}
+                </Cell>
+              </Row>
+            ))}
           </Table>
         )}
         <h3 id="anadir-precio">Añadir precio</h3>
@@ -163,8 +134,8 @@ export default async function ProductPage({
             />
           </Field>
           <datalist id="supplier-names">
-            {must(suppliers).map((s) => (
-              <option key={s.name} value={s.name} />
+            {supplierNames.map((name) => (
+              <option key={name} value={name} />
             ))}
           </datalist>
           <Field label="Disponible" name="in_stock">
@@ -204,7 +175,7 @@ export default async function ProductPage({
           <ProductFields
             product={p}
             ingredient={p.ingredients?.name}
-            ingredientNames={must(ingredients).map((i) => i.name)}
+            ingredientNames={ingredientNames}
             locked={productInUse(p)}
           />
           <div>

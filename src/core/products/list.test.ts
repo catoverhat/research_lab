@@ -97,6 +97,12 @@ test("filters by the latest price's age; each limit belongs to «últimos»", ()
   assert.equal(oldPrice("2026-11-05", today), false);
   assert.equal(oldPrice("2026-11-04", today), true);
   assert.equal(oldPrice(null, today), false);
+  assert.deepEqual(
+    list({})
+      .shown.filter((r) => r.old)
+      .map((r) => r.label),
+    ["Munné Cocoa 453.6 g"],
+  );
 });
 
 test("each filter is counted over the search", () => {

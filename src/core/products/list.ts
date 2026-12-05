@@ -108,8 +108,8 @@ export function listProducts<T extends ListRow>(
         found.filter(match).length,
       ]),
     ) as Record<PriceFilter, number>,
-    shown: (filtro ? found.filter(matches[filtro]) : [...found]).sort(
-      orders[orden],
-    ),
+    shown: (filtro ? found.filter(matches[filtro]) : [...found])
+      .sort(orders[orden])
+      .map((r) => ({ ...r, old: oldPrice(r.price?.observed_on, today) })),
   };
 }

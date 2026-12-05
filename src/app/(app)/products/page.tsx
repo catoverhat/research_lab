@@ -1,25 +1,17 @@
 import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { createProduct } from "@/core/products/actions";
+import { loadProducts } from "@/core/products/data";
 import {
   listProducts,
-  oldPrice,
   priceFilter,
   priceFilters,
   productFilters,
   productOrder,
 } from "@/core/products/list";
 import { ProductFields } from "@/core/products/product-fields";
-import {
-  dash,
-  date,
-  money,
-  productLabel,
-  text,
-  today,
-  unitLabel,
-} from "@/shared/format";
-import { must, requireUser } from "@/shared/supabase/server";
+import { dash, date, money, text, today, unitLabel } from "@/shared/format";
+import { requireUser } from "@/shared/supabase/server";
 import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
@@ -35,31 +27,8 @@ export default async function ProductsPage({
   const params = await searchParams;
   const filters = productFilters.parse(params);
   const { q, filtro, orden } = filters;
-  const [productsResult, latest, ingredients] = await Promise.all([
-    supabase
-      .from("products")
-      .select("id, brand, name, package_size, unit, ingredients(name)")
-      .order("brand")
-      .order("name")
-      .order("package_size"),
-    supabase
-      .from("v_product_unit_cost")
-      .select("product_id, price, currency, observed_on, supplier, unit_cost"),
-    supabase.from("ingredients").select("name").order("name"),
-  ]);
-  const latestByProduct = new Map(must(latest).map((p) => [p.product_id, p]));
-  const day = today();
-  const products = must(productsResult).map((p) => {
-    const price = latestByProduct.get(p.id);
-    return {
-      ...p,
-      label: productLabel(p),
-      ingredient: p.ingredients?.name ?? null,
-      price,
-      old: oldPrice(price?.observed_on, day),
-    };
-  });
-  const { shown, found, counts } = listProducts(products, filters, day);
+  const { products, ingredientNames } = await loadProducts(supabase);
+  const { shown, found, counts } = listProducts(products, filters, today());
   const searched = q.trim() !== "";
   const filtered = searched || Boolean(filtro);
   const plural = (n: number) => `${n} ${n === 1 ? "producto" : "productos"}`;
@@ -205,9 +174,7 @@ export default async function ProductsPage({
           productos.
         </p>
         <ActionForm action={createProduct} className="form-grid">
-          <ProductFields
-            ingredientNames={must(ingredients).map((i) => i.name)}
-          />
+          <ProductFields ingredientNames={ingredientNames} />
           <div>
             <SubmitButton>Crear producto</SubmitButton>
           </div>
