@@ -85,7 +85,7 @@ export default async function ExperimentPage({ params }: Props) {
         </div>
         {/* Two equal buttons across the phone; side by side with the title on wider screens. */}
         <div className="print:hidden grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-          <Link href={compareHref} className="btn btn-secondary no-underline">
+          <Link href={compareHref} className="btn btn-secondary">
             <CompareIcon />
             Comparar
           </Link>

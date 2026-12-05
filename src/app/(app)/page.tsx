@@ -140,7 +140,7 @@ export default async function ProjectsPage({
               <Row key={p.id}>
                 <RowTitle>
                   <Link href={`/projects/${p.id}`}>
-                    <span className="mr-2 font-mono text-xs text-on-surface-variant">{p.key}</span>
+                    <span className="font-mono text-xs text-on-surface-variant">{p.key}</span>{" "}
                     {p.title}
                   </Link>
                 </RowTitle>

@@ -247,6 +247,7 @@ Clases en `src/app/globals.css`:
 - Do dar a las diferencias signo y porcentaje: `+1.5 (+25%)`, `−RD$20.89 (−19%)`.
 - Do decir «mejor» o «peor» con flecha, palabra y color a la vez, y solo cuando los datos alcanzan; si no, la diferencia va neutra en `on-surface-variant`.
 - Do poner cada estado en una insignia con su texto.
+- Do subrayar siempre los enlaces de texto (SC 1.4.1 *Use of Color*): el color solo no basta para distinguirlos del texto. No se subrayan los botones, la barra de navegación, el menú del móvil ni el logo; las migas de pan sí.
 - Don't usar el color como única señal de un estado (SC 1.4.1 *Use of Color*).
 - Don't mostrar botones deshabilitados para lo que no se puede hacer: explica la regla y ofrece la acción válida (por ejemplo, crear una versión nueva).
 - Don't usar más de un color de acento por pantalla.

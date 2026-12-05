@@ -67,7 +67,7 @@
     @apply outline-2 outline-offset-2 outline-primary;
   }
   a {
-    @apply text-primary underline-offset-2 hover:underline;
+    @apply text-primary underline underline-offset-2 hover:decoration-2;
   }
   input,
   select,
