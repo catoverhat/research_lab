@@ -70,14 +70,14 @@ Co-Authored-By: … (solo si lo escribió un agente)
   - `Refs: ALI-1` cuando el cambio afecta a los datos de un proyecto de investigación (ver [docs/nomenclature.md](docs/nomenclature.md)).
   - `BREAKING CHANGE: …`, o `!` antes de los dos puntos, si rompe algo existente: borra datos o cambia su sentido, o cambia una URL o un contrato.
   - `Co-Authored-By:` cuando lo escribe un agente.
-- **Un commit, un cambio lógico:** la migración va con sus tests, tipos y documentos; las pantallas, aparte. Cada commit pasa `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`.
+- **Un commit, un cambio lógico:** la migración va con sus tests, tipos y documentos; las pantallas, aparte. Cada commit pasa `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`. La CI (`.github/workflows/ci.yml`) lo repite en cada push a `main` y en cada PR, junto con `pnpm audit` y los tests pgTAP; la e2e sigue siendo local.
 - Lo que nunca se confirma está en «Supabase». En Windows, el mensaje va en un archivo con `git commit -F` (ver «Terminales en Windows»).
 
 ## Alcance actual
 
 Fases 3 (frontend: auth y CRUD) y 4 (experimentación y análisis: informe de experimento, comparador y gráficas) publicadas en Vercel. El rediseño visual con Stitch (4b) está publicado: el kit y su estado, en [docs/design/stitch-kit.md](docs/design/stitch-kit.md); el sistema visual, en [docs/design/DESIGN.md](docs/design/DESIGN.md); las pantallas de referencia, en `docs/design/stitch/` (no se copian a la app). **No** construyas integración con IA (fase 5) hasta que el plan lo indique. No añadas dependencias que la fase actual no necesite. Las gráficas siguen la skill de visualización de datos (`dataviz`): cárgala antes de tocar `src/shared/charts/`.
 
-Versiones: usa siempre la última versión estable de cada herramienta y dependencia (Next.js, Supabase CLI, TypeScript, pnpm…). Antes de subir una versión mayor, lee su guía oficial de migración.
+Versiones: usa siempre la última versión estable de cada herramienta y dependencia (Next.js, Supabase CLI, TypeScript, pnpm…). Antes de subir una versión mayor, lee su guía oficial de migración. Dependabot (`.github/dependabot.yml`) abre cada semana un PR con las menores y los parches, y uno aparte por cada mayor; la CI los valida.
 
 ## Frontend
 

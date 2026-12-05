@@ -1,0 +1,45 @@
+# Lo que CLAUDE.md exige a cada commit, más los tests pgTAP de la base.
+# La e2e queda fuera: necesita el stack completo, datos importados y un navegador.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    env:
+      # Solo para compilar: src/shared/supabase/config.ts falla sin ellas.
+      # El build no consulta la base (todas las páginas son dinámicas).
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      # Dependabot no da alertas con el lockfile de pnpm 12 (dos documentos YAML).
+      - run: pnpm audit --audit-level high
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      # Solo Postgres: pgTAP no necesita Auth, API ni Studio.
+      - run: pnpm exec supabase db start
+      - run: pnpm supabase:test:local

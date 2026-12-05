@@ -1,0 +1,21 @@
+# Versiones nuevas una vez por semana; la CI las valida antes de fusionar.
+version: 2
+updates:
+  - package-ecosystem: npm # también cubre pnpm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Menores y parches en un solo PR; cada mayor va aparte (CLAUDE.md: leer
+      # antes su guía de migración).
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # @types/node sigue a la versión de Node del proyecto (engines: 24.x).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
