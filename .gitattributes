@@ -1,0 +1,3 @@
+# Text files are LF in the working copy too, whatever core.autocrlf says: Biome formats with LF, and
+# a CRLF checkout (core.autocrlf=true on Windows) would make pnpm lint fail on every file git rewrites.
+* text=auto eol=lf

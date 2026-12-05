@@ -17,6 +17,8 @@ const LINTED = new Set([
   ".json",
   ".jsonc",
   ".css",
+  ".yml",
+  ".yaml",
 ]);
 
 /** The file to lint, relative to the project, or null when it is outside it or not a type Biome lints. */

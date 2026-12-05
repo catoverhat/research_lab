@@ -175,7 +175,7 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 - PowerShell 5.1 parte los argumentos con comillas de los programas nativos: un `git commit -m` de varias líneas falla. Escribe el mensaje en un archivo y usa `git commit -F <archivo>`.
 - Parar `pnpm start` matando solo el proceso de pnpm deja vivo `next start` en el puerto 3000: el siguiente `pnpm start` falla con `EADDRINUSE` y la e2e prueba la compilación anterior. Para el proceso que escucha en el 3000 (`Get-NetTCPConnection -LocalPort 3000 -State Listen`, luego `Stop-Process` con su `OwningProcess`).
 - Si el 3000 lo ocupa un `next dev` que no arrancó el agente, no lo pares. La e2e contra él agota los 30 s de una navegación (compila cada página al pedirla) y deja datos a medias. Usa `pnpm exec next start -p 3001` con `E2E_BASE_URL=http://localhost:3001`: todo pasa salvo las passkeys, porque `rp_origins` solo admite el 3000.
-- Con `core.autocrlf=true`, Git convierte a CRLF al hacer checkout. El SHA-256 de un archivo clonado no coincide con el publicado: calcúlalo sobre `git show HEAD:<ruta>`.
+- Con `core.autocrlf=true`, Git convierte a CRLF al hacer checkout. El SHA-256 de un archivo clonado no coincide con el publicado: calcúlalo sobre `git show HEAD:<ruta>`. En este repo no pasa: `.gitattributes` fuerza LF, que es lo que exige Biome.
 
 ### Linter de DESIGN.md (`@google/design.md`)
 
@@ -185,9 +185,11 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 
 - ESLint no sirve aquí: `typescript-eslint` exige TypeScript <6.1 y TypeScript 7 no trae la API de JavaScript (`require("typescript").createSourceFile` no existe). Biome no depende de TypeScript.
 - Biome también formatea: 80 columnas, 2 espacios, comillas dobles, punto y coma y comas finales, el estilo de Prettier. `pnpm format` formatea todo y `pnpm lint` (`biome check`) falla si algo no está formateado. El hook de Claude Code formatea lo que escriben los agentes. `assist` sigue desactivado: reordenaría los imports.
+- Formatea también YAML. El Markdown no (decidido por el usuario el 2026-12-04): Biome rellena las tablas para alinearlas, y los documentos son casi todo tablas que se editan a menudo, así que cada cambio de una celda saldría en el diff como la tabla entera. `pnpm-lock.yaml` queda fuera porque lo genera pnpm.
+- Los finales de línea son LF en todas partes (`.gitattributes`): con CRLF, `pnpm lint` falla en cada archivo que git reescriba.
 - En Biome 2.6, `"recommended": true` está obsoleto; se usa `"preset": "recommended"`.
 - Para un archivo suelto: `pnpm exec biome check <archivo>` (formato y lint) o `pnpm exec biome format --write <archivo>`.
-- En VS Code, el formateador de este proyecto es Biome (extensión `biomejs.biome`). Hay que fijarlo también por lenguaje (`[typescript]`, `[typescriptreact]`, `[javascript]`, `[json]`, `[jsonc]`, `[css]`), porque una configuración de usuario por lenguaje con Prettier gana a la general del proyecto. `.vscode/` es local (está en `.gitignore`).
+- En VS Code, el formateador de este proyecto es Biome (extensión `biomejs.biome`). Hay que fijarlo también por lenguaje (`[typescript]`, `[typescriptreact]`, `[javascript]`, `[json]`, `[jsonc]`, `[css]`, `[yaml]`), porque una configuración de usuario por lenguaje con Prettier gana a la general del proyecto. `.vscode/` es local (está en `.gitignore`).
 
 ### PostgreSQL
 
