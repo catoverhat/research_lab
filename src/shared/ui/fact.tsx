@@ -15,7 +15,7 @@ export function Fact({
   return (
     <div className={cx("space-y-1", wide && "md:col-span-2")}>
       <dt className={labelClass}>{name}</dt>
-      <dd className="whitespace-pre-line break-words">{children}</dd>
+      <dd className="whitespace-pre-line wrap-anywhere">{children}</dd>
     </div>
   );
 }

@@ -97,7 +97,7 @@ export default async function EvaluationPage({ params }: Props) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <p className={labelClass}>Evaluación de herramienta</p>
-            <h1 className="break-words">
+            <h1 className="wrap-anywhere">
               {tool.name}{" "}
               <span className={cx(badgeClass(e.status), "align-middle")}>
                 {label(evaluationStatus, e.status)}
@@ -314,14 +314,14 @@ export default async function EvaluationPage({ params }: Props) {
                           : "Sin determinar"}
                       </span>
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1 wrap-anywhere">
                       <p className="text-xs text-on-surface-variant">
                         {label(checkBasis, c.basis)}
                       </p>
                       <p>{c.statement}</p>
                       {c.evidence && (
                         <p>
-                          <code className="break-words font-mono text-xs text-on-surface-variant">
+                          <code className="font-mono text-xs text-on-surface-variant">
                             {c.evidence}
                           </code>
                         </p>
