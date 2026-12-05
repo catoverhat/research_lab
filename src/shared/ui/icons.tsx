@@ -15,6 +15,7 @@ import {
   Package,
   Printer,
   Save,
+  Search,
   Trash2,
   User,
   X,
@@ -49,3 +50,6 @@ export const DeleteIcon = icon(Trash2);
 export const NewVersionIcon = icon(CopyPlus);
 /** A link that opens in another tab. */
 export const ExternalLinkIcon = icon(ExternalLink);
+export const SearchIcon = icon(Search);
+/** Empties a field (the same mark as CloseIcon, another meaning). */
+export const ClearIcon = icon(X);

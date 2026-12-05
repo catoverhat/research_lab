@@ -1,4 +1,5 @@
 import { cx } from "class-variance-authority";
+import Form from "next/form";
 import Link from "next/link";
 import { createProduct } from "@/core/products/actions";
 import { loadProducts } from "@/core/products/data";
@@ -12,8 +13,10 @@ import {
 import { ProductFields } from "@/core/products/product-fields";
 import { dash, date, money, text, today, unitLabel } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
+import { FilterSelect } from "@/shared/ui/filter-select";
 import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
+import { SearchField } from "@/shared/ui/search-field";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
 export const metadata = { title: "Productos" };
@@ -37,7 +40,14 @@ export default async function ProductsPage({
     .filter(Boolean)
     .map((s) => `«${s}»`)
     .join(" y ");
-
+  const status =
+    products.length === 0
+      ? "Aún no hay productos. Crea el primero con «Nuevo producto»."
+      : shown.length === 0
+        ? `Ningún producto coincide con ${applied}`
+        : filtered
+          ? `${shown.length} de ${plural(products.length)} con ${applied}`
+          : plural(products.length);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -47,125 +57,110 @@ export default async function ProductsPage({
         </Link>
       </div>
       <search>
-        <form method="get" className="flex flex-wrap items-end gap-4">
+        {/* replace: each filter applied would otherwise be a step back in the history. */}
+        <Form
+          action="/products"
+          replace
+          scroll={false}
+          className="flex flex-wrap items-end gap-4"
+        >
           <div className="min-w-0 flex-1 sm:min-w-60">
-            <Field label="Buscar" name="q">
-              <input
-                type="search"
-                name="q"
-                defaultValue={q}
-                autoComplete="off"
-                placeholder="Producto, marca o ingrediente"
-              />
-            </Field>
+            <SearchField
+              label="Buscar"
+              placeholder="Producto, marca o ingrediente"
+              submitButton
+            />
           </div>
           <div className="w-full sm:w-52">
             <Field label="Último precio" name="filtro">
-              <select name="filtro" defaultValue={filtro ?? ""}>
+              <FilterSelect name="filtro" defaultValue={filtro ?? ""}>
                 <option value="">{`Todos (${found})`}</option>
                 {priceFilters.map((f) => (
                   <option key={f} value={f}>
                     {`${priceFilter[f]} (${counts[f]})`}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
             </Field>
           </div>
           <div className="w-full sm:w-64">
             <Field label="Ordenar" name="orden">
-              <select name="orden" defaultValue={orden}>
+              <FilterSelect name="orden" defaultValue={orden}>
                 <Options labels={productOrder} />
-              </select>
+              </FilterSelect>
             </Field>
           </div>
-          <button type="submit" className="btn w-full sm:w-auto">
-            Buscar
-          </button>
-        </form>
+        </Form>
       </search>
-      {products.length === 0 && (
-        <p className="muted">
-          Aún no hay productos. Crea el primero con «Nuevo producto».
-        </p>
-      )}
-      {products.length > 0 && shown.length === 0 && (
-        <p className="muted" role="status">
-          {`Ningún producto coincide con ${applied}. `}
-          <Link href="/products">Limpiar</Link>
-        </p>
-      )}
+      <p className="muted">
+        {/* Always in the page, so a screen reader announces each new result as the list updates. */}
+        <span role="status">{status}</span>
+        {filtered && products.length > 0 && (
+          <>
+            {" · "}
+            <Link href="/products">Limpiar</Link>
+          </>
+        )}
+      </p>
       {shown.length > 0 && (
-        <>
-          <p className="muted" role="status">
-            {filtered
-              ? `${shown.length} de ${plural(products.length)} con ${applied}`
-              : plural(products.length)}
-            {filtered && (
-              <>
-                {" · "}
-                <Link href="/products">Limpiar</Link>
-              </>
-            )}
-          </p>
-          <Table
-            head={
-              <>
-                <th>Producto</th>
-                <th>Ingrediente</th>
-                <th>Último precio</th>
-                <th>Coste por unidad</th>
-                <th>
-                  <span className="sr-only">Acciones</span>
-                </th>
-              </>
-            }
-          >
-            {shown.map((p) => (
-              <Row key={p.id}>
-                <RowTitle>
-                  <Link href={`/products/${p.id}`}>{p.label}</Link>
-                </RowTitle>
-                <Cell label="Ingrediente">{text(p.ingredient)}</Cell>
-                <Cell label="Último precio" className="tabular-nums">
-                  {p.price ? (
-                    <>
-                      {money(p.price.price, p.price.currency ?? undefined)}
-                      <span className="block text-xs text-on-surface-variant">
-                        <span className={cx(p.old && "text-warning")}>
-                          {date(p.price.observed_on)}
-                          {p.old && " (+30 días)"}
-                        </span>
-                        {p.price.supplier && ` · ${p.price.supplier}`}
+        <Table
+          head={
+            <>
+              <th>Producto</th>
+              <th>Ingrediente</th>
+              <th>Último precio</th>
+              <th>Coste por unidad</th>
+              <th>
+                <span className="sr-only">Acciones</span>
+              </th>
+            </>
+          }
+        >
+          {shown.map((p) => (
+            <Row key={p.id}>
+              <RowTitle>
+                <Link href={`/products/${p.id}`}>{p.label}</Link>
+              </RowTitle>
+              <Cell label="Ingrediente">{text(p.ingredient)}</Cell>
+              <Cell label="Último precio" className="tabular-nums">
+                {p.price ? (
+                  <>
+                    {money(p.price.price, p.price.currency ?? undefined)}
+                    <span className="block text-xs text-on-surface-variant">
+                      <span className={cx(p.old && "text-warning")}>
+                        {date(p.price.observed_on)}
+                        {p.old && " (+30 días)"}
                       </span>
-                    </>
-                  ) : (
-                    <span className="text-warning">Sin precio</span>
+                      {p.price.supplier && ` · ${p.price.supplier}`}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-warning">Sin precio</span>
+                )}
+              </Cell>
+              <Cell
+                label="Coste por unidad"
+                className="tabular-nums sm:whitespace-nowrap"
+              >
+                {p.price
+                  ? `${money(p.price.unit_cost, p.price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}`
+                  : dash}
+              </Cell>
+              <Cell>
+                {/* Straight to the price form: a price is often taken in the shop, on a phone. */}
+                <Link
+                  href={`/products/${p.id}#anadir-precio`}
+                  className={cx(
+                    "btn w-full sm:w-auto",
+                    p.price && "btn-secondary",
                   )}
-                </Cell>
-                <Cell
-                  label="Coste por unidad"
-                  className="tabular-nums sm:whitespace-nowrap"
                 >
-                  {p.price
-                    ? `${money(p.price.unit_cost, p.price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}`
-                    : dash}
-                </Cell>
-                <Cell>
-                  {/* Straight to the price form: a price is often taken in the shop, on a phone. */}
-                  <Link
-                    href={`/products/${p.id}#anadir-precio`}
-                    className={cx(
-                      "btn w-full sm:w-auto",
-                      p.price && "btn-secondary",
-                    )}
-                  >
-                    Añadir precio<span className="sr-only"> a {p.label}</span>
-                  </Link>
-                </Cell>
-              </Row>
-            ))}
-          </Table>
-        </>
+                  Añadir precio<span className="sr-only"> a {p.label}</span>
+                </Link>
+              </Cell>
+            </Row>
+          ))}
+        </Table>
       )}
       <details id="nuevo-producto" className="card" open={params.nuevo === "1"}>
         <summary>Nuevo producto</summary>

@@ -328,6 +328,66 @@ assert.equal(
   "products of one ingredient sit together",
 );
 
+step("the field's button or Enter searches; a filter applies when chosen");
+const searchBox = 'input[name="q"]';
+const allProducts = await page.$$eval("tbody tr", (r) => r.length);
+const searchInUrl = (q) =>
+  page.waitForFunction(
+    (q) => (new URL(location.href).searchParams.get("q") ?? "") === q,
+    {},
+    q,
+  );
+const rowsShown = (n) =>
+  page.waitForFunction(
+    (n) => document.querySelectorAll("tbody tr").length === n,
+    {},
+    n,
+  );
+await page.type(searchBox, "fecula");
+// Longer than the 300 ms a field without a button waits before searching.
+await new Promise((r) => setTimeout(r, 800));
+assert.equal(
+  new URL(page.url()).searchParams.get("q"),
+  null,
+  "with a search button, typing alone does not search",
+);
+await page.click('search button[aria-label="Buscar"]');
+await searchInUrl("fecula");
+await rowsShown(1);
+await page.click('button[aria-label="Borrar la búsqueda"]');
+await searchInUrl("");
+await rowsShown(allProducts);
+assert.deepEqual(
+  await page.$eval(searchBox, (e) => [e.value, e === document.activeElement]),
+  ["", true],
+  "× empties the field and leaves the focus in it",
+);
+await page.type(searchBox, "fecula");
+await page.keyboard.press("Enter");
+await searchInUrl("fecula");
+await rowsShown(1);
+await page.select('select[name="filtro"]', "sin-precio");
+await waitText("Ningún producto coincide");
+assert.equal(
+  new URL(page.url()).searchParams.get("filtro"),
+  "sin-precio",
+  "choosing a filter applies it",
+);
+// × searches again without the text but keeps the filter; then some text typed and not searched.
+await page.click('button[aria-label="Borrar la búsqueda"]');
+await searchInUrl("");
+await page.type(searchBox, "xyz");
+await page.click('main p a[href="/products"]');
+await page.waitForFunction(() => !location.search.includes("filtro"));
+await rowsShown(allProducts);
+assert.deepEqual(
+  await page.$$eval('input[name="q"], select[name="filtro"]', (els) =>
+    els.map((e) => e.value),
+  ),
+  ["", ""],
+  "«Limpiar» empties the search (even text not searched) and the filter",
+);
+
 step("create a product with a new ingredient");
 assert.ok(await page.$('main a[href="/products?nuevo=1#nuevo-producto"]'));
 await page.goto(`${BASE}/products?nuevo=1#nuevo-producto`, {
@@ -369,7 +429,9 @@ await page.goto(`${BASE}/products?q=azucar+SMOKE`, {
 assert.equal(await page.$$eval("tbody tr", (r) => r.length), 1);
 assert.match(await text(), /Sin precio/);
 await page.select('select[name="filtro"]', "sin-precio");
-await nav(() => clickButton("Buscar"));
+await page.waitForFunction(
+  () => new URL(location.href).searchParams.get("filtro") === "sin-precio",
+);
 assert.equal(
   new URL(page.url()).searchParams.get("q"),
   "azucar SMOKE",
