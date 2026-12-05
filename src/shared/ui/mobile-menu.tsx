@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { signOut } from "@/core/auth/actions";
 import {
   BoxIcon,
   CloseIcon,
@@ -21,8 +20,9 @@ import { toggleTheme } from "./theme-toggle";
  * page), on navigation, when the focus moves to something outside it (it covers the page) and on
  * Escape, which gives the focus back to the button. Sign-out leaves the page by itself: closing
  * on that click would unmount its form before it is sent.
+ * The sign-out action comes as a prop: shared cannot import from core.
  */
-export function MobileMenu() {
+export function MobileMenu({ signOut }: { signOut: () => Promise<void> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [shownFor, setShownFor] = useState(pathname);
@@ -34,6 +34,7 @@ export function MobileMenu() {
   }
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the menu from any child with focus; the div is a container, not a control.
     <div
       className="sm:hidden"
       onKeyDown={(e) => {
@@ -60,6 +61,7 @@ export function MobileMenu() {
         {open ? <CloseIcon /> : <MenuIcon />}
       </button>
       {open && (
+        // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: delegated click closes the menu when a menu link is followed; with the keyboard, Enter on a link fires its click.
         <div
           id="menu-movil"
           className="absolute inset-x-0 top-full z-20 border-b border-outline-variant bg-surface-container-low px-4 py-2"

@@ -19,7 +19,10 @@ import {
   unitLabel,
 } from "@/shared/format";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
-import { experimentStatus, isRecorded } from "../schema";
+import {
+  experimentStatus,
+  isRecorded,
+} from "@/modules/food/experiments/schema";
 import {
   attributeLabel,
   scaleName,
@@ -27,7 +30,7 @@ import {
   scaleRange,
   scoreText,
   type Scale,
-} from "../sensory";
+} from "@/modules/food/experiments/sensory";
 import {
   compositionDiff,
   delta,

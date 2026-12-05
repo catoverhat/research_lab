@@ -231,10 +231,11 @@ export default async function ExperimentPage({ params }: Props) {
             <ExperimentFields
               experiment={e}
               hypotheses={r.hypotheses}
-              references={r.otherRuns.map((run) => ({
-                id: run.experiment_id!,
-                label: runLabel(run),
-              }))}
+              references={r.otherRuns.flatMap((run) =>
+                run.experiment_id
+                  ? [{ id: run.experiment_id, label: runLabel(run) }]
+                  : [],
+              )}
               suggestion={
                 r.suggestedReference
                   ? runLabel(r.suggestedReference)

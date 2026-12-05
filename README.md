@@ -16,6 +16,8 @@ pnpm supabase:db:reset:local # recrea la base local desde las migraciones
 pnpm supabase:test:local     # tests pgTAP (RLS, vistas, bloqueo de recetas)
 pnpm supabase:types          # regenera src/shared/database/database.types.ts
 pnpm typecheck
+pnpm lint                    # Biome: formato (80 columnas), reglas de React, Next y accesibilidad, y fronteras entre carpetas
+pnpm format                  # Biome: formatea todo el repo
 pnpm test                    # tests unitarios (node --test)
 pnpm dev                     # app en http://localhost:3000
 pnpm supabase:stop

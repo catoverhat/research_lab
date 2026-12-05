@@ -49,7 +49,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </button>
               </form>
             </div>
-            <MobileMenu />
+            <MobileMenu signOut={signOut} />
           </div>
         </nav>
       </header>

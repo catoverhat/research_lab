@@ -14,7 +14,10 @@ import {
 } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
-import { deleteEvaluation, saveEvaluation } from "../actions";
+import {
+  deleteEvaluation,
+  saveEvaluation,
+} from "@/modules/food/experiments/actions";
 import {
   attributeLabel,
   byAttribute,
@@ -25,7 +28,7 @@ import {
   scaleOf,
   scalePoints,
   scoreText,
-} from "../sensory";
+} from "@/modules/food/experiments/sensory";
 import type { ExperimentReport } from "./data";
 
 /** Scores by evaluator (rows) and attribute (columns): the raw data behind the statistics. */

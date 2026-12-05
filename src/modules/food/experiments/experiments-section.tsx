@@ -4,7 +4,7 @@ import { date, label, num } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
-import { CostCell } from "../formulations/formulations-section";
+import { CostCell } from "@/modules/food/formulations/formulations-section";
 import { createExperiment } from "./actions";
 import { ExperimentFields } from "./experiment-fields";
 import { experimentStatus } from "./schema";

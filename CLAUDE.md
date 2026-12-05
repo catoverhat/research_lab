@@ -70,7 +70,7 @@ Co-Authored-By: … (solo si lo escribió un agente)
   - `Refs: ALI-1` cuando el cambio afecta a los datos de un proyecto de investigación (ver [docs/nomenclature.md](docs/nomenclature.md)).
   - `BREAKING CHANGE: …`, o `!` antes de los dos puntos, si rompe algo existente: borra datos o cambia su sentido, o cambia una URL o un contrato.
   - `Co-Authored-By:` cuando lo escribe un agente.
-- **Un commit, un cambio lógico:** la migración va con sus tests, tipos y documentos; las pantallas, aparte. Cada commit pasa `pnpm typecheck`, `pnpm test` y `pnpm build`.
+- **Un commit, un cambio lógico:** la migración va con sus tests, tipos y documentos; las pantallas, aparte. Cada commit pasa `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`.
 - Lo que nunca se confirma está en «Supabase». En Windows, el mensaje va en un archivo con `git commit -F` (ver «Terminales en Windows»).
 
 ## Alcance actual
@@ -90,9 +90,10 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 - Borrar o quitar algo se hace siempre con `DeleteButton` (`src/shared/ui/form.tsx`): obliga a escribir la pregunta de confirmación y da a todos el mismo aspecto. La única excepción son las passkeys, que se borran desde el navegador y preguntan con su propio `confirm`.
 - Las migas de pan, siempre con `Breadcrumb` (`src/shared/ui/breadcrumb.tsx`): el camino completo desde la raíz (`Proyectos` o `Productos`) y la pantalla actual. Un proyecto se nombra por su clave (`ALI-1`) cuando es un tramo anterior; en su propia página, por su título, porque la clave ya va encima. El tramo del proyecto lleva a la sección de la que viene la pantalla (`#recetas`, `#experimentos` o `#evaluaciones`), y su nombre accesible lo dice empezando por la clave (`aria-label` «ALI-1, sección Recetas del proyecto»).
 - Iconos: solo los de `src/shared/ui/icons.tsx` (lucide-react). Un icono nuevo se añade ahí, con el nombre de lo que significa en la app; nunca se importa lucide en otro sitio.
+- El linter y formateador es Biome (`biome.jsonc`): reglas de React, Next y accesibilidad, las fronteras entre carpetas (ver `docs/architecture.md`), iconos solo de `icons.tsx` y nada de `document`. Un hook de Claude Code lo pasa tras cada edición. Una excepción va con `biome-ignore` y su motivo, nunca desactivando la regla en todo el proyecto. El formato no se discute: lo pone Biome.
 - Antes de usar una API de Next.js, lee su guía en `node_modules/next/dist/docs/`: esta versión cambia APIs y convenciones (`proxy.ts` en vez de `middleware.ts`, `refresh()`, TypeScript 7 con el CLI).
 - Cada página y cada Server Action empieza con `requireUser()`. Valida con Zod en el servidor (`src/shared/forms.ts`). No uses la clave secreta en la app.
-- Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm test` y `pnpm build`. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.
+- Local: la app va en `http://localhost:3000`, no en `127.0.0.1`, porque las passkeys no aceptan una IP como RP ID. Tras cambiar el código: `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`. Si cambia una pantalla o una acción, también `pnpm test:e2e` (ver README) y, si la prueba no cubre el cambio, añádelo a `e2e/smoke.mjs`.
 - Si cambia una pantalla, ejecuta la e2e con `E2E_SCREENSHOTS=<carpeta fuera del repo>` y abre las capturas de esa pantalla (escritorio y móvil, claro y oscuro) antes de entregar. Si la e2e no la captura, añade la captura en `e2e/smoke.mjs`. Sin mirar sus capturas, una pantalla no está revisada: la e2e comprueba textos y elementos, no cómo se ve.
 - Antes de entregar cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer` con la carpeta de capturas. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
 
@@ -179,6 +180,14 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 ### Linter de DESIGN.md (`@google/design.md`)
 
 - En Windows, `pnpm dlx @google/design.md` falla con `%1 is not a valid Win32 application` y `npx` no imprime nada: el binario se llama `design.md` y Windows lo trata como un archivo Markdown. Usa el alias del mismo paquete: `pnpm --package=@google/design.md dlx designmd lint docs/design/DESIGN.md`.
+
+### Biome
+
+- ESLint no sirve aquí: `typescript-eslint` exige TypeScript <6.1 y TypeScript 7 no trae la API de JavaScript (`require("typescript").createSourceFile` no existe). Biome no depende de TypeScript.
+- Biome también formatea: 80 columnas, 2 espacios, comillas dobles, punto y coma y comas finales, el estilo de Prettier. `pnpm format` formatea todo y `pnpm lint` (`biome check`) falla si algo no está formateado. El hook de Claude Code formatea lo que escriben los agentes. `assist` sigue desactivado: reordenaría los imports.
+- En Biome 2.6, `"recommended": true` está obsoleto; se usa `"preset": "recommended"`.
+- Para un archivo suelto: `pnpm exec biome check <archivo>` (formato y lint) o `pnpm exec biome format --write <archivo>`.
+- En VS Code, el formateador de este proyecto es Biome (extensión `biomejs.biome`). Hay que fijarlo también por lenguaje (`[typescript]`, `[typescriptreact]`, `[javascript]`, `[json]`, `[jsonc]`, `[css]`), porque una configuración de usuario por lenguaje con Prettier gana a la general del proyecto. `.vscode/` es local (está en `.gitignore`).
 
 ### PostgreSQL
 

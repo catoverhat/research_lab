@@ -37,7 +37,7 @@ export function Passkeys() {
   );
 
   useEffect(() => {
-    run(async () => ({ error: null }));
+    void run(async () => ({ error: null }));
   }, [run]);
 
   return (
@@ -67,6 +67,7 @@ export function Passkeys() {
               <Cell label="Último uso">{when(p.last_used_at)}</Cell>
               <Cell className="text-right">
                 <button
+                  type="button"
                   className="btn btn-danger"
                   disabled={pending}
                   aria-label={`Borrar ${p.friendly_name || "passkey"} (creada ${when(p.created_at)})`}
@@ -88,6 +89,7 @@ export function Passkeys() {
         </Table>
       )}
       <button
+        type="button"
         className="btn"
         disabled={pending}
         onClick={() => run(() => createClient().auth.registerPasskey())}

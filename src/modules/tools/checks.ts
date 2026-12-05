@@ -1,4 +1,4 @@
-import { Constants } from "../../shared/database/database.types.ts";
+import { Constants } from "@/shared/database/database.types";
 
 /** Checks grouped by criterion, in the enum's order; a criterion without checks keeps its empty group. */
 export function groupByCriterion<T extends { criterion: string }>(checks: T[]) {

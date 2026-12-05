@@ -143,7 +143,7 @@ const phone = async (fn) => {
     assert.equal(
       overflow,
       0,
-      "no sideways scroll on a phone: " + new URL(page.url()).pathname,
+      `no sideways scroll on a phone: ${new URL(page.url()).pathname}`,
     );
     // Content wider than its own box is clipped by an ancestor without making the page scroll.
     // Scrollable boxes (overflow auto or scroll) and content inside a visually hidden box (sr-only:
@@ -180,7 +180,7 @@ const phone = async (fn) => {
     assert.deepEqual(
       clipped,
       [],
-      "no clipped content on a phone: " + new URL(page.url()).pathname,
+      `no clipped content on a phone: ${new URL(page.url()).pathname}`,
     );
     await fn();
   } finally {
@@ -1090,9 +1090,7 @@ assert.match(
   "with a search the count says how many of the total",
 );
 assert.equal(
-  await page.$eval("form[role=search] [name=q]", (i) =>
-    i.getAttribute("autocomplete"),
-  ),
+  await page.$eval("search [name=q]", (i) => i.getAttribute("autocomplete")),
   "off",
 );
 await screenshot("projects-search");
@@ -1376,7 +1374,7 @@ const relevant = problems.filter(
     ),
 );
 if (relevant.length) {
-  console.log("Browser errors:\n" + relevant.join("\n"));
+  console.log(`Browser errors:\n${relevant.join("\n")}`);
   process.exit(1);
 }
 assert.deepEqual(a11yViolations, [], "no WCAG 2.2 AA violations (axe-core)");

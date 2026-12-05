@@ -172,13 +172,13 @@ export function DotScale({
           aria-hidden="true"
         >
           <span className="inline-flex items-center gap-1.5">
-            <svg width="12" height="12">
+            <svg width="12" height="12" aria-hidden="true">
               <circle cx="6" cy="6" r="5" fill={c.series[0]} />
             </svg>
             Este experimento
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <svg width="12" height="12">
+            <svg width="12" height="12" aria-hidden="true">
               <circle
                 cx="6"
                 cy="6"

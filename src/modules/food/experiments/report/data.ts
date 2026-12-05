@@ -1,7 +1,7 @@
 import { productLabel } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
-import { isRecorded } from "../schema";
-import { scaleOf } from "../sensory";
+import { isRecorded } from "@/modules/food/experiments/schema";
+import { scaleOf } from "@/modules/food/experiments/sensory";
 import type { AttributeStats, Line } from "./compare";
 
 /** Everything the experiment report shows, in two rounds of parallel queries (the second needs the reference). */

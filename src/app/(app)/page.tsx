@@ -53,7 +53,10 @@ export default async function ProjectsPage({
     supabase
       .from("v_project_list")
       .select("id", { count: "exact", head: true })
-      .then((r) => (must(r), r.count ?? 0)),
+      .then((r) => {
+        must(r);
+        return r.count ?? 0;
+      }),
     listAreas(supabase),
     supabase
       .from("research_projects")
@@ -74,66 +77,64 @@ export default async function ProjectsPage({
           Nuevo proyecto
         </Link>
       </div>
-      <form
-        method="get"
-        role="search"
-        className="flex flex-wrap items-end gap-4"
-      >
-        <div className="min-w-0 flex-1 sm:min-w-60">
-          <Field label="Buscar" name="q">
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              autoComplete="off"
-              placeholder="Clave, título, objetivo o área"
-            />
-          </Field>
-        </div>
-        <button type="submit" className="btn sm:order-last">
-          Buscar
-        </button>
-        <details className="filters w-full" open={facets}>
-          <summary>Filtros</summary>
-          <div className="grid gap-4 pt-2 sm:contents">
-            <div className="sm:w-40">
-              <Field label="Tipo" name="tipo">
-                <select name="tipo" defaultValue={tipo ?? ""}>
-                  <option value="">Todos</option>
-                  <Options labels={projectModule} />
-                </select>
-              </Field>
-            </div>
-            <div className="sm:w-40">
-              <Field label="Estado" name="estado">
-                <select name="estado" defaultValue={estado ?? ""}>
-                  <option value="">Todos</option>
-                  <Options labels={projectStatus} />
-                </select>
-              </Field>
-            </div>
-            <div className="field sm:w-52">
-              <div className="flex items-baseline justify-between gap-2">
-                <label htmlFor="area" className="font-semibold">
-                  Área
-                </label>
-                <Link href="/?areas=1#areas" className="text-xs">
-                  Gestionar áreas
-                </Link>
-              </div>
-              <select id="area" name="area" defaultValue={area ?? ""}>
-                <option value="">Todas</option>
-                <option value="none">Sin área</option>
-                {areas.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+      <search>
+        <form method="get" className="flex flex-wrap items-end gap-4">
+          <div className="min-w-0 flex-1 sm:min-w-60">
+            <Field label="Buscar" name="q">
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                autoComplete="off"
+                placeholder="Clave, título, objetivo o área"
+              />
+            </Field>
           </div>
-        </details>
-      </form>
+          <button type="submit" className="btn sm:order-last">
+            Buscar
+          </button>
+          <details className="filters w-full" open={facets}>
+            <summary>Filtros</summary>
+            <div className="grid gap-4 pt-2 sm:contents">
+              <div className="sm:w-40">
+                <Field label="Tipo" name="tipo">
+                  <select name="tipo" defaultValue={tipo ?? ""}>
+                    <option value="">Todos</option>
+                    <Options labels={projectModule} />
+                  </select>
+                </Field>
+              </div>
+              <div className="sm:w-40">
+                <Field label="Estado" name="estado">
+                  <select name="estado" defaultValue={estado ?? ""}>
+                    <option value="">Todos</option>
+                    <Options labels={projectStatus} />
+                  </select>
+                </Field>
+              </div>
+              <div className="field sm:w-52">
+                <div className="flex items-baseline justify-between gap-2">
+                  <label htmlFor="area" className="font-semibold">
+                    Área
+                  </label>
+                  <Link href="/?areas=1#areas" className="text-xs">
+                    Gestionar áreas
+                  </Link>
+                </div>
+                <select id="area" name="area" defaultValue={area ?? ""}>
+                  <option value="">Todas</option>
+                  <option value="none">Sin área</option>
+                  {areas.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </details>
+        </form>
+      </search>
       {projects.length === 0 && filtered && (
         <p className="muted" role="status">
           Ningún proyecto coincide con{" "}

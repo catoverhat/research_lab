@@ -44,6 +44,17 @@ src/
   proxy.ts      refresca la sesión y redirige a /login
 ```
 
+### Dependencias entre carpetas
+
+| Carpeta | Puede importar de |
+|---|---|
+| `shared/` | solo `shared/` |
+| `core/<x>/` | `shared/` y él mismo, nunca otra carpeta de `core` |
+| `modules/<x>/` | `shared/`, `core/` y él mismo, nunca otro módulo |
+| `app/` | todo lo anterior |
+
+Nadie importa de `app/`. Entre carpetas se importa con el alias `@/`, no con `../../`. Lo hace cumplir Biome (`biome.jsonc`, `noRestrictedImports` por carpeta), así que **una carpeta nueva en `core/` o en `modules/` necesita su override en `biome.jsonc`**, o quedaría sin frontera.
+
 - Cada página y cada Server Action llama a `requireUser()`. El proxy no basta como control, y el RLS hace el resto.
 - Los datos van por Server Actions con el cliente del usuario, así que nunca se usa la clave secreta. Solo las passkeys usan el cliente del navegador, porque necesitan `navigator.credentials`.
 - Un campo vacío se guarda como `null`, nunca como `""` ni `0` (`src/shared/forms.ts`).

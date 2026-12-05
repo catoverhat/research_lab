@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by git blame (GitHub reads this file; locally:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs).
+
+# style: format the repo with Biome at 80 columns
+45724635bc11bb5fdf9afe36d804b70cb456bf42
