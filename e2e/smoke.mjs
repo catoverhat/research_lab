@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import axe from "axe-core";
 import puppeteer from "puppeteer-core";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";
@@ -85,18 +86,43 @@ await cdp.send("WebAuthn.addVirtualAuthenticator", {
 });
 
 const step = (name) => console.log(`- ${name}`);
-// E2E_SCREENSHOTS=<dir> saves full-page screenshots of the report, comparator and price chart.
+// Checks the screen against the accessibility target (WCAG 2.2 AA, defined in docs/design/DESIGN.md "Accessibility").
+// No axe rule is turned off. The violations are collected and the last step asserts there are none.
+const a11yViolations = [];
+const a11y = async (name) => {
+  // evaluate, not addScriptTag: the app's CSP could block an inline script.
+  if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(axe.source);
+  const { violations } = await page.evaluate(() =>
+    window.axe.run(document, {
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+      },
+    }),
+  );
+  for (const v of violations)
+    a11yViolations.push({
+      screen: name,
+      rule: v.id,
+      impact: v.impact,
+      criteria: v.tags.filter((t) => /^wcag\d{3,}$/.test(t)),
+      selectors: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+    });
+};
+// Every captured screen is checked for accessibility; E2E_SCREENSHOTS=<dir> also saves it as a full-page screenshot.
 // Desktop shots are taken at 1280px wide (a phone() shot keeps its 390px); the viewport is restored after.
 const screenshot = async (name) => {
-  if (!process.env.E2E_SCREENSHOTS) return;
   const viewport = page.viewport() ?? { width: 800, height: 600 };
   const widen = viewport.width > 500;
   if (widen) await page.setViewport({ width: 1280, height: 900 });
   try {
-    await page.screenshot({
-      path: join(process.env.E2E_SCREENSHOTS, `${name}.png`),
-      fullPage: true,
-    });
+    await a11y(name);
+    if (process.env.E2E_SCREENSHOTS) {
+      await page.screenshot({
+        path: join(process.env.E2E_SCREENSHOTS, `${name}.png`),
+        fullPage: true,
+      });
+    }
   } finally {
     if (widen) await page.setViewport(viewport);
   }
@@ -1315,6 +1341,13 @@ for (const [what, question] of [
     `deleting a ${what} asks first`,
   );
 
+// The violations are printed after the clean-up; the assertion comes last so it does not hide the browser errors.
+step("accessibility: WCAG 2.2 AA on every captured screen (axe-core)");
+for (const v of a11yViolations)
+  console.log(
+    `${v.screen} · ${v.rule} (${v.impact}) [${v.criteria.join(", ")}] · ${v.selectors.join(" | ")}`,
+  );
+
 await browser.close();
 const relevant = problems.filter(
   (p) =>
@@ -1326,4 +1359,5 @@ if (relevant.length) {
   console.log("Browser errors:\n" + relevant.join("\n"));
   process.exit(1);
 }
+assert.deepEqual(a11yViolations, [], "no WCAG 2.2 AA violations (axe-core)");
 console.log("OK");

@@ -30,7 +30,7 @@ pnpm supabase:stop
 
 ### Prueba de punta a punta
 
-`pnpm test:e2e` usa la app como una persona, en un Chrome o Edge sin ventana y con un autenticador de passkeys virtual. Prueba el login, los productos y precios, las versiones de receta, los experimentos y las passkeys, y deja los datos como estaban. La única excepción es una fuente comercial de prueba (`example.com`) por cada ejecución.
+`pnpm test:e2e` usa la app como una persona, en un Chrome o Edge sin ventana y con un autenticador de passkeys virtual. Prueba el login, los productos y precios, las versiones de receta, los experimentos y las passkeys, y deja los datos como estaban. La única excepción es una fuente comercial de prueba (`example.com`) por cada ejecución. Además analiza con axe-core cada pantalla que captura, contra el objetivo de accesibilidad de `docs/design/DESIGN.md` (WCAG 2.2, nivel AA), y falla al final si encuentra infracciones.
 
 Necesita:
 - el stack local con los datos del chocolate importados (`research/chocolate/import.mjs`), porque usa un experimento realizado;

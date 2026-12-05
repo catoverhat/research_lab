@@ -258,6 +258,8 @@ Objetivo: **WCAG 2.2, nivel AA** (Recomendación del W3C, versión del 12/12/202
 
 Donde este documento pide más que el mínimo AA, manda este documento: los objetivos táctiles de `44px` en el móvil son el nivel AAA (SC 2.5.5 *Target Size (Enhanced)*); el mínimo AA es de 24 px (SC 2.5.8 *Target Size (Minimum)*).
 
+La e2e lo comprueba con axe-core en cada pantalla que captura, en claro, oscuro y móvil. Lo que axe no puede ver (el orden del foco, cómo suena en un lector de pantalla, Voice Control) lo revisa `ui-ux-reviewer`.
+
 Cuando el W3C publique una versión nueva como Recomendación, se revisa esta sección y se actualiza el objetivo. WCAG 3.0 sigue en borrador y cambia el modelo (requisitos en lugar de criterios numerados): adoptarla será una revisión completa, no un cambio de número.
 
 ## Motion
