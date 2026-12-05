@@ -2,7 +2,7 @@ import { updateName } from "@/core/auth/actions";
 import { Passkeys } from "@/core/auth/passkeys";
 import { savedNameOf, sessionClaims } from "@/core/auth/user";
 import { requireUser } from "@/shared/supabase/server";
-import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
+import { ActionForm, Field, Input, SubmitButton } from "@/shared/ui/form";
 
 export const metadata = { title: "Cuenta" };
 
@@ -23,7 +23,7 @@ export default async function AccountPage() {
             name="name"
             hint="Se propone como evaluador al registrar una evaluación sensorial. Vacío: se usa lo que va antes de la @ de tu email."
           >
-            <input
+            <Input
               name="name"
               defaultValue={name ?? ""}
               autoComplete="name"

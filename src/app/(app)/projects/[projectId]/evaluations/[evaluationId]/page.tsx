@@ -8,7 +8,13 @@ import { requireUser } from "@/shared/supabase/server";
 import { badgeClass } from "@/shared/ui/badge";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { Fact } from "@/shared/ui/fact";
-import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
+import {
+  ActionForm,
+  Field,
+  Input,
+  Select,
+  SubmitButton,
+} from "@/shared/ui/form";
 import { ExternalLinkIcon } from "@/shared/ui/icons";
 import { labelClass } from "@/shared/ui/label";
 import { Options } from "@/shared/ui/options";
@@ -253,13 +259,13 @@ export default async function EvaluationPage({ params }: Props) {
               className="flex flex-wrap items-end gap-4"
             >
               <Field label="Decisión" name="decision">
-                <select name="decision" defaultValue={e.decision ?? ""}>
+                <Select name="decision" defaultValue={e.decision ?? ""}>
                   <option value="">Sin decidir</option>
                   <Options labels={recommendation} />
-                </select>
+                </Select>
               </Field>
               <Field label="Fecha de la decisión" name="decided_on">
-                <input
+                <Input
                   type="date"
                   name="decided_on"
                   required

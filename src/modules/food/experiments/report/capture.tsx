@@ -10,7 +10,10 @@ import {
   ChoiceField,
   DeleteButton,
   Field,
+  Input,
+  Select,
   SubmitButton,
+  Textarea,
 } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
@@ -137,7 +140,7 @@ export function EvaluationForm({
         name="evaluator"
         hint="Quien prueba y puntúa (no quien preparó la receta). Usa un código, como P1, si la cata es anónima. Si ya evaluó, sustituye su evaluación anterior."
       >
-        <input
+        <Input
           name="evaluator"
           list="evaluator-names"
           autoComplete="off"
@@ -166,7 +169,7 @@ export function EvaluationForm({
         {[1, 2].map((n) => (
           <div key={n} className="grid gap-2">
             <Field label={`Otro atributo ${n}`} name={`extra_attribute_${n}`}>
-              <input name={`extra_attribute_${n}`} autoComplete="off" />
+              <Input name={`extra_attribute_${n}`} autoComplete="off" />
             </Field>
             <ChoiceField
               label={`Ajuste del atributo ${n}`}
@@ -179,7 +182,7 @@ export function EvaluationForm({
         ))}
       </fieldset>
       <Field label="Comentario" name="comment" wide>
-        <textarea name="comment" rows={2} />
+        <Textarea name="comment" rows={2} />
       </Field>
       <div>
         <SubmitButton>Guardar evaluación</SubmitButton>
@@ -209,19 +212,19 @@ export function ConclusionForm({
         wide
         hint="Lo que muestran los resultados, en una o dos frases."
       >
-        <textarea name="statement" rows={2} required />
+        <Textarea name="statement" rows={2} required />
       </Field>
       <Field
         label="Nivel de evidencia"
         name="evidence_level"
         hint="Confirmado solo si está comprobado y es repetible."
       >
-        <select name="evidence_level" defaultValue="preliminary">
+        <Select name="evidence_level" defaultValue="preliminary">
           <Options labels={evidenceLevel} />
-        </select>
+        </Select>
       </Field>
       <Field label="Hipótesis" name="hypothesis_id">
-        <select
+        <Select
           name="hypothesis_id"
           defaultValue={r.experiment.hypothesis_id ?? ""}
         >
@@ -233,7 +236,7 @@ export function ConclusionForm({
                 : h.statement}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <div>
         <SubmitButton>Añadir conclusión</SubmitButton>
@@ -264,9 +267,9 @@ export function VerdictForm({ r }: { r: ExperimentReport }) {
       className="print:hidden flex flex-wrap items-end gap-2"
     >
       <Field label="Cambiar el veredicto de la hipótesis" name="status">
-        <select name="status" defaultValue={r.hypothesis.status}>
+        <Select name="status" defaultValue={r.hypothesis.status}>
           <Options labels={hypothesisStatus} />
-        </select>
+        </Select>
       </Field>
       <SubmitButton className="btn btn-secondary">
         Guardar veredicto

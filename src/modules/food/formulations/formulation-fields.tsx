@@ -1,6 +1,6 @@
 import { units } from "@/core/products/schema";
 import type { Tables } from "@/shared/database/database.types";
-import { Field } from "@/shared/ui/form";
+import { Field, Input, Select, Textarea } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { formulationStatus } from "./schema";
 
@@ -18,19 +18,19 @@ export function FormulationFields({
           name="code"
           hint="Por ejemplo F07. Las versiones comparten código."
         >
-          <input name="code" required />
+          <Input name="code" required />
         </Field>
       )}
       <Field label="Nombre" name="name">
-        <input name="name" defaultValue={formulation?.name ?? ""} />
+        <Input name="name" defaultValue={formulation?.name ?? ""} />
       </Field>
       <Field label="Estado" name="status">
-        <select name="status" defaultValue={formulation?.status ?? "draft"}>
+        <Select name="status" defaultValue={formulation?.status ?? "draft"}>
           <Options labels={formulationStatus} />
-        </select>
+        </Select>
       </Field>
       <Field label="Raciones por lote" name="servings">
-        <input
+        <Input
           name="servings"
           type="number"
           step="any"
@@ -39,7 +39,7 @@ export function FormulationFields({
         />
       </Field>
       <Field label="Tamaño de la ración" name="serving_size">
-        <input
+        <Input
           name="serving_size"
           type="number"
           step="any"
@@ -48,23 +48,23 @@ export function FormulationFields({
         />
       </Field>
       <Field label="Unidad de la ración" name="serving_unit">
-        <select
+        <Select
           name="serving_unit"
           defaultValue={formulation?.serving_unit ?? ""}
         >
           <option value="">—</option>
           <Options labels={units} />
-        </select>
+        </Select>
       </Field>
       <Field label="Preparación" name="instructions" wide>
-        <textarea
+        <Textarea
           name="instructions"
           rows={4}
           defaultValue={formulation?.instructions ?? ""}
         />
       </Field>
       <Field label="Notas" name="notes" wide>
-        <textarea
+        <Textarea
           name="notes"
           rows={3}
           defaultValue={formulation?.notes ?? ""}

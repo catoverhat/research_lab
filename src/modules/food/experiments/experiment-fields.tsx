@@ -1,5 +1,5 @@
 import type { Tables } from "@/shared/database/database.types";
-import { Field } from "@/shared/ui/form";
+import { Field, Input, Select, Textarea } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { experimentStatus, isRecorded, recordedStatus } from "./schema";
 
@@ -32,7 +32,7 @@ export function ExperimentFields({
     <>
       {formulations && (
         <Field label="Receta" name="formulation_id">
-          <select name="formulation_id" required defaultValue="">
+          <Select name="formulation_id" required defaultValue="">
             <option value="" disabled>
               Elige una receta
             </option>
@@ -42,11 +42,11 @@ export function ExperimentFields({
                 {f.name && ` · ${f.name}`}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       )}
       <Field label="Hipótesis que pone a prueba" name="hypothesis_id">
-        <select
+        <Select
           name="hypothesis_id"
           defaultValue={experiment?.hypothesis_id ?? ""}
         >
@@ -58,7 +58,7 @@ export function ExperimentFields({
                 : h.statement}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       {references && (
         <Field
@@ -70,7 +70,7 @@ export function ExperimentFields({
               : "El control contra el que se leen los resultados."
           }
         >
-          <select
+          <Select
             name="baseline_experiment_id"
             defaultValue={experiment?.baseline_experiment_id ?? ""}
           >
@@ -80,11 +80,11 @@ export function ExperimentFields({
                 {r.label}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       )}
       <Field label="Estado" name="status">
-        <select name="status" defaultValue={experiment?.status ?? "planned"}>
+        <Select name="status" defaultValue={experiment?.status ?? "planned"}>
           <Options
             labels={
               experiment && isRecorded(experiment.status)
@@ -92,24 +92,24 @@ export function ExperimentFields({
                 : experimentStatus
             }
           />
-        </select>
+        </Select>
       </Field>
       <Field label="Fecha de realización" name="performed_on">
-        <input
+        <Input
           name="performed_on"
           type="date"
           defaultValue={experiment?.performed_on ?? ""}
         />
       </Field>
       <Field label="Condiciones" name="conditions" wide>
-        <textarea
+        <Textarea
           name="conditions"
           rows={3}
           defaultValue={experiment?.conditions ?? ""}
         />
       </Field>
       <Field label="Observaciones" name="observations" wide>
-        <textarea
+        <Textarea
           name="observations"
           rows={4}
           defaultValue={experiment?.observations ?? ""}

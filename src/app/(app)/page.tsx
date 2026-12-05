@@ -16,6 +16,8 @@ import {
   ActionForm,
   DeleteButton,
   Field,
+  Input,
+  Select,
   SubmitButton,
 } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
@@ -81,7 +83,7 @@ export default async function ProjectsPage({
         <form method="get" className="flex flex-wrap items-end gap-4">
           <div className="min-w-0 flex-1 sm:min-w-60">
             <Field label="Buscar" name="q">
-              <input
+              <Input
                 type="search"
                 name="q"
                 defaultValue={q}
@@ -98,18 +100,18 @@ export default async function ProjectsPage({
             <div className="grid gap-4 pt-2 sm:contents">
               <div className="sm:w-40">
                 <Field label="Tipo" name="tipo">
-                  <select name="tipo" defaultValue={tipo ?? ""}>
+                  <Select name="tipo" defaultValue={tipo ?? ""}>
                     <option value="">Todos</option>
                     <Options labels={projectModule} />
-                  </select>
+                  </Select>
                 </Field>
               </div>
               <div className="sm:w-40">
                 <Field label="Estado" name="estado">
-                  <select name="estado" defaultValue={estado ?? ""}>
+                  <Select name="estado" defaultValue={estado ?? ""}>
                     <option value="">Todos</option>
                     <Options labels={projectStatus} />
-                  </select>
+                  </Select>
                 </Field>
               </div>
               <div className="field sm:w-52">
@@ -265,10 +267,10 @@ export default async function ProjectsPage({
             name="name"
             hint="Nómbrala por lo que se estudia, no por el lugar."
           >
-            <input name="name" required />
+            <Input name="name" required />
           </Field>
           <Field label="Notas" name="notes">
-            <input name="notes" />
+            <Input name="notes" />
           </Field>
           <div>
             <SubmitButton>Crear área</SubmitButton>

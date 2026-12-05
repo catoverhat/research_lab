@@ -1,6 +1,6 @@
 import type { Tables } from "@/shared/database/database.types";
 import { num, unitLabel } from "@/shared/format";
-import { Field } from "@/shared/ui/form";
+import { Field, Input, Select, Textarea } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { units } from "./schema";
 
@@ -19,10 +19,10 @@ export function ProductFields({
   return (
     <>
       <Field label="Marca" name="brand">
-        <input name="brand" defaultValue={product?.brand ?? ""} />
+        <Input name="brand" defaultValue={product?.brand ?? ""} />
       </Field>
       <Field label="Nombre" name="name">
-        <input name="name" required defaultValue={product?.name} />
+        <Input name="name" required defaultValue={product?.name} />
       </Field>
       {locked && product ? (
         <p className="muted sm:col-span-full">
@@ -43,7 +43,7 @@ export function ProductFields({
             name="package_size"
             hint="En la unidad de abajo. Las recetas usan esta unidad."
           >
-            <input
+            <Input
               name="package_size"
               type="number"
               step="any"
@@ -53,9 +53,9 @@ export function ProductFields({
             />
           </Field>
           <Field label="Unidad" name="unit">
-            <select name="unit" defaultValue={product?.unit ?? "g"}>
+            <Select name="unit" defaultValue={product?.unit ?? "g"}>
               <Options labels={units} />
-            </select>
+            </Select>
           </Field>
         </>
       )}
@@ -64,7 +64,7 @@ export function ProductFields({
         name="ingredient"
         hint="Escribe uno nuevo o elige uno existente."
       >
-        <input
+        <Input
           name="ingredient"
           list="ingredient-names"
           autoComplete="off"
@@ -77,10 +77,10 @@ export function ProductFields({
         ))}
       </datalist>
       <Field label="Código de barras" name="barcode">
-        <input name="barcode" defaultValue={product?.barcode ?? ""} />
+        <Input name="barcode" defaultValue={product?.barcode ?? ""} />
       </Field>
       <Field label="Notas" name="notes" wide>
-        <textarea name="notes" rows={3} defaultValue={product?.notes ?? ""} />
+        <Textarea name="notes" rows={3} defaultValue={product?.notes ?? ""} />
       </Field>
     </>
   );

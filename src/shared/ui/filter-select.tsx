@@ -3,6 +3,7 @@
 // user, 2026-12-05). With the keyboard on a closed select each arrow is a choice: the list follows it and
 // the status line announces the count; the focus stays on the select.
 import { type ComponentProps, useEffect, useRef } from "react";
+import { Select } from "@/shared/ui/form";
 
 export function FilterSelect({
   defaultValue,
@@ -17,7 +18,7 @@ export function FilterSelect({
       select.current.value = String(defaultValue ?? "");
   }, [defaultValue]);
   return (
-    <select
+    <Select
       {...props}
       ref={select}
       defaultValue={defaultValue}

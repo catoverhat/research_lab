@@ -5,23 +5,25 @@
 // user, 2026-12-05). Without JavaScript it is a plain search input: Enter still submits.
 import { cx } from "class-variance-authority";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Field, type FieldName, Input } from "@/shared/ui/form";
 import { ClearIcon, SearchIcon } from "@/shared/ui/icons";
 
 const typingPause = 300; // ms after the last key
 
-type SearchFieldProps = Readonly<{
-  label?: string;
-  placeholder?: string;
-  submitButton?: boolean;
-}>;
+type SearchFieldProps = Readonly<
+  FieldName & {
+    placeholder?: string;
+    /** A search button inside the field, at its right edge. Typing alone then does not search. */
+    submitButton?: boolean;
+  }
+>;
 
 export function SearchField({
-  label,
   placeholder,
   submitButton = false,
+  ...name
 }: SearchFieldProps) {
-  const id = useId();
   const searchParams = useSearchParams();
   const initial = searchParams.get("q") ?? "";
   const input = useRef<HTMLInputElement>(null);
@@ -67,20 +69,14 @@ export function SearchField({
   };
 
   return (
-    <div className="field">
-      {label && (
-        <label htmlFor={id} className="font-semibold">
-          {label}
-        </label>
-      )}
+    <Field name="q" {...name}>
       <div className="relative">
         {/* With the search button, its magnifier is the only one. */}
         {!submitButton && (
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-on-surface-variant" />
         )}
-        <input
+        <Input
           ref={input}
-          id={id}
           type="search"
           name="q"
           defaultValue={initial}
@@ -139,6 +135,6 @@ export function SearchField({
           </button>
         )}
       </div>
-    </div>
+    </Field>
   );
 }

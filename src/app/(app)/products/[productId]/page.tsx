@@ -24,7 +24,10 @@ import {
   ActionForm,
   DeleteButton,
   Field,
+  Input,
+  Select,
   SubmitButton,
+  Textarea,
 } from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
@@ -115,10 +118,10 @@ export default async function ProductPage({
           resetOnSuccess
         >
           <Field label="Precio (RD$)" name="price">
-            <input name="price" type="number" step="0.01" min="0" required />
+            <Input name="price" type="number" step="0.01" min="0" required />
           </Field>
           <Field label="Fecha" name="observed_on">
-            <input
+            <Input
               name="observed_on"
               type="date"
               required
@@ -126,7 +129,7 @@ export default async function ProductPage({
             />
           </Field>
           <Field label="Proveedor" name="supplier">
-            <input
+            <Input
               name="supplier"
               list="supplier-names"
               autoComplete="off"
@@ -139,18 +142,18 @@ export default async function ProductPage({
             ))}
           </datalist>
           <Field label="Disponible" name="in_stock">
-            <select name="in_stock" defaultValue="">
+            <Select name="in_stock" defaultValue="">
               <option value="">No consta</option>
               <option value="true">Sí</option>
               <option value="false">No</option>
-            </select>
+            </Select>
           </Field>
           <Field
             label="URL donde se vio"
             name="source_url"
             hint="Se guarda como fuente comercial."
           >
-            <input name="source_url" type="url" />
+            <Input name="source_url" type="url" />
           </Field>
           <Field
             label="Notas"
@@ -158,7 +161,7 @@ export default async function ProductPage({
             wide
             hint="Por ejemplo: Precio especial RD$ 200 (habitual arriba)."
           >
-            <textarea name="notes" rows={2} />
+            <Textarea name="notes" rows={2} />
           </Field>
           <div>
             <SubmitButton>Añadir precio</SubmitButton>

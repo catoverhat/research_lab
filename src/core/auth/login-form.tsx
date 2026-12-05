@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/shared/supabase/browser";
-import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
+import { ActionForm, Field, Input, SubmitButton } from "@/shared/ui/form";
 import { signIn } from "./actions";
 import { authMessage } from "./messages";
 
@@ -97,7 +97,7 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
       />
       <ActionForm action={signIn} onState={resetWidget} className="space-y-3">
         <Field label="Email" name="email">
-          <input
+          <Input
             name="email"
             type="email"
             autoComplete="username"
@@ -106,7 +106,7 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
           />
         </Field>
         <Field label="Contraseña" name="password">
-          <input
+          <Input
             name="password"
             type="password"
             autoComplete="current-password"

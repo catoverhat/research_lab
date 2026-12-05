@@ -2,9 +2,8 @@
 
 import { cx } from "class-variance-authority";
 import {
-  cloneElement,
+  type ComponentProps,
   createContext,
-  isValidElement,
   startTransition,
   useActionState,
   useContext,
@@ -83,44 +82,64 @@ export function ActionForm({
   );
 }
 
+/**
+ * How a field is named: by its visible label or, when the design shows none, by an aria-label
+ * (a placeholder is not a name). One of the two, never both (decided by the user, 2026-12-05).
+ */
+export type FieldName =
+  | { label: string; "aria-label"?: never }
+  | { label?: never; "aria-label": string };
+
+// What a control takes from its Field. Context, not cloneElement: a control that a server component
+// passes in can reach the Field still unresolved, and a clone would then miss it (no id on the server).
+const FieldControl = createContext<
+  | {
+      id: string;
+      describedBy?: string;
+      invalid?: true;
+      ariaLabel?: string;
+    }
+  | undefined
+>(undefined);
+
 export function Field({
   label,
+  "aria-label": ariaLabel,
   name,
   hint,
   wide,
   children,
-}: {
-  label: string;
+}: FieldName & {
   name: string;
   hint?: ReactNode;
   /** Spans the whole form grid (textareas). */
   wide?: boolean;
-  /** One control (input, select or textarea): it gets aria-invalid and points to its error. */
+  /** One control: Input, Select or Textarea (below), which takes its id, description and errors from here. */
   children: ReactNode;
 }) {
   const errors = useContext(FieldErrors)?.[name];
   const id = useId();
   // The label names the control; hint and error describe it (outside the label, so they are read once).
-  const own = isValidElement<Record<string, unknown>>(children)
-    ? children.props["aria-describedby"]
-    : undefined;
   const describedBy =
-    [own, hint && `${id}-hint`, errors && `${id}-error`]
-      .filter(Boolean)
-      .join(" ") || undefined;
-  const control = isValidElement<Record<string, unknown>>(children)
-    ? cloneElement(children, {
-        id,
-        "aria-describedby": describedBy,
-        "aria-invalid": errors ? true : undefined,
-      })
-    : children;
+    [hint && `${id}-hint`, errors && `${id}-error`].filter(Boolean).join(" ") ||
+    undefined;
   return (
     <div className={wide ? "field sm:col-span-full" : "field"}>
-      <label htmlFor={id} className="font-semibold">
-        {label}
-      </label>
-      {control}
+      {label && (
+        <label htmlFor={id} className="font-semibold">
+          {label}
+        </label>
+      )}
+      <FieldControl
+        value={{
+          id,
+          describedBy,
+          invalid: errors ? true : undefined,
+          ariaLabel,
+        }}
+      >
+        {children}
+      </FieldControl>
       {hint && (
         <small id={`${id}-hint`} className="muted">
           {hint}
@@ -133,6 +152,36 @@ export function Field({
       )}
     </div>
   );
+}
+
+/** A control's own props plus what its Field gives it; outside a Field, its own props only. */
+function useFieldProps<
+  P extends { "aria-describedby"?: string; "aria-label"?: string },
+>(props: P) {
+  const field = useContext(FieldControl);
+  if (!field) return props;
+  return {
+    ...props,
+    // The Field's id wins over the control's own: its label points to it.
+    id: field.id,
+    "aria-describedby":
+      [props["aria-describedby"], field.describedBy]
+        .filter(Boolean)
+        .join(" ") || undefined,
+    "aria-invalid": field.invalid,
+    "aria-label": props["aria-label"] ?? field.ariaLabel,
+  };
+}
+
+/** The controls a Field holds. */
+export function Input(props: ComponentProps<"input">) {
+  return <input {...useFieldProps(props)} />;
+}
+export function Select(props: ComponentProps<"select">) {
+  return <select {...useFieldProps(props)} />;
+}
+export function Textarea(props: ComponentProps<"textarea">) {
+  return <textarea {...useFieldProps(props)} />;
 }
 
 /**

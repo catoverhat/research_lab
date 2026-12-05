@@ -9,7 +9,10 @@ import {
   ActionForm,
   DeleteButton,
   Field,
+  Input,
+  Select,
   SubmitButton,
+  Textarea,
 } from "@/shared/ui/form";
 import { LockIcon, NewVersionIcon, SaveIcon } from "@/shared/ui/icons";
 import { labelClass } from "@/shared/ui/label";
@@ -281,7 +284,7 @@ export default async function FormulationPage({
             resetOnSuccess
           >
             <Field label="Producto" name="product_id">
-              <select name="product_id" required defaultValue="">
+              <Select name="product_id" required defaultValue="">
                 <option value="" disabled>
                   Elige un producto
                 </option>
@@ -290,14 +293,14 @@ export default async function FormulationPage({
                     {productLabel(p)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field
               label="Cantidad"
               name="quantity"
               hint="En la unidad del producto (g, ml o ud.)."
             >
-              <input
+              <Input
                 name="quantity"
                 type="number"
                 step="any"
@@ -306,7 +309,7 @@ export default async function FormulationPage({
               />
             </Field>
             <Field label="Notas" name="notes" wide>
-              <textarea name="notes" rows={1} />
+              <Textarea name="notes" rows={1} />
             </Field>
             <div>
               <SubmitButton>Añadir ingrediente</SubmitButton>
