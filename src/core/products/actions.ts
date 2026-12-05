@@ -20,7 +20,10 @@ async function ingredientId(supabase: Client, name: string | null) {
   return { id: data?.id ?? null, error };
 }
 
-export async function createProduct(_: FormState, formData: FormData): Promise<FormState> {
+export async function createProduct(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(productSchema, formData);
   if (state) return state;
@@ -39,7 +42,11 @@ export async function createProduct(_: FormState, formData: FormData): Promise<F
 }
 
 // The database keeps the size and unit of a product in use (trigger lock_used_product_presentation).
-export async function updateProduct(id: string, _: FormState, formData: FormData): Promise<FormState> {
+export async function updateProduct(
+  id: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(productSchema, formData);
   if (state) return state;
@@ -66,7 +73,11 @@ export async function deleteProduct(id: string): Promise<FormState> {
 
 // Prices are append-only: there is no update or delete action on purpose.
 // add_product_price stores the price, its supplier and its source in one transaction.
-export async function addPrice(productId: string, _: FormState, formData: FormData): Promise<FormState> {
+export async function addPrice(
+  productId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(priceSchema, formData);
   if (state) return state;

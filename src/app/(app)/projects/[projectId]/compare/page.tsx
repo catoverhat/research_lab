@@ -18,10 +18,16 @@ export default async function ComparePage({
 }) {
   const [{ projectId }, { e }] = await Promise.all([params, searchParams]);
   // The URL is outside input: keep only valid ids, and a sane number of them.
-  const selected = [...new Set([e ?? []].flat())].filter((id) => z.guid().safeParse(id).success).slice(0, 12);
+  const selected = [...new Set([e ?? []].flat())]
+    .filter((id) => z.guid().safeParse(id).success)
+    .slice(0, 12);
   const supabase = await requireUser();
   const [project, runsRes] = await Promise.all([
-    supabase.from("research_projects").select("id, key").eq("id", projectId).maybeSingle(),
+    supabase
+      .from("research_projects")
+      .select("id, key")
+      .eq("id", projectId)
+      .maybeSingle(),
     supabase
       .from("v_experiment_summary")
       .select("*")
@@ -33,11 +39,24 @@ export default async function ComparePage({
   if (!p) notFound();
   const runs = must(runsRes);
   // In the order chosen; an id from another project is simply not found here.
-  const chosen = selected.flatMap((id) => runs.filter((r) => r.experiment_id === id));
+  const chosen = selected.flatMap((id) =>
+    runs.filter((r) => r.experiment_id === id),
+  );
 
   return (
     <article className="report space-y-6">
-      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#experimentos`, label: p.key, ariaLabel: `${p.key}, sección Experimentos del proyecto` }]}>Comparar experimentos</Breadcrumb>
+      <Breadcrumb
+        trail={[
+          { href: "/", label: "Proyectos" },
+          {
+            href: `/projects/${projectId}#experimentos`,
+            label: p.key,
+            ariaLabel: `${p.key}, sección Experimentos del proyecto`,
+          },
+        ]}
+      >
+        Comparar experimentos
+      </Breadcrumb>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <h1>Comparar experimentos</h1>
         <PrintButton />
@@ -45,16 +64,23 @@ export default async function ComparePage({
 
       {runs.length < 2 ? (
         <p className="muted">
-          {runs.length === 0 ? "Este proyecto no tiene experimentos todavía" : "Este proyecto tiene un solo experimento"}: hacen falta
-          dos para comparar.
+          {runs.length === 0
+            ? "Este proyecto no tiene experimentos todavía"
+            : "Este proyecto tiene un solo experimento"}
+          : hacen falta dos para comparar.
         </p>
       ) : (
         // A GET form: the selection lives in the URL, so a comparison can be bookmarked or shared.
         <form className="card print:hidden space-y-3">
           <fieldset className="grid gap-1 sm:grid-cols-2">
-            <legend className="mb-2 text-sm font-semibold">Experimentos (elige dos o más; en la gráfica, hasta cuatro)</legend>
+            <legend className="mb-2 text-sm font-semibold">
+              Experimentos (elige dos o más; en la gráfica, hasta cuatro)
+            </legend>
             {runs.map((r) => (
-              <label key={r.experiment_id} className="flex min-h-11 items-center gap-2 text-sm">
+              <label
+                key={r.experiment_id}
+                className="flex min-h-11 items-center gap-2 text-sm"
+              >
                 <input
                   type="checkbox"
                   name="e"
@@ -62,7 +88,8 @@ export default async function ComparePage({
                   defaultChecked={selected.includes(r.experiment_id)}
                   className="w-auto"
                 />
-                {r.code} v{r.version} · {date(r.performed_on, "sin fecha")} · {label(experimentStatus, r.status)}
+                {r.code} v{r.version} · {date(r.performed_on, "sin fecha")} ·{" "}
+                {label(experimentStatus, r.status)}
               </label>
             ))}
           </fieldset>
@@ -75,7 +102,9 @@ export default async function ComparePage({
       {chosen.length >= 2 ? (
         <Comparison supabase={supabase} projectId={projectId} runs={chosen} />
       ) : (
-        runs.length >= 2 && <p className="muted">Elige al menos dos experimentos.</p>
+        runs.length >= 2 && (
+          <p className="muted">Elige al menos dos experimentos.</p>
+        )
       )}
     </article>
   );

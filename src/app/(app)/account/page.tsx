@@ -23,7 +23,12 @@ export default async function AccountPage() {
             name="name"
             hint="Se propone como evaluador al registrar una evaluación sensorial. Vacío: se usa lo que va antes de la @ de tu email."
           >
-            <input name="name" defaultValue={name ?? ""} autoComplete="name" maxLength={80} />
+            <input
+              name="name"
+              defaultValue={name ?? ""}
+              autoComplete="name"
+              maxLength={80}
+            />
           </Field>
           <div>
             <SubmitButton>Guardar nombre</SubmitButton>
@@ -32,7 +37,10 @@ export default async function AccountPage() {
       </section>
       <section className="card">
         <h2>Passkeys</h2>
-        <p className="muted">Entra con la huella, la cara o una llave de seguridad en vez de la contraseña.</p>
+        <p className="muted">
+          Entra con la huella, la cara o una llave de seguridad en vez de la
+          contraseña.
+        </p>
         <Passkeys />
       </section>
     </>

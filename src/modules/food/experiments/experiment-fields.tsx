@@ -3,7 +3,12 @@ import { Field } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { experimentStatus, isRecorded, recordedStatus } from "./schema";
 
-type Formulation = { id: string; code: string; version: number; name: string | null };
+type Formulation = {
+  id: string;
+  code: string;
+  version: number;
+  name: string | null;
+};
 type Hypothesis = { id: string; statement: string };
 
 /**
@@ -41,11 +46,16 @@ export function ExperimentFields({
         </Field>
       )}
       <Field label="Hipótesis que pone a prueba" name="hypothesis_id">
-        <select name="hypothesis_id" defaultValue={experiment?.hypothesis_id ?? ""}>
+        <select
+          name="hypothesis_id"
+          defaultValue={experiment?.hypothesis_id ?? ""}
+        >
           <option value="">Ninguna</option>
           {hypotheses.map((h) => (
             <option key={h.id} value={h.id}>
-              {h.statement.length > 90 ? `${h.statement.slice(0, 90)}…` : h.statement}
+              {h.statement.length > 90
+                ? `${h.statement.slice(0, 90)}…`
+                : h.statement}
             </option>
           ))}
         </select>
@@ -54,9 +64,16 @@ export function ExperimentFields({
         <Field
           label="Comparar con (referencia)"
           name="baseline_experiment_id"
-          hint={suggestion ? `Sugerencia: ${suggestion}.` : "El control contra el que se leen los resultados."}
+          hint={
+            suggestion
+              ? `Sugerencia: ${suggestion}.`
+              : "El control contra el que se leen los resultados."
+          }
         >
-          <select name="baseline_experiment_id" defaultValue={experiment?.baseline_experiment_id ?? ""}>
+          <select
+            name="baseline_experiment_id"
+            defaultValue={experiment?.baseline_experiment_id ?? ""}
+          >
             <option value="">Sin referencia</option>
             {references.map((r) => (
               <option key={r.id} value={r.id}>
@@ -68,17 +85,35 @@ export function ExperimentFields({
       )}
       <Field label="Estado" name="status">
         <select name="status" defaultValue={experiment?.status ?? "planned"}>
-          <Options labels={experiment && isRecorded(experiment.status) ? recordedStatus : experimentStatus} />
+          <Options
+            labels={
+              experiment && isRecorded(experiment.status)
+                ? recordedStatus
+                : experimentStatus
+            }
+          />
         </select>
       </Field>
       <Field label="Fecha de realización" name="performed_on">
-        <input name="performed_on" type="date" defaultValue={experiment?.performed_on ?? ""} />
+        <input
+          name="performed_on"
+          type="date"
+          defaultValue={experiment?.performed_on ?? ""}
+        />
       </Field>
       <Field label="Condiciones" name="conditions" wide>
-        <textarea name="conditions" rows={3} defaultValue={experiment?.conditions ?? ""} />
+        <textarea
+          name="conditions"
+          rows={3}
+          defaultValue={experiment?.conditions ?? ""}
+        />
       </Field>
       <Field label="Observaciones" name="observations" wide>
-        <textarea name="observations" rows={4} defaultValue={experiment?.observations ?? ""} />
+        <textarea
+          name="observations"
+          rows={4}
+          defaultValue={experiment?.observations ?? ""}
+        />
       </Field>
     </>
   );

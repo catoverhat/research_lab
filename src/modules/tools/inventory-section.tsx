@@ -16,7 +16,10 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
   return (
     <section id="inventario" className="card">
       <h2>Inventario</h2>
-      <p className="muted">Lo que usas hoy y dónde, en todos tus repositorios y de forma global. No es una copia de package.json.</p>
+      <p className="muted">
+        Lo que usas hoy y dónde, en todos tus repositorios y de forma global. No
+        es una copia de package.json.
+      </p>
       {inventory.length === 0 ? (
         <p className="muted">Aún no hay herramientas en uso.</p>
       ) : (
@@ -34,12 +37,30 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
         >
           {inventory.map((a) => (
             <Row key={a.adoption_id}>
-              <RowTitle className="sm:whitespace-nowrap">{a.tool_name}</RowTitle>
+              <RowTitle className="sm:whitespace-nowrap">
+                {a.tool_name}
+              </RowTitle>
               <Cell label="Tipo">{label(toolKind, a.tool_kind)}</Cell>
               <Cell label="Ámbito">{a.workspace_name ?? "Global"}</Cell>
               <Cell label="Uso">{label(adoptionExtent, a.extent)}</Cell>
-              <Cell label="Versión">{a.version ? <code className="inline-block max-w-56 break-all font-mono text-xs">{a.version}</code> : "—"}</Cell>
-              <Cell label="Desde">{a.adopted_on ? <span className="font-mono text-xs tabular-nums">{date(a.adopted_on)}</span> : "—"}</Cell>
+              <Cell label="Versión">
+                {a.version ? (
+                  <code className="inline-block max-w-56 break-all font-mono text-xs">
+                    {a.version}
+                  </code>
+                ) : (
+                  "—"
+                )}
+              </Cell>
+              <Cell label="Desde">
+                {a.adopted_on ? (
+                  <span className="font-mono text-xs tabular-nums">
+                    {date(a.adopted_on)}
+                  </span>
+                ) : (
+                  "—"
+                )}
+              </Cell>
             </Row>
           ))}
         </Table>

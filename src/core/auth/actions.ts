@@ -14,7 +14,10 @@ const signInSchema = z.object({
   "cf-turnstile-response": z.string().default(""),
 });
 
-export async function signIn(_: FormState, formData: FormData): Promise<FormState> {
+export async function signIn(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const { data, state } = parseForm(signInSchema, formData);
   if (state) return state;
 
@@ -30,21 +33,31 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
 
 // Blank clears the name (the email is used instead).
 const nameSchema = z.object({
-  name: z.string().trim().max(80, "Máximo 80 caracteres").transform((v) => v || null),
+  name: z
+    .string()
+    .trim()
+    .max(80, "Máximo 80 caracteres")
+    .transform((v) => v || null),
 });
 
 // A display name only (user_metadata is editable by the user): never used to grant access.
-export async function updateName(_: FormState, formData: FormData): Promise<FormState> {
+export async function updateName(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(nameSchema, formData);
   if (state) return state;
 
-  const { error } = await supabase.auth.updateUser({ data: { name: data.name } });
+  const { error } = await supabase.auth.updateUser({
+    data: { name: data.name },
+  });
   if (error) return { error: authMessage(error) };
   // The name travels in the session token: a fresh one lets every page see it now.
   const refreshed = await supabase.auth.refreshSession();
   refresh();
-  if (refreshed.error) return { error: "Se guardó el nombre, pero aparecerá al volver a entrar." };
+  if (refreshed.error)
+    return { error: "Se guardó el nombre, pero aparecerá al volver a entrar." };
   return { ok: true };
 }
 

@@ -12,7 +12,8 @@ export async function createClient() {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {
         try {
-          for (const { name, value, options } of cookiesToSet) cookieStore.set(name, value, options);
+          for (const { name, value, options } of cookiesToSet)
+            cookieStore.set(name, value, options);
         } catch {
           // Server Components cannot write cookies; the proxy refreshes the session.
         }
@@ -24,7 +25,9 @@ export async function createClient() {
 export type Client = Awaited<ReturnType<typeof createClient>>;
 
 /** Data of a query, or its error thrown to the error page. */
-export function must<R extends { data: unknown; error: PostgrestError | null }>(result: R) {
+export function must<R extends { data: unknown; error: PostgrestError | null }>(
+  result: R,
+) {
   if (result.error) throw result.error;
   return result.data as Extract<R, { error: null }>["data"];
 }

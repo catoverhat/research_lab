@@ -63,7 +63,15 @@
   h3 {
     @apply text-lg leading-6 font-semibold;
   }
-  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  :where(
+    a,
+    button,
+    summary,
+    input,
+    select,
+    textarea,
+    [tabindex]
+  ):focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
   }
   a {
@@ -200,7 +208,9 @@
   .btn,
   .nav-link,
   summary {
-    transition: background-color 100ms ease-out, opacity 100ms ease-out;
+    transition:
+      background-color 100ms ease-out,
+      opacity 100ms ease-out;
   }
 }
 

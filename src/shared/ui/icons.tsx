@@ -23,7 +23,13 @@ import {
 
 const icon = (Icon: LucideIcon) =>
   function AppIcon({ className }: { className?: string }) {
-    return <Icon size={20} aria-hidden="true" className={cx("shrink-0", className)} />;
+    return (
+      <Icon
+        size={20}
+        aria-hidden="true"
+        className={cx("shrink-0", className)}
+      />
+    );
   };
 
 export const FlaskIcon = icon(FlaskConical);

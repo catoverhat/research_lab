@@ -27,8 +27,13 @@ export const projectFilters = z.object({
   q: z.string().max(200).catch(""),
   tipo: oneOf(projectModule).optional().catch(undefined),
   estado: oneOf(projectStatus).optional().catch(undefined),
-  area: z.union([z.literal("none"), z.guid()]).optional().catch(undefined),
+  area: z
+    .union([z.literal("none"), z.guid()])
+    .optional()
+    .catch(undefined),
 });
 
 // The type is chosen when the project is created and does not change afterwards.
-export const newProjectSchema = projectSchema.extend({ module: oneOf(projectModule) });
+export const newProjectSchema = projectSchema.extend({
+  module: oneOf(projectModule),
+});

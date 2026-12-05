@@ -28,7 +28,9 @@ export function Table({
   return (
     <div className="sm:overflow-x-auto sm:rounded-md sm:border sm:border-outline-variant print:border-outline">
       <table className={cx("max-sm:block", className)}>
-        {caption && <caption className="max-sm:block sm:px-3 sm:pt-2">{caption}</caption>}
+        {caption && (
+          <caption className="max-sm:block sm:px-3 sm:pt-2">{caption}</caption>
+        )}
         <thead className="max-sm:sr-only">
           <tr className="sm:*:first:sticky sm:*:first:left-0 sm:*:first:border-r sm:*:first:border-outline-variant">
             {head}
@@ -40,7 +42,13 @@ export function Table({
   );
 }
 
-export function Row({ className, children }: { className?: string; children: ReactNode }) {
+export function Row({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <tr
       className={cx(
@@ -78,10 +86,19 @@ export function RowTitle({
 }
 
 /** A cell with `label` (its column) shows it on a phone; one without (actions) shows only its content. */
-export function Cell({ label, className, children, ...rest }: ComponentProps<"td"> & { label?: string }) {
+export function Cell({
+  label,
+  className,
+  children,
+  ...rest
+}: ComponentProps<"td"> & { label?: string }) {
   return (
     <td {...rest} className={cell({ labeled: Boolean(label), className })}>
-      {label && <span className={cx(labelClass, "shrink-0 basis-[40%] pr-2 sm:hidden")}>{label}</span>}
+      {label && (
+        <span className={cx(labelClass, "shrink-0 basis-[40%] pr-2 sm:hidden")}>
+          {label}
+        </span>
+      )}
       {children}
     </td>
   );

@@ -28,7 +28,8 @@ export function ProjectFields({
         name="area_id"
         hint={
           <>
-            Lo que se estudia. <Link href="/?areas=1#areas">Gestionar áreas</Link>
+            Lo que se estudia.{" "}
+            <Link href="/?areas=1#areas">Gestionar áreas</Link>
           </>
         }
       >
@@ -47,7 +48,11 @@ export function ProjectFields({
         </select>
       </Field>
       <Field label="Objetivo" name="objective" wide>
-        <textarea name="objective" rows={2} defaultValue={project?.objective ?? ""} />
+        <textarea
+          name="objective"
+          rows={2}
+          defaultValue={project?.objective ?? ""}
+        />
       </Field>
       <Field label="Alcance" name="scope" wide>
         <textarea name="scope" rows={2} defaultValue={project?.scope ?? ""} />

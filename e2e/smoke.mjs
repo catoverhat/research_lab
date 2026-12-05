@@ -91,7 +91,8 @@ const step = (name) => console.log(`- ${name}`);
 const a11yViolations = [];
 const a11y = async (name) => {
   // evaluate, not addScriptTag: the app's CSP could block an inline script.
-  if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(axe.source);
+  if (!(await page.evaluate(() => !!window.axe)))
+    await page.evaluate(axe.source);
   const { violations } = await page.evaluate(() =>
     window.axe.run(document, {
       runOnly: {
@@ -150,18 +151,37 @@ const phone = async (fn) => {
     const clipped = await page.evaluate(() => {
       const inHiddenBox = (el) => {
         for (let a = el; a && a !== document.body; a = a.parentElement) {
-          if (getComputedStyle(a).overflowX !== "visible" && a.getBoundingClientRect().width <= 1) return true;
+          if (
+            getComputedStyle(a).overflowX !== "visible" &&
+            a.getBoundingClientRect().width <= 1
+          )
+            return true;
         }
         return false;
       };
       return [...document.querySelectorAll("main *")]
-        .filter((el) => !["INPUT", "SELECT", "TEXTAREA", "OPTION"].includes(el.tagName))
-        .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
-        .filter((el) => getComputedStyle(el).overflowX === "visible" && !inHiddenBox(el))
+        .filter(
+          (el) =>
+            !["INPUT", "SELECT", "TEXTAREA", "OPTION"].includes(el.tagName),
+        )
+        .filter(
+          (el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1,
+        )
+        .filter(
+          (el) =>
+            getComputedStyle(el).overflowX === "visible" && !inHiddenBox(el),
+        )
         .slice(0, 3)
-        .map((el) => `<${el.tagName.toLowerCase()}> ${(el.textContent ?? "").trim().slice(0, 60)}`);
+        .map(
+          (el) =>
+            `<${el.tagName.toLowerCase()}> ${(el.textContent ?? "").trim().slice(0, 60)}`,
+        );
     });
-    assert.deepEqual(clipped, [], "no clipped content on a phone: " + new URL(page.url()).pathname);
+    assert.deepEqual(
+      clipped,
+      [],
+      "no clipped content on a phone: " + new URL(page.url()).pathname,
+    );
     await fn();
   } finally {
     await page.setViewport(viewport);
@@ -1013,13 +1033,13 @@ assert.ok(
 );
 const aliArea = await page.evaluate(
   () =>
-    [...document.querySelectorAll("tbody tr")]
-      .find((r) => r.innerText.startsWith("ALI-1"))
-      ?.children[
-        [...document.querySelectorAll("thead th")].findIndex(
-          (th) => th.innerText === "Área",
-        )
-      ]?.innerText,
+    [...document.querySelectorAll("tbody tr")].find((r) =>
+      r.innerText.startsWith("ALI-1"),
+    )?.children[
+      [...document.querySelectorAll("thead th")].findIndex(
+        (th) => th.innerText === "Área",
+      )
+    ]?.innerText,
 );
 assert.ok(aliArea && aliArea !== "Sin área", "ALI-1 has its area");
 assert.equal(

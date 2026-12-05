@@ -24,9 +24,17 @@ const tones: Record<string, "success" | "warning" | "error"> = {
 };
 
 const badge = cva("badge", {
-  variants: { tone: { neutral: "", success: "badge-success", warning: "badge-warning", error: "badge-error" } },
+  variants: {
+    tone: {
+      neutral: "",
+      success: "badge-success",
+      warning: "badge-warning",
+      error: "badge-error",
+    },
+  },
   defaultVariants: { tone: "neutral" },
 });
 
 /** `badge` plus its tone for a status code; unknown or neutral codes get the plain badge. */
-export const badgeClass = (code: string | null) => badge({ tone: (code && tones[code]) || "neutral" });
+export const badgeClass = (code: string | null) =>
+  badge({ tone: (code && tones[code]) || "neutral" });

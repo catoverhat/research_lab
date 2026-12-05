@@ -11,7 +11,13 @@ import { evaluationStatus, recommendation } from "./schema";
 
 const criteriaCount = Constants.public.Enums.tool_criterion.length;
 
-export async function EvaluationsSection({ supabase, projectId }: { supabase: Client; projectId: string }) {
+export async function EvaluationsSection({
+  supabase,
+  projectId,
+}: {
+  supabase: Client;
+  projectId: string;
+}) {
   const evaluations = must(
     await supabase
       .from("v_tool_evaluation_summary")
@@ -19,13 +25,17 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
       .eq("project_id", projectId)
       .order("evaluated_on", { ascending: false, nullsFirst: false })
       .order("tool_name"),
-  ).toSorted((a, b) => Number(a.status === "planned") - Number(b.status === "planned")); // planned last (the sort is stable)
+  ).toSorted(
+    (a, b) => Number(a.status === "planned") - Number(b.status === "planned"),
+  ); // planned last (the sort is stable)
 
   return (
     <section id="evaluaciones" className="card scroll-mt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2>Evaluaciones</h2>
-        <span className="muted">De la más reciente a la más antigua; planificadas al final.</span>
+        <span className="muted">
+          De la más reciente a la más antigua; planificadas al final.
+        </span>
       </div>
       {evaluations.length === 0 ? (
         <p className="muted">Aún no hay evaluaciones.</p>
@@ -46,7 +56,11 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
           {evaluations.map((e) => (
             <Row key={e.evaluation_id}>
               <RowTitle className="sm:whitespace-nowrap">
-                <Link href={`/projects/${projectId}/evaluations/${e.evaluation_id}`}>{e.tool_name}</Link>
+                <Link
+                  href={`/projects/${projectId}/evaluations/${e.evaluation_id}`}
+                >
+                  {e.tool_name}
+                </Link>
                 {(e.revision || e.evaluated_on) && (
                   <span className="block font-mono text-xs font-normal text-on-surface-variant">
                     {e.revision && (
@@ -67,14 +81,24 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
               </RowTitle>
               <Cell label="Ámbito">{e.workspace_name ?? "Global"}</Cell>
               <Cell label="Estado">
-                <span className={badgeClass(e.status)}>{label(evaluationStatus, e.status)}</span>
+                <span className={badgeClass(e.status)}>
+                  {label(evaluationStatus, e.status)}
+                </span>
               </Cell>
               <Cell label="Recomendación">
-                {e.recommendation ? <span className={badgeClass(e.recommendation)}>{label(recommendation, e.recommendation)}</span> : "—"}
+                {e.recommendation ? (
+                  <span className={badgeClass(e.recommendation)}>
+                    {label(recommendation, e.recommendation)}
+                  </span>
+                ) : (
+                  "—"
+                )}
               </Cell>
               <Cell label="Decisión">
                 {e.decision ? (
-                  <span className={badgeClass(e.decision)}>{label(recommendation, e.decision)}</span>
+                  <span className={badgeClass(e.decision)}>
+                    {label(recommendation, e.decision)}
+                  </span>
                 ) : e.status === "completed" ? (
                   "Sin decidir"
                 ) : (
@@ -82,20 +106,30 @@ export async function EvaluationsSection({ supabase, projectId }: { supabase: Cl
                 )}
               </Cell>
               <Cell label="Comprobaciones" className="text-sm">
-                {e.status === "planned"
-                  ? "—"
-                  : // One wrapper: a flex Cell would make each part a non-wrapping flex item on phones
-                    <span>
-                      {checksParts(e).map((part, i) => (
-                        <Fragment key={part}>
-                          {i > 0 && " · "}
-                          <span className="whitespace-nowrap">{part}</span>
-                        </Fragment>
-                      ))}
-                    </span>}
+                {e.status === "planned" ? (
+                  "—"
+                ) : (
+                  // One wrapper: a flex Cell would make each part a non-wrapping flex item on phones
+                  <span>
+                    {checksParts(e).map((part, i) => (
+                      <Fragment key={part}>
+                        {i > 0 && " · "}
+                        <span className="whitespace-nowrap">{part}</span>
+                      </Fragment>
+                    ))}
+                  </span>
+                )}
               </Cell>
-              <Cell label="Cobertura" className={cx("sm:whitespace-nowrap text-sm tabular-nums", e.criteria_without_check && "text-warning")}>
-                {e.criteria_without_check == null ? "—" : `${criteriaCount - e.criteria_without_check} de ${criteriaCount}`}
+              <Cell
+                label="Cobertura"
+                className={cx(
+                  "sm:whitespace-nowrap text-sm tabular-nums",
+                  e.criteria_without_check && "text-warning",
+                )}
+              >
+                {e.criteria_without_check == null
+                  ? "—"
+                  : `${criteriaCount - e.criteria_without_check} de ${criteriaCount}`}
               </Cell>
             </Row>
           ))}

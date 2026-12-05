@@ -11,9 +11,18 @@ import { CompareIcon } from "@/shared/ui/icons";
 import { labelClass } from "@/shared/ui/label";
 import { PrintButton } from "@/shared/ui/print-button";
 import { StatTile, trendOf } from "@/shared/ui/stat-tile";
-import { deleteExperiment, updateExperiment } from "@/modules/food/experiments/actions";
+import {
+  deleteExperiment,
+  updateExperiment,
+} from "@/modules/food/experiments/actions";
 import { ExperimentFields } from "@/modules/food/experiments/experiment-fields";
-import { ConclusionForm, EvaluationForm, EvaluationsTable, FindingDelete, VerdictForm } from "@/modules/food/experiments/report/capture";
+import {
+  ConclusionForm,
+  EvaluationForm,
+  EvaluationsTable,
+  FindingDelete,
+  VerdictForm,
+} from "@/modules/food/experiments/report/capture";
 import { comparable, delta } from "@/modules/food/experiments/report/compare";
 import { loadExperimentReport } from "@/modules/food/experiments/report/data";
 import {
@@ -26,7 +35,10 @@ import {
   ResultsSection,
   runLabel,
 } from "@/modules/food/experiments/report/sections";
-import { experimentStatus, isRecorded } from "@/modules/food/experiments/schema";
+import {
+  experimentStatus,
+  isRecorded,
+} from "@/modules/food/experiments/schema";
 import { scaleRange } from "@/modules/food/experiments/sensory";
 
 type Props = { params: Promise<{ projectId: string; experimentId: string }> };
@@ -41,13 +53,20 @@ export async function generateMetadata({ params }: Props) {
     .eq("id", experimentId)
     .maybeSingle();
   const f = data?.formulations;
-  return { title: f ? `${f.code} v${f.version} · ${date(data.performed_on, "sin fecha")} · Informe de experimento` : "Experimento" };
+  return {
+    title: f
+      ? `${f.code} v${f.version} · ${date(data.performed_on, "sin fecha")} · Informe de experimento`
+      : "Experimento",
+  };
 }
 
 export default async function ExperimentPage({ params }: Props) {
   const { projectId, experimentId } = await params;
   const supabase = await requireUser();
-  const [r, claims] = await Promise.all([loadExperimentReport(supabase, projectId, experimentId), sessionClaims(supabase)]);
+  const [r, claims] = await Promise.all([
+    loadExperimentReport(supabase, projectId, experimentId),
+    sessionClaims(supabase),
+  ]);
   const me = displayName(claims);
   if (!r) notFound();
 
@@ -56,8 +75,14 @@ export default async function ExperimentPage({ params }: Props) {
   const refOverall = r.referenceSensory.find((x) => x.attribute === "overall");
   const scoreDiff = delta(overall?.avg, refOverall?.avg);
   const costDiff = delta(s.cost_per_serving, ref?.cost_per_serving);
-  const scoreJudged = comparable({ evaluations: overall?.evaluations }, { evaluations: refOverall?.evaluations });
-  const costJudged = comparable({ partial: !!s.ingredients_without_price }, { partial: !!ref?.ingredients_without_price });
+  const scoreJudged = comparable(
+    { evaluations: overall?.evaluations },
+    { evaluations: refOverall?.evaluations },
+  );
+  const costJudged = comparable(
+    { partial: !!s.ingredients_without_price },
+    { partial: !!ref?.ingredients_without_price },
+  );
   const evaluators = new Set(r.evaluations.map((x) => x.evaluator)).size;
   const recorded = isRecorded(e.status);
   const compareHref = `/projects/${projectId}/compare?e=${experimentId}${ref ? `&e=${ref.experiment_id}` : ""}`;
@@ -67,8 +92,15 @@ export default async function ExperimentPage({ params }: Props) {
       <Breadcrumb
         trail={[
           { href: "/", label: "Proyectos" },
-          { href: `/projects/${projectId}#experimentos`, label: r.projectKey, ariaLabel: `${r.projectKey}, sección Experimentos del proyecto` },
-          { href: `/projects/${projectId}/formulations/${f.id}`, label: `${f.code} v${f.version}` },
+          {
+            href: `/projects/${projectId}#experimentos`,
+            label: r.projectKey,
+            ariaLabel: `${r.projectKey}, sección Experimentos del proyecto`,
+          },
+          {
+            href: `/projects/${projectId}/formulations/${f.id}`,
+            label: `${f.code} v${f.version}`,
+          },
         ]}
       >
         Experimento
@@ -78,7 +110,9 @@ export default async function ExperimentPage({ params }: Props) {
           <p className={labelClass}>Informe de experimento</p>
           <h1>
             {f.code} v{f.version} · {date(e.performed_on, "sin fecha")}{" "}
-            <span className={cx(badgeClass(e.status), "align-middle")}>{label(experimentStatus, e.status)}</span>
+            <span className={cx(badgeClass(e.status), "align-middle")}>
+              {label(experimentStatus, e.status)}
+            </span>
           </h1>
           {f.name && <p className="text-on-surface-variant">{f.name}</p>}
           <p className="muted">Proyecto: {r.projectTitle}</p>
@@ -95,25 +129,50 @@ export default async function ExperimentPage({ params }: Props) {
 
       {!recorded && (
         <p role="status" className="notice">
-          <strong>{label(experimentStatus, e.status)}:</strong> aún no hay resultados.
-          {e.status === "planned" && " Al marcarlo realizado o fallido se pueden registrar las evaluaciones."}
+          <strong>{label(experimentStatus, e.status)}:</strong> aún no hay
+          resultados.
+          {e.status === "planned" &&
+            " Al marcarlo realizado o fallido se pueden registrar las evaluaciones."}
         </p>
       )}
 
-      <section aria-label="Cifras clave" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section
+        aria-label="Cifras clave"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+      >
         <StatTile
           label="Nota global"
-          value={overall ? `${num(overall.avg, 1)} / ${scaleRange.hedonic.max}` : "—"}
-          detail={overall ? `${overall.evaluations} ${overall.evaluations === 1 ? "evaluación" : "evaluaciones"} · desv. ${num(overall.stddev, 2)}` : "Sin evaluar"}
-          trend={trendOf(scoreDiff?.abs ?? null, signed(scoreDiff?.abs, 1), true, scoreJudged)}
+          value={
+            overall ? `${num(overall.avg, 1)} / ${scaleRange.hedonic.max}` : "—"
+          }
+          detail={
+            overall
+              ? `${overall.evaluations} ${overall.evaluations === 1 ? "evaluación" : "evaluaciones"} · desv. ${num(overall.stddev, 2)}`
+              : "Sin evaluar"
+          }
+          trend={trendOf(
+            scoreDiff?.abs ?? null,
+            signed(scoreDiff?.abs, 1),
+            true,
+            scoreJudged,
+          )}
         />
         <StatTile
           label="Coste por ración"
           value={money(s.cost_per_serving)}
           detail={`Precios del ${date(s.performed_on, "día de hoy")}${s.ingredients_without_price ? ` · ${missing(s.ingredients_without_price, "precio")}` : ""}`}
-          trend={trendOf(costDiff?.abs ?? null, money(Math.abs(costDiff?.abs ?? 0)), false, costJudged)}
+          trend={trendOf(
+            costDiff?.abs ?? null,
+            money(Math.abs(costDiff?.abs ?? 0)),
+            false,
+            costJudged,
+          )}
         />
-        <StatTile label="Evaluadores" value={evaluators || "—"} detail={`${r.evaluations.length} notas registradas`} />
+        <StatTile
+          label="Evaluadores"
+          value={evaluators || "—"}
+          detail={`${r.evaluations.length} notas registradas`}
+        />
         <StatTile
           label="Referencia"
           value={ref ? `${ref.code} v${ref.version}` : "—"}
@@ -124,9 +183,18 @@ export default async function ExperimentPage({ params }: Props) {
       <HypothesisSection r={r} />
       <DesignSection r={r} projectId={projectId} />
       <MethodSection r={r} projectId={projectId} />
-      <ResultsSection r={r} evaluationsTable={<EvaluationsTable r={r} experimentId={experimentId} />} />
+      <ResultsSection
+        r={r}
+        evaluationsTable={
+          <EvaluationsTable r={r} experimentId={experimentId} />
+        }
+      />
       <ObservationsSection r={r} />
-      <ConclusionsSection r={r} findingActions={(id) => <FindingDelete id={id} />} verdictForm={<VerdictForm r={r} />} />
+      <ConclusionsSection
+        r={r}
+        findingActions={(id) => <FindingDelete id={id} />}
+        verdictForm={<VerdictForm r={r} />}
+      />
       <LimitationsSection r={r} />
 
       <div className="print:hidden space-y-4">
@@ -137,21 +205,41 @@ export default async function ExperimentPage({ params }: Props) {
             <EvaluationForm r={r} experimentId={experimentId} me={me} />
           </details>
         ) : (
-          <p className="muted">La evaluación sensorial se registra cuando el experimento está realizado o fallido.</p>
+          <p className="muted">
+            La evaluación sensorial se registra cuando el experimento está
+            realizado o fallido.
+          </p>
         )}
         <details id="capture-conclusion" className="card">
           <summary>Añadir conclusión</summary>
-          <ConclusionForm r={r} projectId={projectId} experimentId={experimentId} />
+          <ConclusionForm
+            r={r}
+            projectId={projectId}
+            experimentId={experimentId}
+          />
         </details>
         <details id="capture-edit" className="card">
           <summary>Editar datos del experimento</summary>
-          <p className="muted">Al marcarlo realizado o fallido, la composición de la receta queda congelada.</p>
-          <ActionForm action={updateExperiment.bind(null, e.id)} className="form-grid">
+          <p className="muted">
+            Al marcarlo realizado o fallido, la composición de la receta queda
+            congelada.
+          </p>
+          <ActionForm
+            action={updateExperiment.bind(null, e.id)}
+            className="form-grid"
+          >
             <ExperimentFields
               experiment={e}
               hypotheses={r.hypotheses}
-              references={r.otherRuns.map((run) => ({ id: run.experiment_id!, label: runLabel(run) }))}
-              suggestion={r.suggestedReference ? runLabel(r.suggestedReference) : undefined}
+              references={r.otherRuns.map((run) => ({
+                id: run.experiment_id!,
+                label: runLabel(run),
+              }))}
+              suggestion={
+                r.suggestedReference
+                  ? runLabel(r.suggestedReference)
+                  : undefined
+              }
             />
             <div>
               <SubmitButton>Guardar</SubmitButton>

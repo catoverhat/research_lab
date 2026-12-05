@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { nonNegativeNumber, oneOf, optionalBoolean, optionalText, positiveNumber, requiredText } from "@/shared/forms";
+import {
+  nonNegativeNumber,
+  oneOf,
+  optionalBoolean,
+  optionalText,
+  positiveNumber,
+  requiredText,
+} from "@/shared/forms";
 
 export const units = { g: "g", ml: "ml", unit: "unidad" };
 
@@ -18,8 +25,13 @@ export const productSchema = z.object({
  * True when the product has prices or appears in recipes (rows from `product_prices(count), formulation_ingredients(count)`).
  * The database keeps such a product's size and unit; the UI uses this mirror only to show them as fixed.
  */
-export const productInUse = (p: { product_prices: { count: number }[]; formulation_ingredients: { count: number }[] }) =>
-  (p.product_prices[0]?.count ?? 0) + (p.formulation_ingredients[0]?.count ?? 0) > 0;
+export const productInUse = (p: {
+  product_prices: { count: number }[];
+  formulation_ingredients: { count: number }[];
+}) =>
+  (p.product_prices[0]?.count ?? 0) +
+    (p.formulation_ingredients[0]?.count ?? 0) >
+  0;
 
 // No currency field: the database only accepts DOP for now (check product_prices_currency_dop).
 export const priceSchema = z.object({
@@ -29,6 +41,8 @@ export const priceSchema = z.object({
   supplier: optionalText,
   in_stock: optionalBoolean,
   // The page where the price was seen. It is saved as a 'commercial' source.
-  source_url: optionalText.pipe(z.url({ protocol: /^https?$/, error: "URL no válida" }).nullable()),
+  source_url: optionalText.pipe(
+    z.url({ protocol: /^https?$/, error: "URL no válida" }).nullable(),
+  ),
   notes: optionalText,
 });

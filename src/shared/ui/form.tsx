@@ -19,7 +19,9 @@ import { DeleteIcon } from "./icons";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
-const FieldErrors = createContext<Record<string, string[] | undefined> | undefined>(undefined);
+const FieldErrors = createContext<
+  Record<string, string[] | undefined> | undefined
+>(undefined);
 
 export function ActionForm({
   action,
@@ -44,7 +46,8 @@ export function ActionForm({
   useEffect(() => {
     if (state?.ok && resetOnSuccess) ref.current?.reset();
     // After a rejected submit, take the keyboard and screen reader to the first field to fix.
-    if (state?.fieldErrors) ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    if (state?.fieldErrors)
+      ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [state, resetOnSuccess]);
 
   useEffect(() => {
@@ -98,10 +101,19 @@ export function Field({
   const errors = useContext(FieldErrors)?.[name];
   const id = useId();
   // The label names the control; hint and error describe it (outside the label, so they are read once).
-  const own = isValidElement<Record<string, unknown>>(children) ? children.props["aria-describedby"] : undefined;
-  const describedBy = [own, hint && `${id}-hint`, errors && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  const own = isValidElement<Record<string, unknown>>(children)
+    ? children.props["aria-describedby"]
+    : undefined;
+  const describedBy =
+    [own, hint && `${id}-hint`, errors && `${id}-error`]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const control = isValidElement<Record<string, unknown>>(children)
-    ? cloneElement(children, { id, "aria-describedby": describedBy, "aria-invalid": errors ? true : undefined })
+    ? cloneElement(children, {
+        id,
+        "aria-describedby": describedBy,
+        "aria-invalid": errors ? true : undefined,
+      })
     : children;
   return (
     <div className={wide ? "field sm:col-span-full" : "field"}>
@@ -145,11 +157,16 @@ export function ChoiceField({
 }) {
   const errors = useContext(FieldErrors)?.[name];
   const id = useId();
-  const describedBy = [hint && `${id}-hint`, errors && `${id}-error`].filter(Boolean).join(" ") || undefined;
-  const all = empty === undefined ? options : [["", empty] as const, ...options];
+  const describedBy =
+    [hint && `${id}-hint`, errors && `${id}-error`].filter(Boolean).join(" ") ||
+    undefined;
+  const all =
+    empty === undefined ? options : [["", empty] as const, ...options];
   return (
     <fieldset className="field" aria-describedby={describedBy}>
-      <legend className={cx("mb-1 font-semibold", errors && "text-error")}>{label}</legend>
+      <legend className={cx("mb-1 font-semibold", errors && "text-error")}>
+        {label}
+      </legend>
       {hint && (
         <small id={`${id}-hint`} className="muted">
           {hint}
@@ -157,7 +174,13 @@ export function ChoiceField({
       )}
       <div className={inline ? "flex flex-wrap gap-x-4" : "flex flex-col"}>
         {all.map(([value, text], i) => (
-          <label key={value} className={cx("flex min-h-9 items-center gap-2", value === "" && "text-on-surface-variant")}>
+          <label
+            key={value}
+            className={cx(
+              "flex min-h-9 items-center gap-2",
+              value === "" && "text-on-surface-variant",
+            )}
+          >
             <input
               type="radio"
               name={name}
@@ -211,10 +234,21 @@ export function DeleteButton({
   );
 }
 
-export function SubmitButton({ children, className = "btn" }: { children: ReactNode; className?: string }) {
+export function SubmitButton({
+  children,
+  className = "btn",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} className={className}>
+    <button
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+      className={className}
+    >
       {children}
       {pending && "…"}
     </button>

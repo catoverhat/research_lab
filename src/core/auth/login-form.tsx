@@ -13,7 +13,12 @@ declare global {
     turnstile?: {
       render(
         container: HTMLElement,
-        options: { sitekey: string; language?: string; callback?: () => void; "error-callback"?: () => void },
+        options: {
+          sitekey: string;
+          language?: string;
+          callback?: () => void;
+          "error-callback"?: () => void;
+        },
       ): string;
       getResponse(widgetId: string): string | undefined;
       reset(widgetId: string): void;
@@ -48,7 +53,8 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
 
   useEffect(
     () => () => {
-      if (widget.current !== undefined) window.turnstile?.remove(widget.current);
+      if (widget.current !== undefined)
+        window.turnstile?.remove(widget.current);
       widget.current = undefined;
     },
     [],
@@ -57,8 +63,13 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
   async function signInWithPasskey() {
     setPasskeyPending(true);
     setPasskeyError(undefined);
-    const captchaToken = widget.current !== undefined ? window.turnstile?.getResponse(widget.current) : undefined;
-    const { error } = await createClient().auth.signInWithPasskey({ options: { captchaToken } });
+    const captchaToken =
+      widget.current !== undefined
+        ? window.turnstile?.getResponse(widget.current)
+        : undefined;
+    const { error } = await createClient().auth.signInWithPasskey({
+      options: { captchaToken },
+    });
     setPasskeyPending(false);
     if (error) {
       resetWidget();
@@ -72,7 +83,8 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
   if (!siteKey)
     return (
       <p role="alert" className="card text-sm text-error">
-        Falta configurar NEXT_PUBLIC_TURNSTILE_SITE_KEY: sin ella no se puede iniciar sesión.
+        Falta configurar NEXT_PUBLIC_TURNSTILE_SITE_KEY: sin ella no se puede
+        iniciar sesión.
       </p>
     );
 
@@ -85,21 +97,38 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
       />
       <ActionForm action={signIn} onState={resetWidget} className="space-y-3">
         <Field label="Email" name="email">
-          <input name="email" type="email" autoComplete="username" spellCheck={false} required />
+          <input
+            name="email"
+            type="email"
+            autoComplete="username"
+            spellCheck={false}
+            required
+          />
         </Field>
         <Field label="Contraseña" name="password">
-          <input name="password" type="password" autoComplete="current-password" required />
+          <input
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
         </Field>
         <div ref={container} className="min-h-[65px]" />
         {captchaError && (
           <p role="alert" className="text-sm text-error">
-            No se pudo cargar la verificación anti-bots (Cloudflare Turnstile). Recarga la página; si usas un
-            bloqueador de contenido, permite este sitio.
+            No se pudo cargar la verificación anti-bots (Cloudflare Turnstile).
+            Recarga la página; si usas un bloqueador de contenido, permite este
+            sitio.
           </p>
         )}
         <SubmitButton className="btn w-full">Entrar</SubmitButton>
       </ActionForm>
-      <button type="button" className="btn btn-secondary w-full" onClick={signInWithPasskey} disabled={passkeyPending}>
+      <button
+        type="button"
+        className="btn btn-secondary w-full"
+        onClick={signInWithPasskey}
+        disabled={passkeyPending}
+      >
         Entrar con passkey{passkeyPending && "…"}
       </button>
       {passkeyError && (

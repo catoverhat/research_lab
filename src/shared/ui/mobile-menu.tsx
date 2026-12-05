@@ -3,7 +3,15 @@
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { signOut } from "@/core/auth/actions";
-import { BoxIcon, CloseIcon, ContrastIcon, FolderIcon, LogoutIcon, MenuIcon, PersonIcon } from "./icons";
+import {
+  BoxIcon,
+  CloseIcon,
+  ContrastIcon,
+  FolderIcon,
+  LogoutIcon,
+  MenuIcon,
+  PersonIcon,
+} from "./icons";
 import { NavLink } from "./nav-link";
 import { toggleTheme } from "./theme-toggle";
 
@@ -36,7 +44,8 @@ export function MobileMenu() {
       }}
       onBlur={(e) => {
         // Only when the focus lands outside: Safari blurs to nothing on taps, before the click.
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          setOpen(false);
       }}
     >
       <button
@@ -61,7 +70,11 @@ export function MobileMenu() {
           <NavLink href="/" sections={["/projects/"]} className="menu-item">
             Proyectos <FolderIcon />
           </NavLink>
-          <NavLink href="/products" sections={["/products/"]} className="menu-item">
+          <NavLink
+            href="/products"
+            sections={["/products/"]}
+            className="menu-item"
+          >
             Productos <BoxIcon />
           </NavLink>
           <hr className="my-2 border-outline-variant" />

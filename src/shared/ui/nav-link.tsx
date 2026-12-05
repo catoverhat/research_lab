@@ -20,7 +20,12 @@ export function NavLink({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const current = pathname === href ? "page" : sections.some((s) => pathname.startsWith(s)) ? "true" : undefined;
+  const current =
+    pathname === href
+      ? "page"
+      : sections.some((s) => pathname.startsWith(s))
+        ? "true"
+        : undefined;
   return (
     <Link href={href} aria-current={current} className={className}>
       {children}

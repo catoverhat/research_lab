@@ -7,7 +7,11 @@ import { requireUser } from "@/shared/supabase/server";
 import { experimentSchema, newExperimentSchema } from "./schema";
 import { parseEvaluation } from "./sensory";
 
-export async function createExperiment(projectId: string, _: FormState, formData: FormData): Promise<FormState> {
+export async function createExperiment(
+  projectId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(newExperimentSchema, formData);
   if (state) return state;
@@ -19,17 +23,26 @@ export async function createExperiment(projectId: string, _: FormState, formData
     .single();
   if (error) return dbError(error);
   // The recipe decides the project (the form could send a recipe from another one).
-  redirect(`/projects/${row.formulations?.project_id ?? projectId}/experiments/${row.id}`);
+  redirect(
+    `/projects/${row.formulations?.project_id ?? projectId}/experiments/${row.id}`,
+  );
 }
 
 // Recording a run (completed/failed) freezes its recipe, and the database keeps it recorded
 // (triggers lock_tested_formulation_ingredients and keep_recorded_experiments_recorded).
-export async function updateExperiment(id: string, _: FormState, formData: FormData): Promise<FormState> {
+export async function updateExperiment(
+  id: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(experimentSchema, formData);
   if (state) return state;
 
-  const { error } = await supabase.from("experiments").update(data).eq("id", id);
+  const { error } = await supabase
+    .from("experiments")
+    .update(data)
+    .eq("id", id);
   if (error) return dbError(error);
   refresh();
   return { ok: true };
@@ -39,12 +52,18 @@ export async function updateExperiment(id: string, _: FormState, formData: FormD
 // written, then the attributes left out are removed. Writing first means a failure never loses
 // the new scores; at worst an old score stays and the form says so.
 // The comment goes on the overall row (or the first one): it is about the whole tasting.
-export async function saveEvaluation(experimentId: string, _: FormState, formData: FormData): Promise<FormState> {
+export async function saveEvaluation(
+  experimentId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, fieldErrors } = parseEvaluation(formData);
   if (fieldErrors) return { error: "Revisa los campos marcados.", fieldErrors };
 
-  const commentOn = data.scores.find((s) => s.attribute === "overall")?.attribute ?? data.scores[0].attribute;
+  const commentOn =
+    data.scores.find((s) => s.attribute === "overall")?.attribute ??
+    data.scores[0].attribute;
   const { error } = await supabase.from("sensory_evaluations").upsert(
     data.scores.map((s) => ({
       experiment_id: experimentId,
@@ -63,14 +82,24 @@ export async function saveEvaluation(experimentId: string, _: FormState, formDat
     .delete()
     .eq("experiment_id", experimentId)
     .eq("evaluator", data.evaluator)
-    .not("attribute", "in", `(${data.scores.map((s) => JSON.stringify(s.attribute)).join(",")})`);
+    .not(
+      "attribute",
+      "in",
+      `(${data.scores.map((s) => JSON.stringify(s.attribute)).join(",")})`,
+    );
   refresh();
   if (stale.error)
-    return { error: "Se guardaron las notas nuevas, pero no se pudieron quitar las que ya no están. Vuelve a guardar." };
+    return {
+      error:
+        "Se guardaron las notas nuevas, pero no se pudieron quitar las que ya no están. Vuelve a guardar.",
+    };
   return { ok: true };
 }
 
-export async function deleteEvaluation(experimentId: string, evaluator: string): Promise<FormState> {
+export async function deleteEvaluation(
+  experimentId: string,
+  evaluator: string,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { error } = await supabase
     .from("sensory_evaluations")
@@ -82,7 +111,10 @@ export async function deleteEvaluation(experimentId: string, evaluator: string):
   return { ok: true };
 }
 
-export async function deleteExperiment(id: string, projectId: string): Promise<FormState> {
+export async function deleteExperiment(
+  id: string,
+  projectId: string,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { error } = await supabase.from("experiments").delete().eq("id", id);
   if (error) return dbError(error);

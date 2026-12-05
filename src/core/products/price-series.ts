@@ -1,5 +1,12 @@
-export type PriceRow = { observed_on: string | null; supplier: string | null; price: number | null };
-export type PriceSeries = { name: string; points: { day: string; value: number }[] };
+export type PriceRow = {
+  observed_on: string | null;
+  supplier: string | null;
+  price: number | null;
+};
+export type PriceSeries = {
+  name: string;
+  points: { day: string; value: number }[];
+};
 
 /**
  * One series per supplier (alphabetical, so a supplier keeps its color), each with the latest
@@ -19,9 +26,12 @@ export function priceSeries(history: PriceRow[]): PriceSeries[] {
     .sort(([a], [b]) => a.localeCompare(b, "es"))
     .map(([name, days]) => ({
       name,
-      points: [...days].map(([day, value]) => ({ day, value })).sort((a, b) => a.day.localeCompare(b.day)),
+      points: [...days]
+        .map(([day, value]) => ({ day, value }))
+        .sort((a, b) => a.day.localeCompare(b.day)),
     }));
 }
 
 /** A trend needs at least two different days; one day is a table, not a line. */
-export const hasTrend = (series: PriceSeries[]) => new Set(series.flatMap((s) => s.points.map((p) => p.day))).size >= 2;
+export const hasTrend = (series: PriceSeries[]) =>
+  new Set(series.flatMap((s) => s.points.map((p) => p.day))).size >= 2;

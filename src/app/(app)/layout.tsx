@@ -18,7 +18,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         Saltar al contenido
       </a>
       <header className="relative border-b border-outline-variant bg-surface-container-lowest print:hidden">
-        <nav aria-label="Principal" className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:px-6">
+        <nav
+          aria-label="Principal"
+          className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:px-6"
+        >
           <Link
             href="/"
             className="mr-2 inline-flex items-center gap-2 font-display text-lg font-semibold text-on-surface no-underline hover:no-underline"
@@ -51,7 +54,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </nav>
       </header>
       {/* tabIndex -1: the skip link moves the keyboard focus here, not only the scroll. */}
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-4 py-6 outline-none sm:px-6">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-6xl space-y-6 px-4 py-6 outline-none sm:px-6"
+      >
         {children}
       </main>
     </>

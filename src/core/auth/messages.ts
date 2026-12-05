@@ -1,5 +1,9 @@
 /** Message for a Supabase Auth error (password or passkey). */
-export function authMessage(error: { code?: string; name?: string; message: string }) {
+export function authMessage(error: {
+  code?: string;
+  name?: string;
+  message: string;
+}) {
   switch (error.code) {
     case "invalid_credentials":
       return "Email o contraseña incorrectos.";
@@ -17,6 +21,10 @@ export function authMessage(error: { code?: string; name?: string; message: stri
       return "Las passkeys no están activadas en Supabase.";
   }
   // The browser rejects with NotAllowedError when the user cancels the passkey prompt.
-  if (error.name === "NotAllowedError" || /NotAllowedError|cancel/i.test(error.message)) return "Operación cancelada.";
+  if (
+    error.name === "NotAllowedError" ||
+    /NotAllowedError|cancel/i.test(error.message)
+  )
+    return "Operación cancelada.";
   return `No se pudo completar: ${error.message}`;
 }

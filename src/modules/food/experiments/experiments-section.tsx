@@ -9,11 +9,19 @@ import { createExperiment } from "./actions";
 import { ExperimentFields } from "./experiment-fields";
 import { experimentStatus } from "./schema";
 
-export async function ExperimentsSection({ supabase, projectId }: { supabase: Client; projectId: string }) {
+export async function ExperimentsSection({
+  supabase,
+  projectId,
+}: {
+  supabase: Client;
+  projectId: string;
+}) {
   const [experiments, formulations, hypotheses] = await Promise.all([
     supabase
       .from("v_experiment_summary")
-      .select("experiment_id, code, version, status, performed_on, total_cost, ingredients_without_price, overall_score")
+      .select(
+        "experiment_id, code, version, status, performed_on, total_cost, ingredients_without_price, overall_score",
+      )
       .eq("project_id", projectId)
       .order("performed_on", { ascending: false, nullsFirst: true })
       .order("experiment_id"),
@@ -23,7 +31,12 @@ export async function ExperimentsSection({ supabase, projectId }: { supabase: Cl
       .eq("project_id", projectId)
       .order("code")
       .order("version"),
-    supabase.from("hypotheses").select("id, statement").eq("project_id", projectId).order("created_at").order("id"),
+    supabase
+      .from("hypotheses")
+      .select("id, statement")
+      .eq("project_id", projectId)
+      .order("created_at")
+      .order("id"),
   ]);
   const runs = must(experiments);
 
@@ -31,7 +44,11 @@ export async function ExperimentsSection({ supabase, projectId }: { supabase: Cl
     <section id="experimentos" className="card scroll-mt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2>Experimentos</h2>
-        {runs.length >= 2 && <Link href={`/projects/${projectId}/compare`}>Comparar experimentos</Link>}
+        {runs.length >= 2 && (
+          <Link href={`/projects/${projectId}/compare`}>
+            Comparar experimentos
+          </Link>
+        )}
       </div>
       {runs.length === 0 ? (
         <p className="muted">Aún no hay experimentos.</p>
@@ -50,7 +67,9 @@ export async function ExperimentsSection({ supabase, projectId }: { supabase: Cl
           {runs.map((e) => (
             <Row key={e.experiment_id}>
               <RowTitle className="sm:whitespace-nowrap">
-                <Link href={`/projects/${projectId}/experiments/${e.experiment_id}`}>
+                <Link
+                  href={`/projects/${projectId}/experiments/${e.experiment_id}`}
+                >
                   {date(e.performed_on, "Sin fecha")}
                 </Link>
               </RowTitle>
@@ -58,10 +77,15 @@ export async function ExperimentsSection({ supabase, projectId }: { supabase: Cl
                 {e.code} v{e.version}
               </Cell>
               <Cell label="Estado">
-                <span className={badgeClass(e.status)}>{label(experimentStatus, e.status)}</span>
+                <span className={badgeClass(e.status)}>
+                  {label(experimentStatus, e.status)}
+                </span>
               </Cell>
               <Cell label="Coste del lote">
-                <CostCell value={e.total_cost} missing={e.ingredients_without_price} />
+                <CostCell
+                  value={e.total_cost}
+                  missing={e.ingredients_without_price}
+                />
               </Cell>
               <Cell label="Nota global">{num(e.overall_score, 1)}</Cell>
             </Row>
@@ -70,8 +94,14 @@ export async function ExperimentsSection({ supabase, projectId }: { supabase: Cl
       )}
       <details>
         <summary>Nuevo experimento</summary>
-        <ActionForm action={createExperiment.bind(null, projectId)} className="form-grid pt-3">
-          <ExperimentFields formulations={must(formulations)} hypotheses={must(hypotheses)} />
+        <ActionForm
+          action={createExperiment.bind(null, projectId)}
+          className="form-grid pt-3"
+        >
+          <ExperimentFields
+            formulations={must(formulations)}
+            hypotheses={must(hypotheses)}
+          />
           <div>
             <SubmitButton>Crear experimento</SubmitButton>
           </div>

@@ -5,11 +5,19 @@ import { notFound } from "next/navigation";
 import { date, label, num, productLabel, unitLabel } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
-import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
+import {
+  ActionForm,
+  DeleteButton,
+  Field,
+  SubmitButton,
+} from "@/shared/ui/form";
 import { LockIcon, NewVersionIcon, SaveIcon } from "@/shared/ui/icons";
 import { labelClass } from "@/shared/ui/label";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
-import { experimentStatus, isRecorded } from "@/modules/food/experiments/schema";
+import {
+  experimentStatus,
+  isRecorded,
+} from "@/modules/food/experiments/schema";
 import {
   addIngredient,
   createVersion,
@@ -46,12 +54,29 @@ export default async function FormulationPage({
   const { projectId, formulationId } = await params;
   const supabase = await requireUser();
   const f = must(
-    await supabase.from("formulations").select("*").eq("id", formulationId).eq("project_id", projectId).maybeSingle(),
+    await supabase
+      .from("formulations")
+      .select("*")
+      .eq("id", formulationId)
+      .eq("project_id", projectId)
+      .maybeSingle(),
   );
   if (!f) notFound();
 
-  const [projectRes, ingredients, cost, nutrition, experiments, versions, products] = await Promise.all([
-    supabase.from("research_projects").select("key").eq("id", projectId).maybeSingle(),
+  const [
+    projectRes,
+    ingredients,
+    cost,
+    nutrition,
+    experiments,
+    versions,
+    products,
+  ] = await Promise.all([
+    supabase
+      .from("research_projects")
+      .select("key")
+      .eq("id", projectId)
+      .maybeSingle(),
     supabase
       .from("formulation_ingredients")
       .select("id, quantity, notes, products(brand, name, package_size, unit)")
@@ -59,11 +84,32 @@ export default async function FormulationPage({
       // Rows imported in one transaction share created_at; id keeps the order stable between reloads.
       .order("created_at")
       .order("id"),
-    supabase.from("v_formulation_cost").select("*").eq("formulation_id", f.id).maybeSingle(),
-    supabase.from("v_formulation_nutrition").select("*").eq("formulation_id", f.id).maybeSingle(),
-    supabase.from("experiments").select("id, status, performed_on").eq("formulation_id", f.id).order("performed_on"),
-    supabase.from("formulations").select("id, version").eq("project_id", projectId).eq("code", f.code).order("version"),
-    supabase.from("products").select("id, brand, name, package_size, unit").order("brand").order("name"),
+    supabase
+      .from("v_formulation_cost")
+      .select("*")
+      .eq("formulation_id", f.id)
+      .maybeSingle(),
+    supabase
+      .from("v_formulation_nutrition")
+      .select("*")
+      .eq("formulation_id", f.id)
+      .maybeSingle(),
+    supabase
+      .from("experiments")
+      .select("id, status, performed_on")
+      .eq("formulation_id", f.id)
+      .order("performed_on"),
+    supabase
+      .from("formulations")
+      .select("id, version")
+      .eq("project_id", projectId)
+      .eq("code", f.code)
+      .order("version"),
+    supabase
+      .from("products")
+      .select("id, brand, name, package_size, unit")
+      .order("brand")
+      .order("name"),
   ]);
   const project = must(projectRes);
   if (!project) notFound();
@@ -76,12 +122,23 @@ export default async function FormulationPage({
 
   return (
     <>
-      <Breadcrumb trail={[{ href: "/", label: "Proyectos" }, { href: `/projects/${projectId}#recetas`, label: project.key, ariaLabel: `${project.key}, sección Recetas del proyecto` }]}>
+      <Breadcrumb
+        trail={[
+          { href: "/", label: "Proyectos" },
+          {
+            href: `/projects/${projectId}#recetas`,
+            label: project.key,
+            ariaLabel: `${project.key}, sección Recetas del proyecto`,
+          },
+        ]}
+      >
         {f.code} v{f.version}
       </Breadcrumb>
       <h1>
         {f.code} v{f.version} {f.name ? `· ${f.name}` : null}{" "}
-        <span className={cx(badgeClass(f.status), "align-middle")}>{label(formulationStatus, f.status)}</span>
+        <span className={cx(badgeClass(f.status), "align-middle")}>
+          {label(formulationStatus, f.status)}
+        </span>
       </h1>
       {allVersions.length > 1 && (
         <p className="muted">
@@ -89,7 +146,13 @@ export default async function FormulationPage({
           {allVersions.map((v, i) => (
             <span key={v.id}>
               {i > 0 && " · "}
-              {v.id === f.id ? <strong>v{v.version}</strong> : <Link href={`/projects/${projectId}/formulations/${v.id}`}>v{v.version}</Link>}
+              {v.id === f.id ? (
+                <strong>v{v.version}</strong>
+              ) : (
+                <Link href={`/projects/${projectId}/formulations/${v.id}`}>
+                  v{v.version}
+                </Link>
+              )}
             </span>
           ))}
         </p>
@@ -101,7 +164,10 @@ export default async function FormulationPage({
           <div className="notice flex flex-wrap items-center justify-between gap-3">
             <p className="flex items-start gap-2">
               <LockIcon className="mt-0.5 text-primary" />
-              <span>Tiene experimentos realizados: cantidades y productos congelados. Las notas siguen editables.</span>
+              <span>
+                Tiene experimentos realizados: cantidades y productos
+                congelados. Las notas siguen editables.
+              </span>
             </p>
             <ActionForm action={createVersion.bind(null, f.id, projectId)}>
               <SubmitButton className="btn btn-secondary">
@@ -132,25 +198,45 @@ export default async function FormulationPage({
                 {/* One form per ingredient across the columns. On a phone the card has no column
                     headers, so each field shows its own label; on wider screens the header names them. */}
                 <Cell colSpan={3}>
-                  <ActionForm action={updateIngredient.bind(null, i.id)} className="grid gap-2 sm:flex sm:flex-wrap sm:items-start">
+                  <ActionForm
+                    action={updateIngredient.bind(null, i.id)}
+                    className="grid gap-2 sm:flex sm:flex-wrap sm:items-start"
+                  >
                     <div className="flex min-h-11 items-center gap-2 sm:w-32 sm:shrink-0">
                       {frozen ? (
                         <>
                           <span className={rowLabel}>Cantidad</span>
                           {/* Sent unchanged: the database keeps a frozen quantity as it is. */}
-                          <input type="hidden" name="quantity" value={i.quantity} />
+                          <input
+                            type="hidden"
+                            name="quantity"
+                            value={i.quantity}
+                          />
                           <span className="tabular-nums">
                             {num(i.quantity)} {unit}
                           </span>
                           <LockIcon className="text-on-surface-variant" />
-                          <span className="text-xs text-on-surface-variant">congelada</span>
+                          <span className="text-xs text-on-surface-variant">
+                            congelada
+                          </span>
                         </>
                       ) : (
                         <>
-                          <label htmlFor={`quantity-${i.id}`} className={rowLabel}>
+                          <label
+                            htmlFor={`quantity-${i.id}`}
+                            className={rowLabel}
+                          >
                             Cantidad<span className="sr-only"> de {name}</span>
                           </label>
-                          <input id={`quantity-${i.id}`} name="quantity" type="number" step="any" min="0" required defaultValue={i.quantity} />
+                          <input
+                            id={`quantity-${i.id}`}
+                            name="quantity"
+                            type="number"
+                            step="any"
+                            min="0"
+                            required
+                            defaultValue={i.quantity}
+                          />
                           <span className="muted">{unit}</span>
                         </>
                       )}
@@ -174,7 +260,12 @@ export default async function FormulationPage({
                     </SubmitButton>
                   </ActionForm>
                   {!frozen && (
-                    <DeleteButton action={removeIngredient.bind(null, i.id)} confirm={`¿Quitar ${name} de la receta?`} target={name} className="mt-2">
+                    <DeleteButton
+                      action={removeIngredient.bind(null, i.id)}
+                      confirm={`¿Quitar ${name} de la receta?`}
+                      target={name}
+                      className="mt-2"
+                    >
                       Quitar
                     </DeleteButton>
                   )}
@@ -184,7 +275,11 @@ export default async function FormulationPage({
           })}
         </Table>
         {!frozen && (
-          <ActionForm action={addIngredient.bind(null, f.id)} className="form-grid" resetOnSuccess>
+          <ActionForm
+            action={addIngredient.bind(null, f.id)}
+            className="form-grid"
+            resetOnSuccess
+          >
             <Field label="Producto" name="product_id">
               <select name="product_id" required defaultValue="">
                 <option value="" disabled>
@@ -197,8 +292,18 @@ export default async function FormulationPage({
                 ))}
               </select>
             </Field>
-            <Field label="Cantidad" name="quantity" hint="En la unidad del producto (g, ml o ud.).">
-              <input name="quantity" type="number" step="any" min="0" required />
+            <Field
+              label="Cantidad"
+              name="quantity"
+              hint="En la unidad del producto (g, ml o ud.)."
+            >
+              <input
+                name="quantity"
+                type="number"
+                step="any"
+                min="0"
+                required
+              />
             </Field>
             <Field label="Notas" name="notes" wide>
               <textarea name="notes" rows={1} />
@@ -214,17 +319,27 @@ export default async function FormulationPage({
         <h2>Coste y nutrición</h2>
         <p>
           Lote a precios actuales:{" "}
-          <CostCell value={c?.total_cost ?? null} missing={c?.ingredients_without_price ?? null} />
+          <CostCell
+            value={c?.total_cost ?? null}
+            missing={c?.ingredients_without_price ?? null}
+          />
           {c?.cost_per_serving != null && (
             <>
               {" "}
-              · por ración: <CostCell value={c.cost_per_serving} missing={c.ingredients_without_price} />
+              · por ración:{" "}
+              <CostCell
+                value={c.cost_per_serving}
+                missing={c.ingredients_without_price}
+              />
             </>
           )}
         </p>
         <p className="muted">
-          {f.servings ? `${num(f.servings)} ${f.servings === 1 ? "ración" : "raciones"}` : "Raciones sin indicar: nutrición del lote completo"}
-          {f.serving_size && ` de ${num(f.serving_size)} ${unitLabel(f.serving_unit)}`}
+          {f.servings
+            ? `${num(f.servings)} ${f.servings === 1 ? "ración" : "raciones"}`
+            : "Raciones sin indicar: nutrición del lote completo"}
+          {f.serving_size &&
+            ` de ${num(f.serving_size)} ${unitLabel(f.serving_unit)}`}
         </p>
         {n && (
           <>
@@ -261,8 +376,10 @@ export default async function FormulationPage({
             {runs.map((e) => (
               <li key={e.id}>
                 <Link href={`/projects/${projectId}/experiments/${e.id}`}>
-                  <span className="whitespace-nowrap">{date(e.performed_on, "Sin fecha")}</span> ·{" "}
-                  {label(experimentStatus, e.status)}
+                  <span className="whitespace-nowrap">
+                    {date(e.performed_on, "Sin fecha")}
+                  </span>{" "}
+                  · {label(experimentStatus, e.status)}
                 </Link>
               </li>
             ))}
@@ -272,7 +389,10 @@ export default async function FormulationPage({
 
       <details className="card">
         <summary>Editar receta</summary>
-        <ActionForm action={updateFormulation.bind(null, f.id)} className="form-grid">
+        <ActionForm
+          action={updateFormulation.bind(null, f.id)}
+          className="form-grid"
+        >
           <FormulationFields formulation={f} />
           <div>
             <SubmitButton>Guardar</SubmitButton>
@@ -296,7 +416,10 @@ export default async function FormulationPage({
             Borrar versión
           </DeleteButton>
         ) : (
-          <p className="danger-zone muted">Esta versión tiene experimentos: para borrarla, borra antes sus experimentos.</p>
+          <p className="danger-zone muted">
+            Esta versión tiene experimentos: para borrarla, borra antes sus
+            experimentos.
+          </p>
         )}
       </details>
     </>

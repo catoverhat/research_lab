@@ -33,7 +33,11 @@ export async function deleteFinding(id: string): Promise<FormState> {
 }
 
 /** The verdict on a hypothesis (supported, refuted, inconclusive...). */
-export async function updateHypothesisStatus(id: string, _: FormState, formData: FormData): Promise<FormState> {
+export async function updateHypothesisStatus(
+  id: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(hypothesisStatusSchema, formData);
   if (state) return state;

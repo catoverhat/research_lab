@@ -48,13 +48,19 @@ test("anything that could change something is blocked", () => {
 
 test("as a hook: exit 2 with the reason when blocked, 0 when allowed, 2 on bad input", () => {
   const hook = fileURLToPath(new URL("./readonly-git.mjs", import.meta.url));
-  const run = (input) => spawnSync(process.execPath, [hook], { input, encoding: "utf8" });
-  const bash = (command) => JSON.stringify({ tool_name: "Bash", tool_input: { command } });
+  const run = (input) =>
+    spawnSync(process.execPath, [hook], { input, encoding: "utf8" });
+  const bash = (command) =>
+    JSON.stringify({ tool_name: "Bash", tool_input: { command } });
 
   const blocked = run(bash("git status > x.txt"));
   assert.equal(blocked.status, 2);
   assert.match(blocked.stderr, /^Explore es de solo lectura: /);
   assert.equal(run(bash("git log --oneline -3")).status, 0);
-  assert.equal(run(JSON.stringify({ tool_name: "Read", tool_input: { file_path: "x" } })).status, 0);
+  assert.equal(
+    run(JSON.stringify({ tool_name: "Read", tool_input: { file_path: "x" } }))
+      .status,
+    0,
+  );
   assert.equal(run("not json").status, 2, "fails closed");
 });

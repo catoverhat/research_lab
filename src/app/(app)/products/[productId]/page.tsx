@@ -1,37 +1,66 @@
 import { notFound } from "next/navigation";
-import { addPrice, deleteProduct, updateProduct } from "@/core/products/actions";
+import {
+  addPrice,
+  deleteProduct,
+  updateProduct,
+} from "@/core/products/actions";
 import { ProductFields } from "@/core/products/product-fields";
 import { hasTrend, priceSeries } from "@/core/products/price-series";
 import { TimeLine } from "@/shared/charts/time-line";
 import { productInUse } from "@/core/products/schema";
-import { dash, date, money, productLabel, text, today, unitLabel } from "@/shared/format";
+import {
+  dash,
+  date,
+  money,
+  productLabel,
+  text,
+  today,
+  unitLabel,
+} from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
-import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
+import {
+  ActionForm,
+  DeleteButton,
+  Field,
+  SubmitButton,
+} from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
 export const metadata = { title: "Producto" };
 
-const stock = (value: boolean | null) => (value == null ? dash : value ? "Sí" : "No");
+const stock = (value: boolean | null) =>
+  value == null ? dash : value ? "Sí" : "No";
 
-export default async function ProductPage({ params }: { params: Promise<{ productId: string }> }) {
+export default async function ProductPage({
+  params,
+}: {
+  params: Promise<{ productId: string }>;
+}) {
   const { productId } = await params;
   const supabase = await requireUser();
   const [product, history, extras, ingredients, suppliers] = await Promise.all([
     supabase
       .from("products")
-      .select("*, ingredients(name), product_prices(count), formulation_ingredients(count)")
+      .select(
+        "*, ingredients(name), product_prices(count), formulation_ingredients(count)",
+      )
       .eq("id", productId)
       .maybeSingle(),
     supabase
       .from("v_price_history")
-      .select("price_id, price, currency, observed_on, supplier, in_stock, unit_cost")
+      .select(
+        "price_id, price, currency, observed_on, supplier, in_stock, unit_cost",
+      )
       .eq("product_id", productId)
       .order("observed_on", { ascending: false })
       .order("created_at", { ascending: false })
       .order("price_id"),
     // The view has no notes or source; fetch them per price.
-    supabase.from("product_prices").select("id, notes, sources(url)").eq("product_id", productId),
+    supabase
+      .from("product_prices")
+      .select("id, notes, sources(url)")
+      .eq("product_id", productId),
     supabase.from("ingredients").select("name").order("name"),
     supabase.from("suppliers").select("name").order("name"),
   ]);
@@ -44,7 +73,9 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
 
   return (
     <>
-      <Breadcrumb trail={[{ href: "/products", label: "Productos" }]}>{productLabel(p)}</Breadcrumb>
+      <Breadcrumb trail={[{ href: "/products", label: "Productos" }]}>
+        {productLabel(p)}
+      </Breadcrumb>
       <h1>{productLabel(p)}</h1>
 
       <section className="card">
@@ -76,9 +107,15 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
               const url = extra?.sources?.url;
               return (
                 <Row key={h.price_id}>
-                  <RowTitle className="sm:whitespace-nowrap">{date(h.observed_on)}</RowTitle>
-                  <Cell label="Precio">{money(h.price, h.currency ?? undefined)}</Cell>
-                  <Cell label={`Por ${unitLabel(p.unit)}`}>{money(h.unit_cost, h.currency ?? undefined, 4)}</Cell>
+                  <RowTitle className="sm:whitespace-nowrap">
+                    {date(h.observed_on)}
+                  </RowTitle>
+                  <Cell label="Precio">
+                    {money(h.price, h.currency ?? undefined)}
+                  </Cell>
+                  <Cell label={`Por ${unitLabel(p.unit)}`}>
+                    {money(h.unit_cost, h.currency ?? undefined, 4)}
+                  </Cell>
                   <Cell label="Proveedor">
                     {url ? (
                       <a href={url} target="_blank" rel="noreferrer">
@@ -98,16 +135,32 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
           </Table>
         )}
         <h3>Añadir precio</h3>
-        <p className="muted">Los precios no se editan: cada observación es una fila nueva.</p>
-        <ActionForm action={addPrice.bind(null, p.id)} className="form-grid" resetOnSuccess>
+        <p className="muted">
+          Los precios no se editan: cada observación es una fila nueva.
+        </p>
+        <ActionForm
+          action={addPrice.bind(null, p.id)}
+          className="form-grid"
+          resetOnSuccess
+        >
           <Field label="Precio (RD$)" name="price">
             <input name="price" type="number" step="0.01" min="0" required />
           </Field>
           <Field label="Fecha" name="observed_on">
-            <input name="observed_on" type="date" required defaultValue={today()} />
+            <input
+              name="observed_on"
+              type="date"
+              required
+              defaultValue={today()}
+            />
           </Field>
           <Field label="Proveedor" name="supplier">
-            <input name="supplier" list="supplier-names" autoComplete="off" defaultValue={latest?.supplier ?? ""} />
+            <input
+              name="supplier"
+              list="supplier-names"
+              autoComplete="off"
+              defaultValue={latest?.supplier ?? ""}
+            />
           </Field>
           <datalist id="supplier-names">
             {must(suppliers).map((s) => (
@@ -121,10 +174,19 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
               <option value="false">No</option>
             </select>
           </Field>
-          <Field label="URL donde se vio" name="source_url" hint="Se guarda como fuente comercial.">
+          <Field
+            label="URL donde se vio"
+            name="source_url"
+            hint="Se guarda como fuente comercial."
+          >
             <input name="source_url" type="url" />
           </Field>
-          <Field label="Notas" name="notes" wide hint="Por ejemplo: Precio especial RD$ 200 (habitual arriba).">
+          <Field
+            label="Notas"
+            name="notes"
+            wide
+            hint="Por ejemplo: Precio especial RD$ 200 (habitual arriba)."
+          >
             <textarea name="notes" rows={2} />
           </Field>
           <div>
@@ -135,7 +197,10 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
 
       <details className="card">
         <summary>Editar producto</summary>
-        <ActionForm action={updateProduct.bind(null, p.id)} className="form-grid">
+        <ActionForm
+          action={updateProduct.bind(null, p.id)}
+          className="form-grid"
+        >
           <ProductFields
             product={p}
             ingredient={p.ingredients?.name}

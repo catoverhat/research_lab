@@ -9,10 +9,13 @@ export async function proxy(request: NextRequest) {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {
-        for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+        for (const { name, value } of cookiesToSet)
+          request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
-        for (const [key, value] of Object.entries(headers)) response.headers.set(key, value);
+        for (const { name, value, options } of cookiesToSet)
+          response.cookies.set(name, value, options);
+        for (const [key, value] of Object.entries(headers))
+          response.headers.set(key, value);
       },
     },
   });
@@ -22,7 +25,9 @@ export async function proxy(request: NextRequest) {
   const onLogin = request.nextUrl.pathname === "/login";
   if (signedIn !== onLogin) return response;
 
-  const redirect = NextResponse.redirect(new URL(signedIn ? "/" : "/login", request.url));
+  const redirect = NextResponse.redirect(
+    new URL(signedIn ? "/" : "/login", request.url),
+  );
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
   return redirect;
 }

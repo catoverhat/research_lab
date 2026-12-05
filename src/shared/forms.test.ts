@@ -38,11 +38,18 @@ test("numbers are validated, not coerced", () => {
 });
 
 test("parseForm returns data or field errors", () => {
-  const schema = z.object({ name: z.string().min(1), unit: oneOf({ g: "g", ml: "ml" }) });
-  assert.deepEqual(parseForm(schema, form({ name: "Leche", unit: "ml", $ACTION_ID: "x" })).data, {
-    name: "Leche",
-    unit: "ml",
+  const schema = z.object({
+    name: z.string().min(1),
+    unit: oneOf({ g: "g", ml: "ml" }),
   });
+  assert.deepEqual(
+    parseForm(schema, form({ name: "Leche", unit: "ml", $ACTION_ID: "x" }))
+      .data,
+    {
+      name: "Leche",
+      unit: "ml",
+    },
+  );
   const bad = parseForm(schema, form({ name: "", unit: "kg" }));
   assert.equal(bad.data, undefined);
   assert.ok(bad.state?.fieldErrors?.name);
@@ -51,48 +58,75 @@ test("parseForm returns data or field errors", () => {
 
 test("database errors map to form messages", () => {
   assert.match(
-    dbError({ code: "23503", message: 'update or delete on table "products" violates foreign key constraint' }).error!,
+    dbError({
+      code: "23503",
+      message:
+        'update or delete on table "products" violates foreign key constraint',
+    }).error!,
     /No se puede borrar/,
   );
   assert.match(
-    dbError({ code: "23503", message: 'insert or update on table "product_prices" violates foreign key constraint' }).error!,
+    dbError({
+      code: "23503",
+      message:
+        'insert or update on table "product_prices" violates foreign key constraint',
+    }).error!,
     /ya no existe/,
   );
   assert.match(
-    dbError({ code: "23514", message: "formulation already has recorded experiments; create a new version instead" }).error!,
+    dbError({
+      code: "23514",
+      message:
+        "formulation already has recorded experiments; create a new version instead",
+    }).error!,
     /versión nueva/,
   );
   // The messages raised by supabase/migrations/20261127162447_domain_rules_in_database.sql.
   assert.match(
     dbError({
       code: "23514",
-      message: "a recorded experiment cannot go back to planned or cancelled, nor change recipe; delete it instead",
+      message:
+        "a recorded experiment cannot go back to planned or cancelled, nor change recipe; delete it instead",
     }).error!,
     /no vuelve a planificado/,
   );
   assert.match(
-    dbError({ code: "23514", message: "product has prices or is in recipes; create a new product for another presentation" })
-      .error!,
+    dbError({
+      code: "23514",
+      message:
+        "product has prices or is in recipes; create a new product for another presentation",
+    }).error!,
     /tamaño y unidad no cambian/,
   );
   assert.match(
     dbError({
       code: "23514",
-      message: 'new row for relation "product_prices" violates check constraint "product_prices_currency_dop"',
+      message:
+        'new row for relation "product_prices" violates check constraint "product_prices_currency_dop"',
     }).error!,
     /solo .* DOP/,
   );
-  assert.match(dbError({ code: "P0002", message: "formulation not found" }).error!, /ya no existe/);
-  assert.match(dbError({ code: "PGRST116", message: "0 rows" }).error!, /ya no existe/);
+  assert.match(
+    dbError({ code: "P0002", message: "formulation not found" }).error!,
+    /ya no existe/,
+  );
+  assert.match(
+    dbError({ code: "PGRST116", message: "0 rows" }).error!,
+    /ya no existe/,
+  );
   // supabase/migrations/20261127222003_experiment_baseline_and_sensory_stats.sql
   assert.match(
-    dbError({ code: "23514", message: "sensory evaluations need a completed or failed experiment" }).error!,
+    dbError({
+      code: "23514",
+      message: "sensory evaluations need a completed or failed experiment",
+    }).error!,
     /realizado o fallido/,
   );
   assert.match(
     dbError({
       code: "23514",
-      message: 'new row for relation "experiments" violates check constraint "experiments_baseline_not_self"',
+      message:
+        'new row for relation "experiments" violates check constraint "experiments_baseline_not_self"',
     }).error!,
     /consigo mismo/,
   );

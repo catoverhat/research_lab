@@ -9,17 +9,33 @@ import { FormulationFields } from "./formulation-fields";
 import { formulationStatus } from "./schema";
 
 /** A cost; a partial sum is labelled, never shown as complete. */
-export function CostCell({ value, missing, batch }: { value: number | null; missing: number | null; batch?: boolean }) {
+export function CostCell({
+  value,
+  missing,
+  batch,
+}: {
+  value: number | null;
+  missing: number | null;
+  batch?: boolean;
+}) {
   return (
     <>
       {money(value)}
       {batch && value != null && " por lote"}
-      {!!missing && <span className="warning"> · {missingText(missing, "precio")}</span>}
+      {!!missing && (
+        <span className="warning"> · {missingText(missing, "precio")}</span>
+      )}
     </>
   );
 }
 
-export async function FormulationsSection({ supabase, projectId }: { supabase: Client; projectId: string }) {
+export async function FormulationsSection({
+  supabase,
+  projectId,
+}: {
+  supabase: Client;
+  projectId: string;
+}) {
   const [formulations, costs] = await Promise.all([
     supabase
       .from("formulations")
@@ -29,7 +45,9 @@ export async function FormulationsSection({ supabase, projectId }: { supabase: C
       .order("version"),
     supabase
       .from("v_formulation_cost")
-      .select("formulation_id, cost_per_serving, total_cost, ingredients_without_price")
+      .select(
+        "formulation_id, cost_per_serving, total_cost, ingredients_without_price",
+      )
       .eq("project_id", projectId),
   ]);
   const recipes = must(formulations);
@@ -62,7 +80,9 @@ export async function FormulationsSection({ supabase, projectId }: { supabase: C
                 </RowTitle>
                 <Cell label="Nombre">{text(f.name)}</Cell>
                 <Cell label="Estado">
-                  <span className={badgeClass(f.status)}>{label(formulationStatus, f.status)}</span>
+                  <span className={badgeClass(f.status)}>
+                    {label(formulationStatus, f.status)}
+                  </span>
                 </Cell>
                 <Cell label="Coste por ración">
                   <CostCell
@@ -78,7 +98,10 @@ export async function FormulationsSection({ supabase, projectId }: { supabase: C
       )}
       <details>
         <summary>Nueva receta</summary>
-        <ActionForm action={createFormulation.bind(null, projectId)} className="form-grid pt-3">
+        <ActionForm
+          action={createFormulation.bind(null, projectId)}
+          className="form-grid pt-3"
+        >
           <FormulationFields />
           <div>
             <SubmitButton>Crear receta</SubmitButton>

@@ -1,6 +1,15 @@
 "use client";
 
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { date, money, num } from "@/shared/format";
 import { chartColors as c, maxSeries } from "./palette";
 import { ChartTooltip } from "./tooltip";
@@ -19,25 +28,37 @@ export function TimeLine({
   caption: string;
 }) {
   const shown = series.slice(0, maxSeries);
-  const days = [...new Set(shown.flatMap((s) => s.points.map((p) => p.day)))].sort();
+  const days = [
+    ...new Set(shown.flatMap((s) => s.points.map((p) => p.day))),
+  ].sort();
   // One row per day; a series without a value that day stays null (the step carries the last value).
   const rows = days.map((day) => ({
     t: Date.parse(day),
-    ...Object.fromEntries(shown.map((s, i) => [`s${i}`, s.points.find((p) => p.day === day)?.value ?? null])),
+    ...Object.fromEntries(
+      shown.map((s, i) => [
+        `s${i}`,
+        s.points.find((p) => p.day === day)?.value ?? null,
+      ]),
+    ),
   }));
   const format = (v: number) => (unit === "money" ? money(v) : num(v));
-  const tick = (v: number) => (unit === "money" ? money(v, "DOP", 0) : num(v, 0));
+  const tick = (v: number) =>
+    unit === "money" ? money(v, "DOP", 0) : num(v, 0);
   const day = (t: number) => date(new Date(t).toISOString().slice(0, 10));
   const observations = shown.reduce((n, s) => n + s.points.length, 0);
 
   return (
     <figure className="space-y-2">
       <figcaption className="text-sm text-on-surface-variant">
-        {caption} · {observations} {observations === 1 ? "observación" : "observaciones"}
+        {caption} · {observations}{" "}
+        {observations === 1 ? "observación" : "observaciones"}
       </figcaption>
       <div className="h-60 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={{ top: 8, right: 24, bottom: 4, left: 8 }}>
+          <LineChart
+            data={rows}
+            margin={{ top: 8, right: 24, bottom: 4, left: 8 }}
+          >
             <CartesianGrid stroke={c.grid} vertical={false} />
             <XAxis
               dataKey="t"
@@ -50,14 +71,24 @@ export function TimeLine({
               tick={{ fill: c.inkSecondary, fontSize: 11 }}
               padding={{ left: 24, right: 24 }}
             />
-            <YAxis tickFormatter={tick} stroke={c.axis} tick={{ fill: c.inkSecondary, fontSize: 11 }} width={72} domain={["auto", "auto"]} />
+            <YAxis
+              tickFormatter={tick}
+              stroke={c.axis}
+              tick={{ fill: c.inkSecondary, fontSize: 11 }}
+              width={72}
+              domain={["auto", "auto"]}
+            />
             <Tooltip
               cursor={{ stroke: c.axis, strokeWidth: 1 }}
               content={(props) => (
                 <ChartTooltip
                   active={props.active}
                   payload={props.payload}
-                  title={typeof props.label === "number" ? day(props.label) : undefined}
+                  title={
+                    typeof props.label === "number"
+                      ? day(props.label)
+                      : undefined
+                  }
                   format={format}
                 />
               )}
@@ -66,7 +97,9 @@ export function TimeLine({
               <Legend
                 iconType="plainline"
                 wrapperStyle={{ fontSize: 13 }}
-                formatter={(value) => <span style={{ color: c.ink }}>{value}</span>}
+                formatter={(value) => (
+                  <span style={{ color: c.ink }}>{value}</span>
+                )}
               />
             )}
             {shown.map((s, i) => (
@@ -79,8 +112,18 @@ export function TimeLine({
                 stroke={c.series[i]}
                 strokeWidth={2}
                 connectNulls
-                dot={{ r: 4, fill: c.series[i], stroke: c.surface, strokeWidth: 2 }}
-                activeDot={{ r: 6, fill: c.series[i], stroke: c.surface, strokeWidth: 2 }}
+                dot={{
+                  r: 4,
+                  fill: c.series[i],
+                  stroke: c.surface,
+                  strokeWidth: 2,
+                }}
+                activeDot={{
+                  r: 6,
+                  fill: c.series[i],
+                  stroke: c.surface,
+                  strokeWidth: 2,
+                }}
                 isAnimationActive={false}
               />
             ))}

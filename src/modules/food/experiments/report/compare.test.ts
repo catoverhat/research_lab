@@ -1,11 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comparable, compositionDiff, compositionMatrix, delta, sensoryRows } from "./compare.ts";
+import {
+  comparable,
+  compositionDiff,
+  compositionMatrix,
+  delta,
+  sensoryRows,
+} from "./compare.ts";
 
-const line = (productId: string, quantity: number, unit = "g") => ({ productId, label: productId, unit, quantity });
+const line = (productId: string, quantity: number, unit = "g") => ({
+  productId,
+  label: productId,
+  unit,
+  quantity,
+});
 
 test("compositionDiff names what changed against the reference, changes first", () => {
-  const diff = compositionDiff([line("cacao", 25), line("leche", 250, "ml"), line("canela", 1)], [line("cacao", 20), line("leche", 250, "ml"), line("azúcar", 10)]);
+  const diff = compositionDiff(
+    [line("cacao", 25), line("leche", 250, "ml"), line("canela", 1)],
+    [line("cacao", 20), line("leche", 250, "ml"), line("azúcar", 10)],
+  );
   assert.deepEqual(
     diff.map((d) => [d.label, d.change, d.current, d.reference]),
     [
@@ -32,7 +46,11 @@ test("delta is null when a side is unknown, and has no percentage over zero", ()
 });
 
 test("sensoryRows: overall first, then liking, then adjustment; the reference mean only on the same scale", () => {
-  const stats = (attribute: string, avg: number, scale: "hedonic" | "jar" = "jar") => ({
+  const stats = (
+    attribute: string,
+    avg: number,
+    scale: "hedonic" | "jar" = "jar",
+  ) => ({
     attribute,
     scale,
     evaluations: 2,
@@ -45,8 +63,17 @@ test("sensoryRows: overall first, then liking, then adjustment; the reference me
     tooMuch: null,
   });
   const rows = sensoryRows(
-    [stats("espesor", 1), stats("overall", 7, "hedonic"), stats("amargor", -1), stats("apariencia", 8, "hedonic")],
-    [stats("overall", 6, "hedonic"), stats("espesor", 0), stats("amargor", 6, "hedonic")],
+    [
+      stats("espesor", 1),
+      stats("overall", 7, "hedonic"),
+      stats("amargor", -1),
+      stats("apariencia", 8, "hedonic"),
+    ],
+    [
+      stats("overall", 6, "hedonic"),
+      stats("espesor", 0),
+      stats("amargor", 6, "hedonic"),
+    ],
   );
   assert.deepEqual(
     rows.map((r) => [r.attribute, r.avg, r.reference]),

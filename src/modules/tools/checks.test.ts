@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checksBreakdown, checksSummary, criterionSummary, groupByCriterion, shortRevision } from "./checks.ts";
+import {
+  checksBreakdown,
+  checksSummary,
+  criterionSummary,
+  groupByCriterion,
+  shortRevision,
+} from "./checks.ts";
 
 test("checks are grouped in the criteria's order and empty criteria stay", () => {
   const groups = groupByCriterion([
@@ -10,39 +16,97 @@ test("checks are grouped in the criteria's order and empty criteria stay", () =>
   ]);
   assert.deepEqual(
     groups.map((g) => g.criterion),
-    ["license", "maintenance", "footprint", "security", "privacy", "cost", "overlap", "fit"],
+    [
+      "license",
+      "maintenance",
+      "footprint",
+      "security",
+      "privacy",
+      "cost",
+      "overlap",
+      "fit",
+    ],
   );
-  assert.deepEqual(groups.map((g) => g.checks.length), [1, 0, 0, 0, 0, 0, 0, 2]);
+  assert.deepEqual(
+    groups.map((g) => g.checks.length),
+    [1, 0, 0, 0, 0, 0, 0, 2],
+  );
 });
 
 test("a commit shows short, a version as it is", () => {
-  assert.equal(shortRevision("0123456789abcdef0123456789abcdef01234567"), "0123456");
+  assert.equal(
+    shortRevision("0123456789abcdef0123456789abcdef01234567"),
+    "0123456",
+  );
   assert.equal(shortRevision("v1.2.3"), "v1.2.3");
   assert.equal(shortRevision(null), null);
 });
 
 test("the breakdown under the total", () => {
-  assert.equal(checksBreakdown({ favorable: 7, unfavorable: 3, blocking: 2, undetermined: 1 }), "7 a favor · 3 en contra · 2 bloquean · 1 sin determinar");
+  assert.equal(
+    checksBreakdown({
+      favorable: 7,
+      unfavorable: 3,
+      blocking: 2,
+      undetermined: 1,
+    }),
+    "7 a favor · 3 en contra · 2 bloquean · 1 sin determinar",
+  );
 });
 
 test("the table summary starts with the count", () => {
-  assert.equal(checksSummary({ checks: 1, favorable: 1, unfavorable: 0, blocking: 0, undetermined: 0 }), "1 · 1 a favor · 0 en contra");
+  assert.equal(
+    checksSummary({
+      checks: 1,
+      favorable: 1,
+      unfavorable: 0,
+      blocking: 0,
+      undetermined: 0,
+    }),
+    "1 · 1 a favor · 0 en contra",
+  );
 });
 
 test("the checks summary names blocking and undetermined only when there are some", () => {
-  assert.equal(checksSummary({ checks: 9, favorable: 3, unfavorable: 6, blocking: 0, undetermined: 0 }), "9 · 3 a favor · 6 en contra");
   assert.equal(
-    checksSummary({ checks: 9, favorable: 3, unfavorable: 3, blocking: 1, undetermined: 2 }),
+    checksSummary({
+      checks: 9,
+      favorable: 3,
+      unfavorable: 6,
+      blocking: 0,
+      undetermined: 0,
+    }),
+    "9 · 3 a favor · 6 en contra",
+  );
+  assert.equal(
+    checksSummary({
+      checks: 9,
+      favorable: 3,
+      unfavorable: 3,
+      blocking: 1,
+      undetermined: 2,
+    }),
     "9 · 3 a favor · 3 en contra · 1 bloquea · 2 sin determinar",
   );
 });
 
 test("each criterion summarises its own checks, or says it was not checked", () => {
   assert.equal(criterionSummary([]), "Sin comprobar");
-  assert.equal(criterionSummary([{ result: "favorable" }]), "1 comprobación · 1 a favor");
   assert.equal(
-    criterionSummary([{ result: "favorable" }, { result: "unfavorable" }, { result: null }, { result: "blocking" }]),
+    criterionSummary([{ result: "favorable" }]),
+    "1 comprobación · 1 a favor",
+  );
+  assert.equal(
+    criterionSummary([
+      { result: "favorable" },
+      { result: "unfavorable" },
+      { result: null },
+      { result: "blocking" },
+    ]),
     "4 comprobaciones · 1 a favor · 1 en contra · 1 bloquea · 1 sin determinar",
   );
-  assert.equal(criterionSummary([{ result: "blocking" }, { result: "blocking" }]), "2 comprobaciones · 2 bloquean");
+  assert.equal(
+    criterionSummary([{ result: "blocking" }, { result: "blocking" }]),
+    "2 comprobaciones · 2 bloquean",
+  );
 });

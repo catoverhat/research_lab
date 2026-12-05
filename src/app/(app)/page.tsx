@@ -4,11 +4,20 @@ import { createArea, deleteArea, renameArea } from "@/core/areas/actions";
 import { listAreas } from "@/core/areas/data";
 import { createProject } from "@/core/projects/actions";
 import { ProjectFields } from "@/core/projects/project-fields";
-import { projectFilters, projectModule, projectStatus } from "@/core/projects/schema";
+import {
+  projectFilters,
+  projectModule,
+  projectStatus,
+} from "@/core/projects/schema";
 import { searchPattern } from "@/core/projects/search";
 import { label, text } from "@/shared/format";
 import { must, requireUser } from "@/shared/supabase/server";
-import { ActionForm, DeleteButton, Field, SubmitButton } from "@/shared/ui/form";
+import {
+  ActionForm,
+  DeleteButton,
+  Field,
+  SubmitButton,
+} from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
@@ -35,7 +44,9 @@ export default async function ProjectsPage({
   if (pattern) query = query.ilike("search_text", pattern);
   if (tipo) query = query.eq("module", tipo);
   if (estado) query = query.eq("status", estado);
-  if (area) query = area === "none" ? query.is("area_id", null) : query.eq("area_id", area);
+  if (area)
+    query =
+      area === "none" ? query.is("area_id", null) : query.eq("area_id", area);
 
   const [projects, total, areas, areaUse] = await Promise.all([
     query.then(must),
@@ -44,10 +55,15 @@ export default async function ProjectsPage({
       .select("id", { count: "exact", head: true })
       .then((r) => (must(r), r.count ?? 0)),
     listAreas(supabase),
-    supabase.from("research_projects").select("area_id").not("area_id", "is", null).then(must),
+    supabase
+      .from("research_projects")
+      .select("area_id")
+      .not("area_id", "is", null)
+      .then(must),
   ]);
   const inUse = new Map<string, number>();
-  for (const p of areaUse) if (p.area_id) inUse.set(p.area_id, (inUse.get(p.area_id) ?? 0) + 1);
+  for (const p of areaUse)
+    if (p.area_id) inUse.set(p.area_id, (inUse.get(p.area_id) ?? 0) + 1);
   const plural = (n: number) => `${n} ${n === 1 ? "proyecto" : "proyectos"}`;
 
   return (
@@ -58,10 +74,20 @@ export default async function ProjectsPage({
           Nuevo proyecto
         </Link>
       </div>
-      <form method="get" role="search" className="flex flex-wrap items-end gap-4">
+      <form
+        method="get"
+        role="search"
+        className="flex flex-wrap items-end gap-4"
+      >
         <div className="min-w-0 flex-1 sm:min-w-60">
           <Field label="Buscar" name="q">
-            <input type="search" name="q" defaultValue={q} autoComplete="off" placeholder="Clave, título, objetivo o área" />
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              autoComplete="off"
+              placeholder="Clave, título, objetivo o área"
+            />
           </Field>
         </div>
         <button type="submit" className="btn sm:order-last">
@@ -110,14 +136,22 @@ export default async function ProjectsPage({
       </form>
       {projects.length === 0 && filtered && (
         <p className="muted" role="status">
-          Ningún proyecto coincide con {pattern ? `«${q.trim()}»` : "los filtros elegidos"}. <Link href="/">Limpiar</Link>
+          Ningún proyecto coincide con{" "}
+          {pattern ? `«${q.trim()}»` : "los filtros elegidos"}.{" "}
+          <Link href="/">Limpiar</Link>
         </p>
       )}
-      {projects.length === 0 && !filtered && <p className="muted">Aún no hay proyectos. Crea el primero con «Nuevo proyecto».</p>}
+      {projects.length === 0 && !filtered && (
+        <p className="muted">
+          Aún no hay proyectos. Crea el primero con «Nuevo proyecto».
+        </p>
+      )}
       {projects.length > 0 && (
         <>
           <p className="muted" role="status">
-            {filtered ? `${projects.length} de ${plural(total)}` : plural(projects.length)}
+            {filtered
+              ? `${projects.length} de ${plural(total)}`
+              : plural(projects.length)}
             {filtered && (
               <>
                 {" · "}
@@ -140,7 +174,9 @@ export default async function ProjectsPage({
               <Row key={p.id}>
                 <RowTitle>
                   <Link href={`/projects/${p.id}`}>
-                    <span className="font-mono text-xs text-on-surface-variant">{p.key}</span>{" "}
+                    <span className="font-mono text-xs text-on-surface-variant">
+                      {p.key}
+                    </span>{" "}
                     {p.title}
                   </Link>
                 </RowTitle>
@@ -151,7 +187,9 @@ export default async function ProjectsPage({
                   {p.area_name ?? "Sin área"}
                 </Cell>
                 <Cell label="Estado">
-                  <span className={badgeClass(p.status)}>{label(projectStatus, p.status)}</span>
+                  <span className={badgeClass(p.status)}>
+                    {label(projectStatus, p.status)}
+                  </span>
                 </Cell>
                 <Cell label="Objetivo">{text(p.objective)}</Cell>
               </Row>
@@ -170,7 +208,9 @@ export default async function ProjectsPage({
       </details>
       <details id="areas" className="card" open={params.areas === "1"}>
         <summary>Áreas</summary>
-        <p className="muted">Renombrar un área cambia el nombre en todos sus proyectos.</p>
+        <p className="muted">
+          Renombrar un área cambia el nombre en todos sus proyectos.
+        </p>
         {areas.length === 0 ? (
           <p className="muted">Aún no hay áreas.</p>
         ) : (
@@ -182,16 +222,26 @@ export default async function ProjectsPage({
                   key={a.id}
                   className="grid grid-cols-2 items-center gap-2 border-b border-outline-variant pb-3 last:border-b-0 sm:grid-cols-[1fr_auto_12rem] sm:gap-3 sm:border-b-0 sm:pb-0"
                 >
-                  <ActionForm action={renameArea.bind(null, a.id)} className="contents">
+                  <ActionForm
+                    action={renameArea.bind(null, a.id)}
+                    className="contents"
+                  >
                     <div className="col-span-2 sm:col-span-1">
-                      <input name="name" required aria-label={`Nombre del área ${a.name}`} defaultValue={a.name} />
+                      <input
+                        name="name"
+                        required
+                        aria-label={`Nombre del área ${a.name}`}
+                        defaultValue={a.name}
+                      />
                     </div>
                     <SubmitButton className="btn btn-secondary w-full sm:w-auto">
                       Renombrar<span className="sr-only"> {a.name}</span>
                     </SubmitButton>
                   </ActionForm>
                   {n > 0 ? (
-                    <span className="muted flex min-h-11 items-center justify-center sm:justify-start">En uso · {plural(n)}</span>
+                    <span className="muted flex min-h-11 items-center justify-center sm:justify-start">
+                      En uso · {plural(n)}
+                    </span>
                   ) : (
                     <DeleteButton
                       action={deleteArea.bind(null, a.id)}
@@ -209,7 +259,11 @@ export default async function ProjectsPage({
         )}
         <p className="font-semibold">Nueva área</p>
         <ActionForm action={createArea} className="form-grid" resetOnSuccess>
-          <Field label="Nombre" name="name" hint="Nómbrala por lo que se estudia, no por el lugar.">
+          <Field
+            label="Nombre"
+            name="name"
+            hint="Nómbrala por lo que se estudia, no por el lugar."
+          >
             <input name="name" required />
           </Field>
           <Field label="Notas" name="notes">

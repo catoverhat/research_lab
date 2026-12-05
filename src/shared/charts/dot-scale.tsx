@@ -2,7 +2,13 @@ import { cx } from "class-variance-authority";
 import { num, signed as signedNum } from "@/shared/format";
 import { chartColors as c } from "./palette";
 
-export type DotRow = { label: string; value: number; min: number; max: number; reference: number | null };
+export type DotRow = {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  reference: number | null;
+};
 
 /**
  * Scores on a fixed scale, one row per attribute: the mean as a dot, its range (min-max) as a
@@ -32,8 +38,10 @@ export function DotScale({
   signed?: boolean;
 }) {
   const format = (v: number) => (signed ? signedNum(v, 1) : num(v, 1));
-  const tickLabel = (v: number) => (v === center && centerLabel ? centerLabel : format(v));
-  const rowH = 40, axisH = 26;
+  const tickLabel = (v: number) =>
+    v === center && centerLabel ? centerLabel : format(v);
+  const rowH = 40,
+    axisH = 26;
   const H = rows.length * rowH + axisH;
   const ticks = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   const hasReference = rows.some((r) => r.reference != null);
@@ -46,7 +54,12 @@ export function DotScale({
   const plot = (W: number, L: number, R: number, className: string) => {
     const x = (v: number) => L + ((v - lo) / (hi - lo)) * (W - L - R);
     return (
-      <svg viewBox={`0 0 ${W} ${H}`} className={cx("w-full", className)} role="img" aria-label={`${caption}. ${rows.map(summary).join("; ")}.`}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className={cx("w-full", className)}
+        role="img"
+        aria-label={`${caption}. ${rows.map(summary).join("; ")}.`}
+      >
         {ticks.map((t) => (
           <g key={t}>
             <line
@@ -57,7 +70,14 @@ export function DotScale({
               stroke={t === center ? c.axis : c.grid}
               strokeWidth={t === center ? 1.5 : 1}
             />
-            <text x={x(t)} y={H - 8} textAnchor="middle" fontSize={11} fill={c.inkSecondary} className="tabular-nums">
+            <text
+              x={x(t)}
+              y={H - 8}
+              textAnchor="middle"
+              fontSize={11}
+              fill={c.inkSecondary}
+              className="tabular-nums"
+            >
               {tickLabel(t)}
             </text>
           </g>
@@ -68,22 +88,70 @@ export function DotScale({
             <g key={r.label}>
               {/* Mouse hover tooltip over the whole row. */}
               <title>{summary(r)}</title>
-              <rect x={0} y={y - rowH / 2} width={W} height={rowH} fill="transparent" />
-              <text x={L - 10} y={y + 4} textAnchor="end" fontSize={13} fill={c.ink}>
+              <rect
+                x={0}
+                y={y - rowH / 2}
+                width={W}
+                height={rowH}
+                fill="transparent"
+              />
+              <text
+                x={L - 10}
+                y={y + 4}
+                textAnchor="end"
+                fontSize={13}
+                fill={c.ink}
+              >
                 {r.label}
               </text>
               {r.max > r.min && (
-                <line x1={x(r.min)} x2={x(r.max)} y1={y} y2={y} stroke={c.axis} strokeWidth={2} strokeLinecap="round" />
+                <line
+                  x1={x(r.min)}
+                  x2={x(r.max)}
+                  y1={y}
+                  y2={y}
+                  stroke={c.axis}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                />
               )}
               {/* Reference: a hollow dot of the same hue, told apart by shape (also in print). */}
               {r.reference != null && (
                 <>
-                  <line x1={x(r.reference)} x2={x(r.value)} y1={y} y2={y} stroke={c.series[0]} strokeWidth={2} />
-                  <circle cx={x(r.reference)} cy={y} r={5} fill={c.surface} stroke={c.series[0]} strokeWidth={2} />
+                  <line
+                    x1={x(r.reference)}
+                    x2={x(r.value)}
+                    y1={y}
+                    y2={y}
+                    stroke={c.series[0]}
+                    strokeWidth={2}
+                  />
+                  <circle
+                    cx={x(r.reference)}
+                    cy={y}
+                    r={5}
+                    fill={c.surface}
+                    stroke={c.series[0]}
+                    strokeWidth={2}
+                  />
                 </>
               )}
-              <circle cx={x(r.value)} cy={y} r={6} fill={c.series[0]} stroke={c.surface} strokeWidth={2} />
-              <text x={W - R + 10} y={y + 4} fontSize={13} fontWeight={600} fill={c.ink} className="tabular-nums">
+              <circle
+                cx={x(r.value)}
+                cy={y}
+                r={6}
+                fill={c.series[0]}
+                stroke={c.surface}
+                strokeWidth={2}
+              />
+              <text
+                x={W - R + 10}
+                y={y + 4}
+                fontSize={13}
+                fontWeight={600}
+                fill={c.ink}
+                className="tabular-nums"
+              >
                 {format(r.value)}
               </text>
             </g>
@@ -95,15 +163,31 @@ export function DotScale({
 
   return (
     <figure className="space-y-2">
-      <figcaption className="text-sm text-on-surface-variant">{caption}</figcaption>
+      <figcaption className="text-sm text-on-surface-variant">
+        {caption}
+      </figcaption>
       {hasReference && (
-        <p className="flex flex-wrap gap-4 text-sm text-on-surface-variant" aria-hidden="true">
+        <p
+          className="flex flex-wrap gap-4 text-sm text-on-surface-variant"
+          aria-hidden="true"
+        >
           <span className="inline-flex items-center gap-1.5">
-            <svg width="12" height="12"><circle cx="6" cy="6" r="5" fill={c.series[0]} /></svg>
+            <svg width="12" height="12">
+              <circle cx="6" cy="6" r="5" fill={c.series[0]} />
+            </svg>
             Este experimento
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <svg width="12" height="12"><circle cx="6" cy="6" r="4" fill={c.surface} stroke={c.series[0]} strokeWidth={2} /></svg>
+            <svg width="12" height="12">
+              <circle
+                cx="6"
+                cy="6"
+                r="4"
+                fill={c.surface}
+                stroke={c.series[0]}
+                strokeWidth={2}
+              />
+            </svg>
             Referencia{referenceLabel && `: ${referenceLabel}`}
           </span>
         </p>

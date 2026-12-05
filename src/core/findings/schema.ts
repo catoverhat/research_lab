@@ -23,4 +23,6 @@ export const findingSchema = z.object({
   hypothesis_id: optionalId,
 });
 
-export const hypothesisStatusSchema = z.object({ status: oneOf(hypothesisStatus) });
+export const hypothesisStatusSchema = z.object({
+  status: oneOf(hypothesisStatus),
+});

@@ -1,0 +1,384 @@
+// Biome is the linter and the formatter (80 columns, Prettier's style: the editor formats on save with it).
+// No assist: it would reorder imports.
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!src/shared/database/database.types.ts",
+      "!research/**/raw-data",
+      "!supabase",
+      "!**/*.md",
+      "!docs"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 80
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "jsxQuoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  "assist": {
+    "enabled": false
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "domains": {
+      "next": "recommended",
+      "react": "recommended"
+    },
+    "rules": {
+      "preset": "recommended",
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error"
+      },
+      "style": {
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "document": "React, no DOM a mano (CLAUDE.md, «Frontend»): usa estado, props, refs o eventos de React. Si no hay alternativa, biome-ignore con el motivo."
+            }
+          }
+        },
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+            },
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                },
+                "patterns": [
+                  {
+                    "group": ["@/core/**", "@/modules/**", "@/app/**"],
+                    "message": "shared no importa de core, modules ni app (docs/architecture.md)"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/areas/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "@/app/**",
+                      "@/core/**",
+                      "!@/core/areas",
+                      "!@/core/areas/**"
+                    ],
+                    "message": "core/areas solo importa de shared y de sí mismo"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/auth/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "@/app/**",
+                      "@/core/**",
+                      "!@/core/auth",
+                      "!@/core/auth/**"
+                    ],
+                    "message": "core/auth solo importa de shared y de sí mismo"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/findings/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "@/app/**",
+                      "@/core/**",
+                      "!@/core/findings",
+                      "!@/core/findings/**"
+                    ],
+                    "message": "core/findings solo importa de shared y de sí mismo"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/products/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "@/app/**",
+                      "@/core/**",
+                      "!@/core/products",
+                      "!@/core/products/**"
+                    ],
+                    "message": "core/products solo importa de shared y de sí mismo"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/projects/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/**",
+                      "@/app/**",
+                      "@/core/**",
+                      "!@/core/projects",
+                      "!@/core/projects/**"
+                    ],
+                    "message": "core/projects solo importa de shared y de sí mismo"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/food/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/modules/**",
+                      "!@/modules/food",
+                      "!@/modules/food/**"
+                    ],
+                    "message": "modules/food importa de shared, core y de sí mismo, nunca de otro módulo ni de app"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/tools/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/modules/**",
+                      "!@/modules/tools",
+                      "!@/modules/tools/**"
+                    ],
+                    "message": "modules/tools importa de shared, core y de sí mismo, nunca de otro módulo ni de app"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/shared/ui/icons.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": ["@/core/**", "@/modules/**", "@/app/**"],
+                    "message": "shared no importa de core, modules ni app (docs/architecture.md)"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // The code inside page.evaluate runs in the browser, not in React; innerText is what a person sees (textContent includes hidden text).
+      "includes": ["e2e/**"],
+      "linter": {
+        "rules": {
+          "style": { "noRestrictedGlobals": "off" },
+          "performance": { "useDomNodeTextContent": "off" }
+        }
+      }
+    },
+    {
+      // In a test, a wrong "!" makes the test fail, which is what we want.
+      "includes": ["**/*.test.ts"],
+      "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
+    },
+    {
+      // The favicon, not page content.
+      "includes": ["src/app/icon.svg"],
+      "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
+    }
+  ]
+}

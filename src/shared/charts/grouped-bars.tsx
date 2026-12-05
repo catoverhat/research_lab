@@ -1,6 +1,16 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { num, signed as signedNum } from "@/shared/format";
 import { chartColors as c, maxSeries } from "./palette";
 import { ChartTooltip } from "./tooltip";
@@ -33,26 +43,52 @@ export function GroupedBars({
   const shown = series.slice(0, maxSeries);
   const height = rows.length * (shown.length * 14 + 22) + 64;
   const format = (v: number) => (signed ? signedNum(v, 1) : num(v, 1));
-  const tickLabel = (v: number) => (v === origin && originLabel ? originLabel : format(v));
+  const tickLabel = (v: number) =>
+    v === origin && originLabel ? originLabel : format(v);
   // Recharts grows bars from 0, so values are drawn as distances from the origin and labelled back.
-  const data = rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "number" ? v - origin : v])));
+  const data = rows.map((r) =>
+    Object.fromEntries(
+      Object.entries(r).map(([k, v]) => [
+        k,
+        typeof v === "number" ? v - origin : v,
+      ]),
+    ),
+  );
   return (
     <figure className="space-y-2">
-      <figcaption className="text-sm text-on-surface-variant">{caption}</figcaption>
+      <figcaption className="text-sm text-on-surface-variant">
+        {caption}
+      </figcaption>
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" barGap={2} margin={{ top: 4, right: 24, bottom: 4, left: 8 }}>
+          <BarChart
+            data={data}
+            layout="vertical"
+            barGap={2}
+            margin={{ top: 4, right: 24, bottom: 4, left: 8 }}
+          >
             <CartesianGrid stroke={c.grid} horizontal={false} />
             <XAxis
               type="number"
               domain={[lo - origin, hi - origin]}
-              ticks={Array.from({ length: hi - lo + 1 }, (_, i) => lo + i - origin)}
+              ticks={Array.from(
+                { length: hi - lo + 1 },
+                (_, i) => lo + i - origin,
+              )}
               tickFormatter={(t: number) => tickLabel(t + origin)}
               stroke={c.axis}
               tick={{ fill: c.inkSecondary, fontSize: 11 }}
             />
-            <YAxis type="category" dataKey="label" width={110} stroke={c.axis} tick={{ fill: c.ink, fontSize: 12 }} />
-            {origin > lo && <ReferenceLine x={0} stroke={c.axis} strokeWidth={1.5} />}
+            <YAxis
+              type="category"
+              dataKey="label"
+              width={110}
+              stroke={c.axis}
+              tick={{ fill: c.ink, fontSize: 12 }}
+            />
+            {origin > lo && (
+              <ReferenceLine x={0} stroke={c.axis} strokeWidth={1.5} />
+            )}
             <Tooltip
               cursor={{ fill: c.grid, fillOpacity: 0.5 }}
               content={(props) => (
@@ -68,8 +104,12 @@ export function GroupedBars({
             <Legend
               iconType="rect"
               wrapperStyle={{ fontSize: 13 }}
-              itemSorter={(item) => shown.findIndex((s) => s.label === item.value)}
-              formatter={(value) => <span style={{ color: c.ink }}>{value}</span>}
+              itemSorter={(item) =>
+                shown.findIndex((s) => s.label === item.value)
+              }
+              formatter={(value) => (
+                <span style={{ color: c.ink }}>{value}</span>
+              )}
             />
             {shown.map((s, i) => (
               <Bar

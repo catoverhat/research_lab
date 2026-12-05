@@ -6,22 +6,38 @@ import { dbError, type FormState, parseForm } from "@/shared/forms";
 import { requireUser } from "@/shared/supabase/server";
 import { newProjectSchema, projectSchema } from "./schema";
 
-export async function createProject(_: FormState, formData: FormData): Promise<FormState> {
+export async function createProject(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(newProjectSchema, formData);
   if (state) return state;
 
-  const { data: row, error } = await supabase.from("research_projects").insert(data).select("id").single();
+  const { data: row, error } = await supabase
+    .from("research_projects")
+    .insert(data)
+    .select("id")
+    .single();
   if (error) return dbError(error);
   redirect(`/projects/${row.id}`);
 }
 
-export async function updateProject(id: string, _: FormState, formData: FormData): Promise<FormState> {
+export async function updateProject(
+  id: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const supabase = await requireUser();
   const { data, state } = parseForm(projectSchema, formData);
   if (state) return state;
 
-  const { error } = await supabase.from("research_projects").update(data).eq("id", id).select("id").single();
+  const { error } = await supabase
+    .from("research_projects")
+    .update(data)
+    .eq("id", id)
+    .select("id")
+    .single();
   if (error) return dbError(error);
   refresh();
   return { ok: true };
