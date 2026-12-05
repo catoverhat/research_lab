@@ -26,29 +26,29 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "^24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "^19.3.0",
     "axe-core": "4.14.1",
     "puppeteer-core": "^25.19.0",
-    "supabase": "3.4.0",
+    "supabase": "3.5.0",
     "tailwindcss": "4.3.5",
     "typescript": "^7.0.2"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": "24.x"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
-    "@supabase/supabase-js": "2.119.2",
+    "@supabase/supabase-js": "2.120.0",
     "class-variance-authority": "0.7.1",
-    "lucide-react": "1.85.0",
-    "next": "16.4.6",
+    "lucide-react": "1.87.0",
+    "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "recharts": "3.11.2",
+    "recharts": "3.11.3",
     "zod": "4.6.7"
   }
 }
