@@ -164,6 +164,7 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 - `vercel env add` pide confirmación con los nombres que parecen secretos (`…KEY`), aunque no haya terminal. Usa `--type config --value <valor> --yes` para valores públicos (`NEXT_PUBLIC_*`) y `--type secret` para los privados.
 - Las variables `NEXT_PUBLIC_*` se incrustan al compilar: tras cambiarlas, hace falta un despliegue nuevo.
 - Crear un proyecto desde el CLI lo deja con el preset "Other". El framework se fija en `vercel.json`.
+- Vercel despliega un preview por cada rama, también las de Dependabot. Los previews no tienen variables, así que su build falla en `src/shared/supabase/config.ts`. Por eso `vercel.json` solo despliega `main`, con `git.deploymentEnabled`. Usa `**` y no `*`: el patrón no cruza `/`, y las ramas de Dependabot llevan barras. Una rama creada antes de este cambio conserva el `vercel.json` anterior hasta que se actualice con `main`.
 
 ### Turnstile y navegadores automatizados
 

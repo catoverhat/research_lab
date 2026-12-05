@@ -26,7 +26,7 @@ No hacen falta pgvector ni RAG: los datos son estructurados y SQL los compara co
 |---------|--------|--------------|
 | Local | Stack de Supabase en Docker (`project_id = research_lab`) | `pnpm supabase:*` (local es el destino por defecto del CLI v3) |
 | Hosted | Proyecto propio de Supabase, plan Free | `--remote`, siempre después de un dry-run y con aprobación |
-| Producción (app) | Vercel Hobby, proyecto `research-lab-catoverhat`, conectado al repo: cada push a `main` publica `https://research-lab-catoverhat.vercel.app` | Variables de producción: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `ENABLE_EXPERIMENTAL_COREPACK=1` (para usar el pnpm de `packageManager`). Los previews no tienen variables: no sirven para entrar |
+| Producción (app) | Vercel Hobby, proyecto `research-lab-catoverhat`, conectado al repo: cada push a `main` publica `https://research-lab-catoverhat.vercel.app` | Variables de producción: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `ENABLE_EXPERIMENTAL_COREPACK=1` (para usar el pnpm de `packageManager`). Los previews no tienen variables (sin ellas el build falla en `src/shared/supabase/config.ts`), así que `vercel.json` solo despliega `main` (`git.deploymentEnabled`). Cada PR la valida la CI |
 
 Auth en hosted (aplicado el 2026-11-27): `site_url` y redirecciones al dominio de producción, registro y login anónimo desactivados, y passkeys con RP ID `research-lab-catoverhat.vercel.app`. Cambiar ese dominio invalida las passkeys registradas.
 
