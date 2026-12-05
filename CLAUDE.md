@@ -163,10 +163,11 @@ Lo que hacen las herramientas y no se espera: no son fallos del código del proy
 
 ### Supabase local (Docker en Windows)
 
-- `pnpm supabase:db:reset:local` puede terminar con `Error status 502` **después** de `Restarting containers...`. Eso es la salud de Storage o Kong al reiniciar, no la migración. Si las migraciones aparecen como `Applying migration ...` sin error, la base está bien.
-- Si después la API sigue en 502: `pnpm supabase:stop`, luego `pnpm supabase:start`.
-- El contenedor `vector` (logs) entra en bucle de reinicios porque no alcanza el daemon de Docker. Si bloquea `supabase start` por conflicto de nombre, elimina solo ese contenedor: `docker rm -f supabase_vector_research_lab`.
-- El reset borra los datos importados y el usuario de prueba. Recrea el usuario con la API de administración local (ver README) y vuelve a importar con `research/chocolate/import.mjs`, las etiquetas y las correcciones de `research/chocolate/fixes/`.
+- `pnpm supabase:start` no arranca lo que la app no usa: Realtime, Storage (e imgproxy), Edge Functions ni los logs (logflare y vector). Así ocupa unos 580 MiB en vez de unos 1,7 GB recién arrancado (medido el 2026-12-05), y `db reset` respeta la exclusión. Studio no muestra logs. Si la app empieza a usar uno de esos servicios, quítalo del script.
+- `-x` se repite por servicio (`-x realtime -x storage-api`). Separados por comas, el CLI los ignora sin avisar y arranca todo.
+- `pnpm supabase:db:reset:local` podía terminar con `Error status 502` **después** de `Restarting containers...` (la salud de Storage o Kong al reiniciar, no la migración); sin Storage no ha vuelto a salir. Si las migraciones aparecen como `Applying migration ...` sin error, la base está bien. Si la API sigue en 502: `pnpm supabase:stop`, luego `pnpm supabase:start`.
+- El contenedor `vector` (logs) entraba en bucle de reinicios porque no alcanza el daemon de Docker; el script ya no lo arranca. Si un `supabase start` sin el script lo deja bloqueando por conflicto de nombre, elimina solo ese contenedor: `docker rm -f supabase_vector_research_lab`.
+- El reset borra los datos importados y el usuario de prueba. Para conservarlos, antes del reset vuelca solo los datos con `supabase_admin`: `pg_dump --data-only --disable-triggers --schema=public` y, aparte, `--table=auth.users --table=auth.identities --table=auth.webauthn_credentials`, dentro del contenedor `supabase_db_research_lab`. Después del reset, cárgalos con `psql -U supabase_admin -v ON_ERROR_STOP=1 -1 -f`, primero `auth`, y compara las filas de cada tabla. Si no hay volcado, recrea el usuario con la API de administración local (ver README) y vuelve a importar con `research/chocolate/import.mjs`, las etiquetas y las correcciones de `research/chocolate/fixes/`.
 
 ### Supabase hosted (configuración de Auth)
 

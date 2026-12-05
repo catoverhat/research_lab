@@ -11,7 +11,7 @@ Plataforma para investigar y decidir con evidencia: optimizar recetas (precio, c
 
 ```powershell
 pnpm install
-pnpm supabase:start          # stack local en Docker
+pnpm supabase:start          # stack local en Docker, sin los servicios que la app no usa (CLAUDE.md)
 pnpm supabase:db:reset:local # recrea la base local desde las migraciones
 pnpm supabase:test:local     # tests pgTAP (RLS, vistas, bloqueo de recetas)
 pnpm supabase:types          # regenera src/shared/database/database.types.ts
