@@ -40,9 +40,9 @@ export const priceSchema = z.object({
   // Supplier name; created on the fly when it doesn't exist yet.
   supplier: optionalText,
   in_stock: optionalBoolean,
-  // The page where the price was seen. It is saved as a 'commercial' source.
-  source_url: optionalText.pipe(
-    z.url({ protocol: /^https?$/, error: "URL no válida" }).nullable(),
-  ),
+  // The page where the price was seen, saved as a 'commercial' source. Optional: the product page no longer asks for it.
+  source_url: optionalText
+    .pipe(z.url({ protocol: /^https?$/, error: "URL no válida" }).nullable())
+    .optional(),
   notes: optionalText,
 });

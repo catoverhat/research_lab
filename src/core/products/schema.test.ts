@@ -18,7 +18,12 @@ test("a price takes no currency from the form (the column default, DOP, applies)
   assert.equal(parsed.supplier, null);
 });
 
-test("the source URL must be http(s)", () => {
+test("the source URL is optional, and must be http(s)", () => {
+  assert.equal(
+    priceSchema.safeParse({ ...price, source_url: undefined }).success,
+    true,
+    "the product page does not send it",
+  );
   assert.equal(
     priceSchema.parse({ ...price, source_url: "https://example.com/p" })
       .source_url,

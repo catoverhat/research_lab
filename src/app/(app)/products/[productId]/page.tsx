@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   addPrice,
@@ -5,8 +6,15 @@ import {
   updateProduct,
 } from "@/core/products/actions";
 import { loadProduct } from "@/core/products/data";
+import { oldPrice } from "@/core/products/list";
 import { ProductFields } from "@/core/products/product-fields";
-import { hasTrend, priceSeries } from "@/core/products/price-series";
+import {
+  hasTrend,
+  inRange,
+  priceRange,
+  priceRangeParam,
+  priceSeries,
+} from "@/core/products/price-series";
 import { TimeLine } from "@/shared/charts/time-line";
 import { productInUse } from "@/core/products/schema";
 import {
@@ -20,6 +28,8 @@ import {
 } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
+import { buttonVariants } from "@/shared/ui/button";
+import { cn } from "@/shared/ui/cn";
 import {
   ActionForm,
   DeleteButton,
@@ -29,6 +39,7 @@ import {
   SubmitButton,
   Textarea,
 } from "@/shared/ui/form";
+import { StatTile } from "@/shared/ui/stat-tile";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
 export const metadata = { title: "Producto" };
@@ -38,26 +49,96 @@ const stock = (value: boolean | null) =>
 
 export default async function ProductPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ productId: string }>;
+  searchParams: Promise<{ rango?: string | string[] }>;
 }) {
-  const { productId } = await params;
+  const [{ productId }, { rango }] = await Promise.all([params, searchParams]);
   const supabase = await requireUser();
   const data = await loadProduct(supabase, productId);
   if (!data) notFound();
   const { product: p, prices, ingredientNames, supplierNames } = data;
   const latest = prices[0];
-  const series = priceSeries(prices);
+  const range = priceRangeParam.parse(rango);
+  const day = today();
+  // The range scopes the chart and the table below it alike.
+  const shown = inRange(prices, range, day);
+  const series = priceSeries(shown);
+  const old = oldPrice(latest?.observed_on, day);
+
+  const latestPrice = latest ? (
+    money(latest.price, latest.currency ?? undefined)
+  ) : (
+    <span className="text-warning">Sin precio</span>
+  );
 
   return (
     <>
       <Breadcrumb trail={[{ href: "/products", label: "Productos" }]}>
         {productLabel(p)}
       </Breadcrumb>
-      <h1>{productLabel(p)}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1>{productLabel(p)}</h1>
+        <a href="#anadir-precio" className={buttonVariants()}>
+          Añadir precio ahora
+        </a>
+      </div>
+
+      <div className="grid gap-4 sm:max-w-xl sm:grid-cols-2">
+        <StatTile
+          label="Último precio"
+          value={latestPrice}
+          detail={
+            latest && (
+              <>
+                <span className={cn(old && "text-warning")}>
+                  {date(latest.observed_on)}
+                  {old && " (+30 días)"}
+                </span>
+                {latest.supplier && ` · ${latest.supplier}`}
+              </>
+            )
+          }
+        />
+        <StatTile
+          label={`Coste por ${unitLabel(p.unit)}`}
+          value={money(latest?.unit_cost, latest?.currency ?? undefined, 4)}
+        />
+      </div>
 
       <section className="card">
         <h2>Precios</h2>
+
+        {prices.length > 0 && (
+          <nav
+            aria-label="Rango de fechas"
+            className="grid grid-cols-5 gap-1 sm:flex sm:gap-2"
+          >
+            {Object.entries(priceRange).map(([key, label]) => (
+              <Link
+                key={key}
+                href={
+                  key === "todo"
+                    ? `/products/${p.id}`
+                    : `/products/${p.id}?rango=${key}`
+                }
+                replace
+                scroll={false}
+                aria-current={key === range ? "true" : undefined}
+                className={cn(
+                  buttonVariants({
+                    variant: key === range ? "primary" : "secondary",
+                  }),
+                  "px-1 text-xs sm:px-3 sm:text-sm",
+                )}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
+
         {hasTrend(series) && (
           <TimeLine
             caption={`Precio del envase en el tiempo${series.length > 1 ? ", por proveedor" : ""} (el último de cada día)`}
@@ -65,8 +146,13 @@ export default async function ProductPage({
             series={series}
           />
         )}
-        {prices.length === 0 ? (
-          <p className="muted">Sin precios registrados.</p>
+
+        {shown.length === 0 ? (
+          <p className="muted">
+            {latest
+              ? `Ningún precio en este rango. El último es del ${date(latest.observed_on)}.`
+              : "Sin precios registrados."}
+          </p>
         ) : (
           <Table
             head={
@@ -80,7 +166,7 @@ export default async function ProductPage({
               </>
             }
           >
-            {prices.map((h) => (
+            {shown.map((h) => (
               <Row key={h.price_id}>
                 <RowTitle className="sm:whitespace-nowrap">
                   {date(h.observed_on)}
@@ -91,15 +177,7 @@ export default async function ProductPage({
                 <Cell label={`Por ${unitLabel(p.unit)}`}>
                   {money(h.unit_cost, h.currency ?? undefined, 4)}
                 </Cell>
-                <Cell label="Proveedor">
-                  {h.url ? (
-                    <a href={h.url} target="_blank" rel="noreferrer">
-                      {text(h.supplier)}
-                    </a>
-                  ) : (
-                    text(h.supplier)
-                  )}
-                </Cell>
+                <Cell label="Proveedor">{text(h.supplier)}</Cell>
                 <Cell label="Disponible">{stock(h.in_stock)}</Cell>
                 <Cell label="Notas" className="whitespace-pre-line">
                   {text(h.notes)}
@@ -108,7 +186,10 @@ export default async function ProductPage({
             ))}
           </Table>
         )}
-        <h3 id="anadir-precio">Añadir precio</h3>
+      </section>
+
+      <section id="anadir-precio" className="card scroll-mt-4">
+        <h2>Añadir precio</h2>
         <p className="muted">
           Los precios no se editan: cada observación es una fila nueva.
         </p>
@@ -148,13 +229,7 @@ export default async function ProductPage({
               <option value="false">No</option>
             </Select>
           </Field>
-          <Field
-            label="URL donde se vio"
-            name="source_url"
-            hint="Se guarda como fuente comercial."
-          >
-            <Input name="source_url" type="url" />
-          </Field>
+
           <Field
             label="Notas"
             name="notes"

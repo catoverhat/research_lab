@@ -2,7 +2,7 @@
 
 Para rediseñar la interfaz de Research Lab con [Google Stitch](https://stitch.withgoogle.com) (fase 4b). Solo texto: no hace falta subir capturas ni datos reales. Todos los ejemplos son inventados y de temas distintos, para que el diseño sirva a cualquier investigación.
 
-**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8). **Ronda 4 (05/12/2026):** lista de productos, recibida, verificada y aplicada (sección 9).
+**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8). **Ronda 4 (05/12/2026):** lista de productos, recibida, verificada y aplicada (sección 9). **Ronda 5 (06/12/2026):** ficha de producto, recibida, verificada y aplicada; falta que Stitch recoja lo que la app hace distinto (sección 10).
 
 ## Cómo usarlo
 
@@ -359,3 +359,45 @@ La lista se veía mal en el móvil (el precio se partía en dos columnas) y no a
 - «Menor coste/ud» entre todos los productos: el coste por unidad solo se compara dentro de un ingrediente y de una unidad (g y ml no se comparan), por eso ordena primero por ingrediente y por unidad.
 - El orden y la búsqueda se aplican con «Buscar» (un formulario sin JavaScript, como en Proyectos), no al escribir.
 - «Guardar producto»: la app dice «Crear producto». El botón «Nuevo producto» va también arriba, como en Proyectos.
+
+## 10. Ronda 5: ficha de producto (06/12/2026)
+
+La ficha no decía arriba cuánto cuesta el producto: había que leerlo en la primera fila de la tabla.
+
+**Recibido**, en [`stitch/`](stitch/): `producto` (sustituye al de la ronda 1; el anterior queda en el historial de git) y `producto-movil` (nuevo). Respecto a la ronda 1, solo cambia la cabecera: «Último precio» y «Coste por g» en un recuadro, y el botón «Añadir precio ahora».
+
+**Verificado:** la misma configuración de colores que la ronda 1, en las dos pantallas. Los únicos scripts son el de cambiar el modo y el del menú del móvil. Los recursos son los públicos de siempre: Tailwind por CDN, Google Fonts y Material Symbols.
+
+**Aplicado** (decidido por el usuario):
+- «Último precio» y «Coste por g» (o ml, o ud.) como cifras clave (`StatTile`). Bajo el precio, su fecha y su proveedor; una fecha de más de 30 días va en advertencia con «(+30 días)», como en la lista. Sin precios: «Sin precio» en advertencia y «—».
+- «Añadir precio ahora» lleva al formulario (`#anadir-precio`).
+- «Añadir precio» en su propia tarjeta, debajo de «Precios».
+- Sin «URL donde se vio» al añadir un precio, y sin el enlace del proveedor a esa fuente en la tabla (decidido por el usuario el 2026-12-06). La acción del servidor aún acepta una URL, pero la ficha ya no la envía.
+- **Rangos del historial**, al estilo de camelcamelcamel: «1 mes», «3 meses», «6 meses», «1 año» y «Todo» (por defecto), en una fila encima de la gráfica. No vienen de Stitch: los pidió el usuario. Acotan la gráfica y la tabla a la vez, para que las cifras coincidan. Un mes son 30 días y un año, 365. Un rango sin precios lo dice y da la fecha del último. Van en la URL (`?rango=3-meses`), con enlaces y sin JavaScript. En el móvil caben los cinco en una fila.
+- Los rangos son de la ficha, no de la lista. La lista sirve para encontrar productos sin precio o con el precio viejo, y su filtro «Último precio» sigue igual (decidido por el usuario el 2026-12-06).
+
+**No aplicado o distinto, a propósito:**
+- «← Productos» en el móvil: la app usa siempre las migas de pan completas (`Breadcrumb`).
+- «Disponible» con solo «Sí» y «No (agotado)»: la app añade «No consta», porque lo que no se sabe queda `null`.
+- La fecha escrita a mano: la app usa un selector de fecha, con hoy por defecto.
+- «Coste por g» fijo: la app usa la unidad del producto.
+- `role="alert"` en el aviso de «Editar producto»: es un texto fijo, no un aviso que aparece.
+- El icono «add» de Material Symbols: el botón va sin icono, como los demás enlaces con aspecto de botón.
+- Las dos cifras en dos columnas en el móvil: van apiladas, porque un precio de RD$1,000 o más no cabe en media pantalla.
+
+### 10.1 Para que Stitch recoja lo que hace la app
+
+Pégalo en el mismo proyecto de Stitch:
+
+```text
+Actualiza la pantalla «Producto» (escritorio y móvil) para que coincida con la app. Mantén el sistema visual.
+- Encima de la gráfica de «Precios», una fila de botones para elegir el rango: «1 mes», «3 meses», «6 meses», «1 año» y «Todo». El elegido va en primario (relleno) y los demás en secundario (con borde). «Todo» está elegido. El rango acota la gráfica y la tabla. En el móvil caben los cinco en una fila, con el texto más pequeño.
+- Estado vacío de un rango: «Ningún precio en este rango. El último es del 21/11/2026.»
+- Bajo «Último precio», la fecha y el proveedor en texto pequeño: «21/11/2026 · Supermercados Bravo». Si tiene más de 30 días, la fecha va en advertencia con «(+30 días)».
+- En el móvil, las migas de pan como en escritorio (Productos › Harina de trigo todo uso 2 kg), no «← Productos».
+- En el móvil, «Último precio» y «Coste por g» apilados, cada uno en su tarjeta: un precio de RD$1,299.00 no cabe en media pantalla.
+- «Disponible» tiene tres opciones: «No consta» (por defecto), «Sí» y «No».
+- Quita el campo «URL donde se vio» de «Añadir precio».
+- La fecha se elige con un selector de fecha.
+- El aviso de «Editar producto» es un texto informativo, no una alerta.
+```

@@ -222,9 +222,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Marca: Molinos Modernos · Tamaño: <span class="font-mono tabular-nums">2,000 g</span> · Ingrediente: Harina de trigo todo uso
           </p>
         </div>
-        <div class="flex flex-col items-end">
-          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Último precio</span>
-          <span data-design-text-token="headline-md" class="font-mono text-headline-md tabular-nums">RD$120.00 (RD$0.06 / g)</span>
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-lg px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Último precio</span>
+              <span data-design-text-token="title-md" class="font-mono text-title-md tabular-nums">RD$120.00</span>
+            </div>
+            <div class="flex flex-col text-right">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Coste por g</span>
+              <span data-design-text-token="title-md" class="font-mono text-title-md tabular-nums">RD$0.06 / g</span>
+            </div>
+          </div>
+          <a href="#anadir-precio" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Añadir precio ahora</span>
+          </a>
         </div>
       </div>
     </div>
@@ -343,7 +355,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </section>
 
     <!-- Formulario: Añadir precio -->
-    <section aria-labelledby="titulo-anadir-precio" class="p-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-md">
+    <section id="anadir-precio" aria-labelledby="titulo-anadir-precio" class="p-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">
         <h2 id="titulo-anadir-precio" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
           Añadir precio

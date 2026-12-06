@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hasTrend, priceSeries } from "./price-series.ts";
+import {
+  hasTrend,
+  inRange,
+  priceRangeParam,
+  priceSeries,
+} from "./price-series.ts";
 
 // Newest first, as v_price_history is read (observed_on desc, created_at desc).
 const history = [
@@ -23,6 +28,28 @@ test("one series per supplier, alphabetical, with the latest price of each day",
       ],
     },
   ]);
+});
+
+test("a range keeps the prices of its last days, its first day included", () => {
+  const days = [
+    "2026-12-05",
+    "2026-11-05",
+    "2026-11-04",
+    "2025-12-05",
+    "2025-12-04",
+    null,
+  ];
+  const kept = (range: string) =>
+    inRange(
+      days.map((observed_on) => ({ observed_on })),
+      priceRangeParam.parse(range),
+      "2026-12-05",
+    ).map((h) => h.observed_on);
+  assert.deepEqual(kept("1-mes"), ["2026-12-05", "2026-11-05"]);
+  assert.deepEqual(kept("12-meses"), days.slice(0, 4));
+  assert.deepEqual(kept("todo"), days);
+  assert.deepEqual(kept("7-dias"), days, "an unknown range shows everything");
+  assert.equal(priceRangeParam.parse(undefined), "todo");
 });
 
 test("a trend needs two different days", () => {

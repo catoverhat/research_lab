@@ -14,26 +14,25 @@ const trendTone = cva("font-mono text-xs font-medium tabular-nums", {
 
 export type Trend = { text: string; better: boolean | null };
 
-/**
- * A headline figure. The change against the reference carries an arrow and a word,
- * never color alone; `better` says whether that change is good (null = neutral).
- */
-export function StatTile({
-  label,
-  value,
-  detail,
-  trend,
-}: {
+type StatTileProps = Readonly<{
   label: string;
   value: ReactNode;
   detail?: ReactNode;
   trend?: Trend;
-}) {
+}>;
+
+/**
+ * A headline figure. The change against the reference carries an arrow and a word,
+ * never color alone; `better` says whether that change is good (null = neutral).
+ */
+export function StatTile({ label, value, detail, trend }: StatTileProps) {
   const tone =
     trend?.better == null ? "neutral" : trend.better ? "better" : "worse";
+
   return (
     <div className="space-y-1 rounded-md border border-outline-variant bg-surface-container-lowest p-4">
       <p className={labelVariants()}>{label}</p>
+
       <p className="font-mono text-2xl font-medium text-on-surface tabular-nums">
         {value}
       </p>

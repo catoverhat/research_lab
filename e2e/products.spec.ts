@@ -153,11 +153,10 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
     await page.click('tbody a[href$="#anadir-precio"]');
     await expect(page).toHaveURL(`${productUrl}#anadir-precio`);
 
-    // add a price with a new supplier and source URL
+    // add a price with a new supplier
     await fill(priceForm, {
       price: "125.50",
       supplier: "Super Smoke",
-      source_url: "https://example.com/azucar",
       notes: "Observación: smoke test",
       // An earlier day, so the second price (today) makes a trend for the chart.
       observed_on: "2026-11-20",
@@ -172,10 +171,6 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
       priceForm.locator('[name="price"]').first(),
       "form resets after adding",
     ).toHaveValue("");
-    await expect(
-      page.locator('a[href="https://example.com/azucar"]'),
-      "supplier links to the source",
-    ).toBeVisible();
 
     // a double-click on Añadir precio records one price
     const priceRows = page.locator("section tbody tr");
@@ -194,6 +189,23 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
     ).toBeAttached();
     await shot(page, "product-price-history");
     await phone(page, () => shot(page, "product-price-history-movil"));
+    await dark(page, () => shot(page, "product-price-history-dark"));
+    await expect(page.locator("main")).toContainText(
+      /Último precio\s*RD\$\s?99[.,]00/,
+    );
+
+    // the whole history by default; a range scopes the chart and the table
+    const ranges = page.getByRole("navigation", { name: "Rango de fechas" });
+    await expect(ranges.locator("[aria-current=true]")).toHaveText("Todo");
+    await ranges.getByRole("link", { name: "1 mes" }).click();
+    await expect(page).toHaveURL(
+      (u) => u.searchParams.get("rango") === "1-mes",
+    );
+    await expect(ranges.locator("[aria-current=true]")).toHaveText("1 mes");
+    await expect(
+      priceRows,
+      "today's price is always in the last month",
+    ).not.toHaveCount(0);
 
     // the list filters by the age of the latest price (today's here)
     await go(page, "/products?q=azucar+smoke&filtro=7-dias");
