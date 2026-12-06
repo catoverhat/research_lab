@@ -7,7 +7,6 @@ const price = {
   observed_on: "2026-11-27",
   supplier: "",
   in_stock: "",
-  source_url: "",
   notes: "",
 };
 
@@ -18,26 +17,12 @@ test("a price takes no currency from the form (the column default, DOP, applies)
   assert.equal(parsed.supplier, null);
 });
 
-test("the source URL is optional, and must be http(s)", () => {
-  assert.equal(
-    priceSchema.safeParse({ ...price, source_url: undefined }).success,
-    true,
-    "the product page does not send it",
-  );
-  assert.equal(
-    priceSchema.parse({ ...price, source_url: "https://example.com/p" })
-      .source_url,
-    "https://example.com/p",
-  );
-  assert.equal(
-    priceSchema.safeParse({ ...price, source_url: "javascript:alert(1)" })
-      .success,
-    false,
-  );
-  assert.equal(
-    priceSchema.safeParse({ ...price, source_url: "not a url" }).success,
-    false,
-  );
+test("a price keeps no source URL: a shop's page changes or disappears", () => {
+  const parsed = priceSchema.parse({
+    ...price,
+    source_url: "https://example.com/p",
+  });
+  assert.equal("source_url" in parsed, false);
 });
 
 test("a product is in use when it has prices or appears in recipes", () => {

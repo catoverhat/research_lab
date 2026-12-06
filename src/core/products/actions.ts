@@ -72,7 +72,7 @@ export async function deleteProduct(id: string): Promise<FormState> {
 }
 
 // Prices are append-only: there is no update or delete action on purpose.
-// add_product_price stores the price, its supplier and its source in one transaction.
+// add_product_price stores the price and its supplier in one transaction.
 export async function addPrice(
   productId: string,
   _: FormState,
@@ -89,7 +89,6 @@ export async function addPrice(
     // undefined leaves the SQL default (null): the argument is simply not sent.
     p_supplier: data.supplier ?? undefined,
     p_in_stock: data.in_stock ?? undefined,
-    p_source_url: data.source_url ?? undefined,
     p_notes: data.notes ?? undefined,
   });
   if (error) return dbError(error);

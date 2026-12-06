@@ -372,7 +372,7 @@ La ficha no decía arriba cuánto cuesta el producto: había que leerlo en la pr
 - «Último precio» y «Coste por g» (o ml, o ud.) como cifras clave (`StatTile`). Bajo el precio, su fecha y su proveedor; una fecha de más de 30 días va en advertencia con «(+30 días)», como en la lista. Sin precios: «Sin precio» en advertencia y «—».
 - «Añadir precio ahora» lleva al formulario (`#anadir-precio`).
 - «Añadir precio» en su propia tarjeta, debajo de «Precios».
-- Sin «URL donde se vio» al añadir un precio, y sin el enlace del proveedor a esa fuente en la tabla (decidido por el usuario el 2026-12-06). La acción del servidor aún acepta una URL, pero la ficha ya no la envía.
+- Sin «URL donde se vio» al añadir un precio, y sin el enlace del proveedor a esa fuente en la tabla (decidido por el usuario el 2026-12-06). La página de una tienda cambia o desaparece (la de un producto ya daba 404 al comprobarla), así que guardarla no aporta nada después. La app ya no la pide, no la acepta ni la lee. Las URL de los precios importados antes siguen en `sources`.
 - **Rangos del historial**, al estilo de camelcamelcamel: «1 mes», «3 meses», «6 meses», «1 año» y «Todo» (por defecto), en una fila encima de la gráfica. No vienen de Stitch: los pidió el usuario. Acotan la gráfica y la tabla a la vez, para que las cifras coincidan. Un mes son 30 días y un año, 365. Un rango sin precios lo dice y da la fecha del último. Van en la URL (`?rango=3-meses`), con enlaces y sin JavaScript. En el móvil caben los cinco en una fila.
 - Los rangos son de la ficha, no de la lista. La lista sirve para encontrar productos sin precio o con el precio viejo, y su filtro «Último precio» sigue igual (decidido por el usuario el 2026-12-06).
 

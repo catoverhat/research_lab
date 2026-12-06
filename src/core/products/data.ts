@@ -29,7 +29,7 @@ export async function loadProducts(supabase: Client) {
 }
 
 /**
- * One product with its prices (newest first, each with its notes and source URL) and the names its forms offer;
+ * One product with its prices (newest first, each with its notes) and the names its forms offer;
  * null when it does not exist.
  */
 export async function loadProduct(supabase: Client, productId: string) {
@@ -50,10 +50,10 @@ export async function loadProduct(supabase: Client, productId: string) {
       .order("observed_on", { ascending: false })
       .order("created_at", { ascending: false })
       .order("price_id"),
-    // The view has no notes or source; they come per price.
+    // The view has no notes; they come per price.
     supabase
       .from("product_prices")
-      .select("id, notes, sources(url)")
+      .select("id, notes")
       .eq("product_id", productId),
     supabase.from("ingredients").select("name").order("name"),
     supabase.from("suppliers").select("name").order("name"),
@@ -68,7 +68,6 @@ export async function loadProduct(supabase: Client, productId: string) {
       return {
         ...h,
         notes: extra?.notes ?? null,
-        url: extra?.sources?.url ?? null,
       };
     }),
     ingredientNames: must(ingredients).map((i) => i.name),

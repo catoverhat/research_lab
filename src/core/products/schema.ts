@@ -34,15 +34,12 @@ export const productInUse = (p: {
   0;
 
 // No currency field: the database only accepts DOP for now (check product_prices_currency_dop).
+// No source URL: a shop's page changes or disappears, so it adds nothing later (decided 2026-12-06).
 export const priceSchema = z.object({
   price: nonNegativeNumber,
   observed_on: z.iso.date("Fecha no válida"),
   // Supplier name; created on the fly when it doesn't exist yet.
   supplier: optionalText,
   in_stock: optionalBoolean,
-  // The page where the price was seen, saved as a 'commercial' source. Optional: the product page no longer asks for it.
-  source_url: optionalText
-    .pipe(z.url({ protocol: /^https?$/, error: "URL no válida" }).nullable())
-    .optional(),
   notes: optionalText,
 });
