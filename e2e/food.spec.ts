@@ -44,6 +44,8 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
   let originalVerdict: string | undefined;
   let conclusionAdded = false;
   let referenceUrl = "";
+  let frozenUrl = "";
+  let originalNote: string | undefined;
   try {
     await go(page, "/");
     await openProject(page, "Alimentos");
@@ -84,6 +86,10 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
 
     // ingredient notes stay editable on a frozen recipe
     const note = "Observación: nota editada en receta congelada";
+    // The recipe is real data: remember its note to put it back in `finally`.
+    const frozenNote = page.locator(`${rowForm} [name="notes"]`);
+    originalNote = await frozenNote.inputValue();
+    frozenUrl = page.url();
     await fill(page.locator(rowForm), { notes: note });
     await post(page, () =>
       page.locator(`${rowForm} button[type=submit]`).first().click(),
@@ -91,7 +97,6 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.locator(`${rowForm} [name="notes"]`)).toHaveValue(note);
     const frozenTitle = await page.locator("h1").innerText();
-    const frozenUrl = page.url();
 
     // a new version
     await button("Crear versión nueva").click();
@@ -412,6 +417,13 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
     await dark(page, () => shot(page, "compare-dark"), { reload: false });
   } finally {
     // Clean up, in the order the data depends on itself.
+    if (frozenUrl && originalNote !== undefined) {
+      await go(page, frozenUrl);
+      await fill(page.locator(rowForm), { notes: originalNote });
+      await post(page, () =>
+        page.locator(`${rowForm} button[type=submit]`).first().click(),
+      );
+    }
     if (experimentUrl && originalVerdict !== undefined) {
       await go(page, experimentUrl);
       await verdict.selectOption(originalVerdict);

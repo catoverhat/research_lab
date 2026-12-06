@@ -1,4 +1,4 @@
-import { productLabel } from "@/shared/format";
+import { byProduct, productLabel } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { isRecorded } from "@/modules/food/experiments/schema";
 import { scaleOf } from "@/modules/food/experiments/sensory";
@@ -82,9 +82,7 @@ export async function loadExperimentReport(
         .select(
           "formulation_id, product_id, quantity, notes, products(brand, name, package_size, unit)",
         )
-        .in("formulation_id", formulationIds)
-        .order("created_at")
-        .order("id"),
+        .in("formulation_id", formulationIds),
       supabase
         .from("v_formulation_nutrition")
         .select("*")
@@ -101,7 +99,7 @@ export async function loadExperimentReport(
     ],
   );
 
-  const lines = must(linesRes);
+  const lines = must(linesRes).sort(byProduct);
   const toLine = (l: (typeof lines)[number]): Line => ({
     productId: l.product_id,
     label: l.products ? productLabel(l.products) : l.product_id,

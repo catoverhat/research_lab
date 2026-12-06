@@ -3,7 +3,7 @@ import Link from "next/link";
 import { badgeClass } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { date, label, num, productLabel, unitLabel } from "@/shared/format";
-import { must, requireUser } from "@/shared/supabase/server";
+import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import {
   ActionForm,
@@ -29,6 +29,7 @@ import {
   updateFormulation,
   updateIngredient,
 } from "@/modules/food/formulations/actions";
+import { loadFormulation } from "@/modules/food/formulations/data";
 import { FormulationFields } from "@/modules/food/formulations/formulation-fields";
 import { CostCell } from "@/modules/food/formulations/formulations-section";
 import { formulationStatus } from "@/modules/food/formulations/schema";
@@ -56,72 +57,20 @@ export default async function FormulationPage({
 }) {
   const { projectId, formulationId } = await params;
   const supabase = await requireUser();
-  const f = must(
-    await supabase
-      .from("formulations")
-      .select("*")
-      .eq("id", formulationId)
-      .eq("project_id", projectId)
-      .maybeSingle(),
-  );
-  if (!f) notFound();
-
-  const [
-    projectRes,
+  const data = await loadFormulation(supabase, projectId, formulationId);
+  if (!data) notFound();
+  const {
+    formulation: f,
+    projectKey,
     ingredients,
-    cost,
-    nutrition,
-    experiments,
-    versions,
+    cost: c,
+    nutrition: n,
+    runs,
+    versions: allVersions,
     products,
-  ] = await Promise.all([
-    supabase
-      .from("research_projects")
-      .select("key")
-      .eq("id", projectId)
-      .maybeSingle(),
-    supabase
-      .from("formulation_ingredients")
-      .select("id, quantity, notes, products(brand, name, package_size, unit)")
-      .eq("formulation_id", f.id)
-      // Rows imported in one transaction share created_at; id keeps the order stable between reloads.
-      .order("created_at")
-      .order("id"),
-    supabase
-      .from("v_formulation_cost")
-      .select("*")
-      .eq("formulation_id", f.id)
-      .maybeSingle(),
-    supabase
-      .from("v_formulation_nutrition")
-      .select("*")
-      .eq("formulation_id", f.id)
-      .maybeSingle(),
-    supabase
-      .from("experiments")
-      .select("id, status, performed_on")
-      .eq("formulation_id", f.id)
-      .order("performed_on"),
-    supabase
-      .from("formulations")
-      .select("id, version")
-      .eq("project_id", projectId)
-      .eq("code", f.code)
-      .order("version"),
-    supabase
-      .from("products")
-      .select("id, brand, name, package_size, unit")
-      .order("brand")
-      .order("name"),
-  ]);
-  const project = must(projectRes);
-  if (!project) notFound();
-  const runs = must(experiments);
-  const allVersions = must(versions);
+  } = data;
   // Same rule as the database trigger: completed or failed runs freeze the composition.
   const frozen = runs.some((e) => isRecorded(e.status));
-  const c = must(cost);
-  const n = must(nutrition);
 
   return (
     <>
@@ -130,8 +79,8 @@ export default async function FormulationPage({
           { href: "/", label: "Proyectos" },
           {
             href: `/projects/${projectId}#recetas`,
-            label: project.key,
-            ariaLabel: `${project.key}, sección Recetas del proyecto`,
+            label: projectKey,
+            ariaLabel: `${projectKey}, sección Recetas del proyecto`,
           },
         ]}
       >
@@ -192,7 +141,7 @@ export default async function FormulationPage({
             </>
           }
         >
-          {must(ingredients).map((i) => {
+          {ingredients.map((i) => {
             const name = i.products ? productLabel(i.products) : "";
             const unit = unitLabel(i.products?.unit);
             return (
@@ -288,7 +237,7 @@ export default async function FormulationPage({
                 <option value="" disabled>
                   Elige un producto
                 </option>
-                {must(products).map((p) => (
+                {products.map((p) => (
                   <option key={p.id} value={p.id}>
                     {productLabel(p)}
                   </option>

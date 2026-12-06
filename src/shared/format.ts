@@ -80,6 +80,23 @@ export const productLabel = (p: {
     .filter(Boolean)
     .join(" ");
 
+const labelOrder = new Intl.Collator("es", { numeric: true });
+
+/** Spanish, numeric-aware order for product labels ("2 g" before "10 g"): the one every listing uses. */
+export const compareLabels = labelOrder.compare;
+
+/**
+ * Sort order for rows that carry a product embed: by the label as shown ("2 g" before "10 g"),
+ * products missing last. Ingredients of one recipe share created_at, so nothing else orders them.
+ */
+export const byProduct = (
+  a: { products: Parameters<typeof productLabel>[0] | null },
+  b: { products: Parameters<typeof productLabel>[0] | null },
+) =>
+  a.products && b.products
+    ? compareLabels(productLabel(a.products), productLabel(b.products))
+    : Number(!a.products) - Number(!b.products);
+
 /** "falta 1 precio" / "faltan 3 precios" */
 export const missing = (n: number, noun: string) =>
   n === 1 ? `falta 1 ${noun}` : `faltan ${n} ${noun}s`;

@@ -1,5 +1,6 @@
 // Pure comparison logic for the experiment report and the comparator (no I/O; tested).
 
+import { compareLabels } from "@/shared/format";
 import { byAttribute, type Scale } from "@/modules/food/experiments/sensory";
 
 export type Line = {
@@ -52,7 +53,7 @@ export function compositionDiff(
   const order = { changed: 0, added: 1, removed: 2, same: 3 };
   return [...byProduct.values()].sort(
     (a, b) =>
-      order[a.change] - order[b.change] || a.label.localeCompare(b.label, "es"),
+      order[a.change] - order[b.change] || compareLabels(a.label, b.label),
   );
 }
 
@@ -134,7 +135,5 @@ export function compositionMatrix(columns: { key: string; lines: Line[] }[]) {
     }
   for (const row of rows.values())
     for (const col of columns) row.quantities[col.key] ??= null;
-  return [...rows.values()].sort((a, b) =>
-    a.label.localeCompare(b.label, "es"),
-  );
+  return [...rows.values()].sort((a, b) => compareLabels(a.label, b.label));
 }

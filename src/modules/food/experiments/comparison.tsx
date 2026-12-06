@@ -12,8 +12,8 @@ import {
   productLabel,
   unitLabel,
 } from "@/shared/format";
-import { must, type Client } from "@/shared/supabase/server";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
+import type { ComparisonDetails } from "./data";
 import { compositionMatrix, type Line } from "./report/compare";
 import { experimentStatus } from "./schema";
 import {
@@ -38,38 +38,16 @@ const nutrients = [
 ] as const;
 
 /** Side-by-side view of the selected runs of a project, in the order given. */
-export async function Comparison({
-  supabase,
+export function Comparison({
   projectId,
   runs,
+  details: { sensory, lines, nutrition },
 }: {
-  supabase: Client;
   projectId: string;
   runs: Tables<"v_experiment_summary">[];
+  details: ComparisonDetails;
 }) {
-  if (runs.length < 2)
-    return (
-      <p className="muted">Elige al menos dos experimentos de este proyecto.</p>
-    );
-
   const ids = runs.map((r) => r.experiment_id);
-  const formulationIds = [...new Set(runs.map((r) => r.formulation_id))];
-  const [sensoryRes, linesRes, nutritionRes] = await Promise.all([
-    supabase.from("v_experiment_sensory").select("*").in("experiment_id", ids),
-    supabase
-      .from("formulation_ingredients")
-      .select(
-        "formulation_id, product_id, quantity, products(brand, name, package_size, unit)",
-      )
-      .in("formulation_id", formulationIds),
-    supabase
-      .from("v_formulation_nutrition")
-      .select("*")
-      .in("formulation_id", formulationIds),
-  ]);
-  const sensory = must(sensoryRes);
-  const lines = must(linesRes);
-  const nutrition = must(nutritionRes);
 
   const key = (id: string) => `e${ids.indexOf(id)}`;
   const runName = (r: (typeof runs)[number]) =>

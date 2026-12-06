@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { date, label } from "@/shared/format";
-import { must, requireUser } from "@/shared/supabase/server";
+import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { PrintButton } from "@/shared/ui/print-button";
 import { Comparison } from "@/modules/food/experiments/comparison";
+import { loadComparison } from "@/modules/food/experiments/data";
 import { experimentStatus } from "@/modules/food/experiments/schema";
 
 export const metadata = { title: "Comparar experimentos" };
@@ -22,26 +23,10 @@ export default async function ComparePage({
     .filter((id) => z.guid().safeParse(id).success)
     .slice(0, 12);
   const supabase = await requireUser();
-  const [project, runsRes] = await Promise.all([
-    supabase
-      .from("research_projects")
-      .select("id, key")
-      .eq("id", projectId)
-      .maybeSingle(),
-    supabase
-      .from("v_experiment_summary")
-      .select("*")
-      .eq("project_id", projectId)
-      .order("performed_on", { ascending: false, nullsFirst: true })
-      .order("experiment_id"),
-  ]);
-  const p = must(project);
-  if (!p) notFound();
-  const runs = must(runsRes);
-  // In the order chosen; an id from another project is simply not found here.
-  const chosen = selected.flatMap((id) =>
-    runs.filter((r) => r.experiment_id === id),
-  );
+  // Chosen runs come in the order given; an id from another project is simply not found.
+  const data = await loadComparison(supabase, projectId, selected);
+  if (!data) notFound();
+  const { projectKey, runs, chosen, details } = data;
 
   return (
     <article className="report space-y-6">
@@ -50,8 +35,8 @@ export default async function ComparePage({
           { href: "/", label: "Proyectos" },
           {
             href: `/projects/${projectId}#experimentos`,
-            label: p.key,
-            ariaLabel: `${p.key}, sección Experimentos del proyecto`,
+            label: projectKey,
+            ariaLabel: `${projectKey}, sección Experimentos del proyecto`,
           },
         ]}
       >
@@ -99,8 +84,8 @@ export default async function ComparePage({
         </form>
       )}
 
-      {chosen.length >= 2 ? (
-        <Comparison supabase={supabase} projectId={projectId} runs={chosen} />
+      {details ? (
+        <Comparison projectId={projectId} runs={chosen} details={details} />
       ) : (
         runs.length >= 2 && (
           <p className="muted">Elige al menos dos experimentos.</p>
