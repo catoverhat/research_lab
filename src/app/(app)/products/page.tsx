@@ -1,24 +1,19 @@
-import { cn } from "@/shared/ui/cn";
 import { buttonVariants } from "@/shared/ui/button";
-import Form from "next/form";
-import Link from "next/link";
+import { cn } from "@/shared/ui/cn";
 import { createProduct } from "@/core/products/actions";
 import { loadProducts } from "@/core/products/data";
+import FilterForm from "@/core/products/filter-form";
 import {
   listProducts,
   priceFilter,
-  priceFilters,
   productFilters,
-  productOrder,
 } from "@/core/products/list";
 import { ProductFields } from "@/core/products/product-fields";
 import { dash, date, money, text, today, unitLabel } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
-import { FilterSelect } from "@/shared/ui/filter-select";
-import { ActionForm, Field, SubmitButton } from "@/shared/ui/form";
-import { Options } from "@/shared/ui/options";
-import { SearchField } from "@/shared/ui/search-field";
+import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
+import Link from "next/link";
 
 export const metadata = { title: "Productos" };
 
@@ -36,7 +31,6 @@ export default async function ProductsPage({
   const searched = q.trim() !== "";
   const filtered = searched || Boolean(filtro);
   const plural = (n: number) => `${n} ${n === 1 ? "producto" : "productos"}`;
-  // What is applied, by name: «cacao» y «Sin precio».
   const applied = [searched && q.trim(), filtro && priceFilter[filtro]]
     .filter(Boolean)
     .map((s) => `«${s}»`)
@@ -66,42 +60,9 @@ export default async function ProductsPage({
           Nuevo producto
         </Link>
       </div>
-      <search>
-        {/* replace: each filter applied would otherwise be a step back in the history. */}
-        <Form
-          action="/products"
-          replace
-          scroll={false}
-          className="flex flex-wrap items-end gap-4"
-        >
-          <div className="min-w-0 flex-1 sm:min-w-60">
-            <SearchField
-              label="Buscar"
-              placeholder="Producto, marca o ingrediente"
-              submitButton
-            />
-          </div>
-          <div className="w-full sm:w-52">
-            <Field label="Último precio" name="filtro">
-              <FilterSelect name="filtro" defaultValue={filtro ?? ""}>
-                <option value="">{`Todos (${found})`}</option>
-                {priceFilters.map((f) => (
-                  <option key={f} value={f}>
-                    {`${priceFilter[f]} (${counts[f]})`}
-                  </option>
-                ))}
-              </FilterSelect>
-            </Field>
-          </div>
-          <div className="w-full sm:w-64">
-            <Field label="Ordenar" name="orden">
-              <FilterSelect name="orden" defaultValue={orden}>
-                <Options labels={productOrder} />
-              </FilterSelect>
-            </Field>
-          </div>
-        </Form>
-      </search>
+
+      <FilterForm filtro={filtro} orden={orden} found={found} counts={counts} />
+
       <p className="muted">
         {/* Always in the page, so a screen reader announces each new result as the list updates. */}
         <span role="status">{status}</span>
