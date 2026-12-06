@@ -24,9 +24,9 @@ export const metadata = { title: "Productos" };
 
 export default async function ProductsPage({
   searchParams,
-}: {
+}: Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}>) {
   const supabase = await requireUser();
   const params = await searchParams;
   const filters = productFilters.parse(params);
@@ -41,14 +41,20 @@ export default async function ProductsPage({
     .filter(Boolean)
     .map((s) => `«${s}»`)
     .join(" y ");
+
+  const filteredValue = filtered
+    ? `${shown.length} de ${plural(products.length)} con ${applied}`
+    : plural(products.length);
+
+  const foundValue =
+    shown.length === 0
+      ? `Ningún producto coincide con ${applied}`
+      : filteredValue;
+
   const status =
     products.length === 0
       ? "Aún no hay productos. Crea el primero con «Nuevo producto»."
-      : shown.length === 0
-        ? `Ningún producto coincide con ${applied}`
-        : filtered
-          ? `${shown.length} de ${plural(products.length)} con ${applied}`
-          : plural(products.length);
+      : foundValue;
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
