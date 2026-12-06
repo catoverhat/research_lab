@@ -311,7 +311,7 @@ export default async function EvaluationPage({ params }: Props) {
                           : "Sin determinar"}
                       </Badge>
                     </div>
-                    <div className="space-y-1 wrap-anywhere">
+                    <div className="max-w-measure space-y-1 wrap-anywhere">
                       <p className="text-xs text-on-surface-variant">
                         {label(checkBasis, c.basis)}
                       </p>
@@ -346,7 +346,7 @@ export default async function EvaluationPage({ params }: Props) {
                 key={f.id}
                 className="criterion flex flex-wrap items-start justify-between gap-2 rounded-md border border-outline-variant bg-surface-container-low p-4"
               >
-                <p className="max-w-prose">{f.statement}</p>
+                <p className="max-w-measure">{f.statement}</p>
                 <Badge status={f.evidence_level}>
                   {label(evidenceLevel, f.evidence_level)}
                 </Badge>

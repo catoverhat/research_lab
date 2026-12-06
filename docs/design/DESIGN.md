@@ -214,7 +214,7 @@ Neutros fríos de papel técnico y pizarra. Un único color de acento (`primary`
 
 ## Typography
 
-**Archivo** para títulos, **Commissioner** para texto, etiquetas y formularios, y **Spline Sans Mono** para cifras de resumen y códigos de versión (`P1 v2`). Toda cifra en tablas, métricas y diferencias lleva `tabular-nums`.
+**Archivo** para títulos, **Commissioner** para texto, etiquetas y formularios, y **Spline Sans Mono** para cifras de resumen y códigos de versión (`P1 v2`). Toda cifra en tablas, métricas y diferencias lleva `tabular-nums`. El texto corrido (enunciados, conclusiones, comprobaciones) no pasa de unos 75 caracteres por línea: `max-w-measure` (`28rem`, unos 70 caracteres de Commissioner a `14px` y 60 a `16px`; no `max-w-prose`, cuyos `65ch` dan unos 90 en esta fuente), y los párrafos y elementos de lista usan `text-wrap: pretty` para no dejar una palabra sola en la última línea.
 
 ## Layout & Spacing
 
@@ -235,7 +235,7 @@ Clases en `src/app/globals.css`:
 - **Botones:** `Button` (`src/shared/ui/button.tsx`) con la variante `primary` (relleno `primary`), `secondary` (borde `outline`, fondo de tarjeta) o `danger` (borde y texto `error`); un enlace con aspecto de botón usa `buttonVariants`. Altura mínima de `44px`.
 - **Campos:** etiqueta siempre visible encima, ayuda debajo en `on-surface-variant`, error debajo en `error` con borde `error`. Altura mínima de `44px`; foco con anillo `primary`.
 - **Tarjeta:** `card` (borde `outline-variant`, fondo `surface-container-lowest`, relleno `24px`).
-- **Tabla:** marco con borde, cabecera `surface-container-low` en `label-md`, filas separadas por `outline-variant`.
+- **Tabla:** marco con borde, cabecera `surface-container-low` en `label-md`, filas separadas por `outline-variant`. El marco se queda también dentro de una tarjeta, porque marca el área que se desplaza en horizontal: sin él, una columna cortada parece un error. Un aviso, en cambio, dentro de una tarjeta conserva su tono sin borde: la tarjeta ya enmarca.
 - **Insignia:** `Badge` (`src/shared/ui/badge.tsx`), neutra, con los tonos `success`, `warning` y `error`; el tono sale del estado y el texto siempre lo nombra.
 - **Panel plegable:** `details` con `summary` de `44px`.
 - **Zona de peligro:** `danger-zone`, separada al final.

@@ -54,13 +54,13 @@ export async function EvidenceSection({
               .map(([s, n]) => `${label(hypothesisStatus, s)}: ${n}`)
               .join(" · ")}
           </p>
-          <ul className="space-y-1 text-sm">
+          <ul className="max-w-measure space-y-1 text-sm">
             {hs.map((h) => (
-              <li key={h.id}>
-                <Badge status={h.status} className="mr-2">
+              <li key={h.id} className="flex items-start gap-2">
+                <Badge status={h.status} className="shrink-0">
                   {label(hypothesisStatus, h.status)}
                 </Badge>
-                {h.statement}
+                <span>{h.statement}</span>
               </li>
             ))}
           </ul>
@@ -74,7 +74,7 @@ export async function EvidenceSection({
               ({list.length})
             </span>
           </h3>
-          <ul className="space-y-2 text-sm">
+          <ul className="max-w-measure space-y-2 text-sm">
             {list.map((f) => {
               const run = f.experiments?.formulations;
               return (

@@ -34,6 +34,10 @@
   --font-sans: var(--font-commissioner), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-spline-mono), ui-monospace, monospace;
+
+  /* Reading measure for running text (max-w-measure): ~70 characters of Commissioner at 14px, ~60 at 16px.
+     Not max-w-prose: its 65ch holds ~90 characters in this font. */
+  --container-measure: 28rem;
 }
 
 @layer base {
@@ -62,6 +66,11 @@
   }
   h3 {
     @apply text-lg leading-6 font-semibold;
+  }
+  /* No single word left alone on the last line of running text. */
+  p,
+  li {
+    @apply text-pretty;
   }
   :where(
     a,
@@ -150,9 +159,9 @@
   .warning {
     @apply text-sm text-warning;
   }
-  /* Notice blocks (frozen recipe, planned experiment, form errors). */
+  /* Notice blocks (frozen recipe, planned experiment, form errors). Inside a card, the tone alone: the card is the frame. */
   .notice {
-    @apply rounded-md border border-outline-variant bg-surface-container-low p-4 text-sm;
+    @apply rounded-md border border-outline-variant bg-surface-container-low p-4 text-sm in-[.card]:border-0;
   }
   /* The project filters fold into «Filtros» on a phone; from 640px they are always in view (inline in the search row). */
   @media (width >= 40rem) {
