@@ -76,7 +76,11 @@
           "level": "error",
           "options": {
             "paths": {
-              "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+              "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+              "class-variance-authority": {
+                "importNames": ["cx"],
+                "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+              }
             },
             "patterns": [
               {
@@ -99,7 +103,11 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
                 },
                 "patterns": [
                   {
@@ -126,7 +134,11 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
                 },
                 "patterns": [
                   {
@@ -159,7 +171,11 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
                 },
                 "patterns": [
                   {
@@ -192,7 +208,11 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
                 },
                 "patterns": [
                   {
@@ -225,7 +245,11 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
                 },
                 "patterns": [
                   {
@@ -258,7 +282,11 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
                 },
                 "patterns": [
                   {
@@ -291,7 +319,11 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
                 },
                 "patterns": [
                   {
@@ -323,7 +355,11 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»)."
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
                 },
                 "patterns": [
                   {
@@ -347,7 +383,7 @@
       }
     },
     {
-      "includes": ["src/shared/ui/icons.tsx"],
+      "includes": ["src/shared/ui/icons.tsx", "src/shared/ui/cn.ts"],
       "linter": {
         "rules": {
           "style": {

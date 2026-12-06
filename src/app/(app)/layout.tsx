@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cn } from "@/shared/ui/cn";
+import { buttonVariants } from "@/shared/ui/button";
 import type { ReactNode } from "react";
 import { signOut } from "@/core/auth/actions";
 import { FlaskIcon } from "@/shared/ui/icons";
@@ -13,7 +15,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <>
       <a
         href="#main"
-        className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 print:hidden"
+        className={cn(
+          buttonVariants(),
+          "sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 print:hidden",
+        )}
       >
         Saltar al contenido
       </a>

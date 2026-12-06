@@ -1,4 +1,4 @@
-import { cx } from "class-variance-authority";
+import { cn } from "@/shared/ui/cn";
 import { num, signed as signedNum } from "@/shared/format";
 import { chartColors as c } from "./palette";
 
@@ -56,7 +56,7 @@ export function DotScale({
     return (
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className={cx("w-full", className)}
+        className={cn("w-full", className)}
         role="img"
         aria-label={`${caption}. ${rows.map(summary).join("; ")}.`}
       >

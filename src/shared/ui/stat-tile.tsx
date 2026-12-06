@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
 import type { ReactNode } from "react";
-import { labelClass } from "@/shared/ui/label";
+import { labelVariants } from "@/shared/ui/label";
 
 const trendTone = cva("font-mono text-xs font-medium tabular-nums", {
   variants: {
@@ -33,7 +33,7 @@ export function StatTile({
     trend?.better == null ? "neutral" : trend.better ? "better" : "worse";
   return (
     <div className="space-y-1 rounded-md border border-outline-variant bg-surface-container-lowest p-4">
-      <p className={labelClass}>{label}</p>
+      <p className={labelVariants()}>{label}</p>
       <p className="font-mono text-2xl font-medium text-on-surface tabular-nums">
         {value}
       </p>

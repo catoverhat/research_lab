@@ -271,9 +271,7 @@ export function VerdictForm({ r }: { r: ExperimentReport }) {
           <Options labels={hypothesisStatus} />
         </Select>
       </Field>
-      <SubmitButton className="btn btn-secondary">
-        Guardar veredicto
-      </SubmitButton>
+      <SubmitButton variant="secondary">Guardar veredicto</SubmitButton>
     </ActionForm>
   );
 }

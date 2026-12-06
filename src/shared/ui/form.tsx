@@ -1,6 +1,8 @@
 "use client";
 
-import { cx } from "class-variance-authority";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { type Button, buttonVariants } from "@/shared/ui/button";
+import { cn } from "@/shared/ui/cn";
 import {
   type ComponentProps,
   createContext,
@@ -213,7 +215,7 @@ export function ChoiceField({
     empty === undefined ? options : [["", empty] as const, ...options];
   return (
     <fieldset className="field" aria-describedby={describedBy}>
-      <legend className={cx("mb-1 font-semibold", errors && "text-error")}>
+      <legend className={cn("mb-1 font-semibold", errors && "text-error")}>
         {label}
       </legend>
       {hint && (
@@ -225,7 +227,7 @@ export function ChoiceField({
         {all.map(([value, text], i) => (
           <label
             key={value}
-            className={cx(
+            className={cn(
               "flex min-h-9 items-center gap-2",
               value === "" && "text-on-surface-variant",
             )}
@@ -255,6 +257,7 @@ export function ChoiceField({
 /**
  * The one way to delete: it always asks first (`confirm` is required), looks the same everywhere
  * and, when the label alone does not say what goes ("Borrar" in a list), names it for screen readers.
+ * It takes no free props on purpose: its API is the confirmation and the action.
  */
 export function DeleteButton({
   action,
@@ -274,7 +277,7 @@ export function DeleteButton({
 }) {
   return (
     <ActionForm action={action} confirm={confirm} className={className}>
-      <SubmitButton className="btn btn-danger">
+      <SubmitButton variant="danger">
         <DeleteIcon />
         {children}
         {target && <span className="sr-only"> {target}</span>}
@@ -283,23 +286,28 @@ export function DeleteButton({
   );
 }
 
+// The one button on Base UI: with focusableWhenDisabled it stays focusable while the form is pending.
 export function SubmitButton({
   children,
-  className = "btn",
-}: {
-  children: ReactNode;
+  variant,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Button>, "type" | "disabled" | "className"> & {
   className?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
+    <ButtonPrimitive
+      data-slot="button"
+      {...props}
       type="submit"
       disabled={pending}
+      focusableWhenDisabled
       aria-busy={pending}
-      className={className}
+      className={cn(buttonVariants({ variant }), className)}
     >
       {children}
       {pending && "…"}
-    </button>
+    </ButtonPrimitive>
   );
 }

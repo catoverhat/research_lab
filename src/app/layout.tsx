@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Commissioner, Spline_Sans_Mono } from "next/font/google";
-import { cx } from "class-variance-authority";
+import { cn } from "@/shared/ui/cn";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
@@ -31,7 +31,7 @@ export default async function RootLayout({
   return (
     <html
       lang="es-DO"
-      className={cx(
+      className={cn(
         archivo.variable,
         commissioner.variable,
         splineMono.variable,

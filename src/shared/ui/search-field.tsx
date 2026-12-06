@@ -3,7 +3,7 @@
 // the page. It searches on Enter or the phone keyboard's «Buscar», and when × empties it. Without a search
 // button it also searches a moment after the last key; with one, only the button searches (decided by the
 // user, 2026-12-05). Without JavaScript it is a plain search input: Enter still submits.
-import { cx } from "class-variance-authority";
+import { cn } from "@/shared/ui/cn";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Field, type FieldName, Input } from "@/shared/ui/form";
@@ -96,7 +96,7 @@ export function SearchField({
               submitSoon();
           }}
           onCompositionEnd={submitButton ? undefined : submitSoon}
-          className={cx(
+          className={cn(
             // The browser's own × would show next to this one.
             "appearance-none [&::-webkit-search-cancel-button]:appearance-none",
             !submitButton && "pl-10",
@@ -117,7 +117,7 @@ export function SearchField({
               field.focus();
               field.form?.requestSubmit();
             }}
-            className={cx(
+            className={cn(
               "absolute top-0 flex size-11 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
               submitButton ? "right-11" : "right-0",
             )}

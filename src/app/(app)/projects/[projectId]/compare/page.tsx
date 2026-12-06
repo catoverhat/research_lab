@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Button } from "@/shared/ui/button";
 import { z } from "zod";
 import { date, label } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
@@ -78,9 +79,7 @@ export default async function ComparePage({
               </label>
             ))}
           </fieldset>
-          <button type="submit" className="btn">
-            Comparar
-          </button>
+          <Button type="submit">Comparar</Button>
         </form>
       )}
 

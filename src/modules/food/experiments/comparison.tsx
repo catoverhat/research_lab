@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { badgeClass } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import { GroupedBars } from "@/shared/charts/grouped-bars";
 import { maxSeries } from "@/shared/charts/palette";
 import type { Tables } from "@/shared/database/database.types";
@@ -110,9 +110,9 @@ export function Comparison({
                   </Link>
                 </RowTitle>
                 <Cell label="Estado">
-                  <span className={badgeClass(r.status)}>
+                  <Badge status={r.status}>
                     {label(experimentStatus, r.status)}
-                  </span>
+                  </Badge>
                 </Cell>
                 <Cell label="Nota global">
                   {overall
@@ -250,9 +250,9 @@ export function Comparison({
                 <RowTitle>
                   {row.label}
                   {differs && (
-                    <span className="badge badge-warning ml-2 font-normal">
+                    <Badge tone="warning" className="ml-2 font-normal">
                       Cambia
-                    </span>
+                    </Badge>
                   )}
                 </RowTitle>
                 {runs.map((r, i) => {

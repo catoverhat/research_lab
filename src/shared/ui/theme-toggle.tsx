@@ -1,6 +1,7 @@
 "use client";
 
 import { ContrastIcon } from "./icons";
+import { Button } from "@/shared/ui/button";
 
 /** Switches light/dark and remembers it in a cookie the root layout reads (no flash on load). */
 export function toggleTheme() {
@@ -20,14 +21,15 @@ export function toggleTheme() {
 
 export function ThemeToggle() {
   return (
-    <button
+    <Button
       type="button"
-      className="btn btn-secondary px-3"
+      variant="secondary"
+      className="px-3"
       aria-label="Cambiar entre modo claro y oscuro"
       title="Modo claro / oscuro"
       onClick={toggleTheme}
     >
       <ContrastIcon />
-    </button>
+    </Button>
   );
 }

@@ -1,11 +1,10 @@
-import { cx } from "class-variance-authority";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Constants } from "@/shared/database/database.types";
 import { evidenceLevel } from "@/core/findings/schema";
 import { date, label, text, today } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
-import { badgeClass } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { Fact } from "@/shared/ui/fact";
 import {
@@ -16,7 +15,7 @@ import {
   SubmitButton,
 } from "@/shared/ui/form";
 import { ExternalLinkIcon } from "@/shared/ui/icons";
-import { labelClass } from "@/shared/ui/label";
+import { labelVariants } from "@/shared/ui/label";
 import { Options } from "@/shared/ui/options";
 import { PrintButton } from "@/shared/ui/print-button";
 import { StatTile } from "@/shared/ui/stat-tile";
@@ -76,7 +75,7 @@ export default async function EvaluationPage({ params }: Props) {
   const planned = e.status === "planned";
   const completed = e.status === "completed";
   const withoutCheck = s.criteria_without_check;
-  const noDecision = <span className="badge">Sin decidir</span>;
+  const noDecision = <Badge>Sin decidir</Badge>;
 
   return (
     <article className="report space-y-6">
@@ -96,12 +95,12 @@ export default async function EvaluationPage({ params }: Props) {
       <header className="space-y-4 border-b border-outline-variant pb-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className={labelClass}>Evaluación de herramienta</p>
+            <p className={labelVariants()}>Evaluación de herramienta</p>
             <h1 className="wrap-anywhere">
               {tool.name}{" "}
-              <span className={cx(badgeClass(e.status), "align-middle")}>
+              <Badge status={e.status} className="align-middle">
                 {label(evaluationStatus, e.status)}
-              </span>
+              </Badge>
             </h1>
             <p className="flex flex-wrap items-center gap-x-3 text-on-surface-variant">
               <span>
@@ -140,9 +139,9 @@ export default async function EvaluationPage({ params }: Props) {
           label="Recomendación"
           value={
             e.recommendation ? (
-              <span className={badgeClass(e.recommendation)}>
+              <Badge status={e.recommendation}>
                 {label(recommendation, e.recommendation)}
-              </span>
+              </Badge>
             ) : (
               "—"
             )
@@ -152,9 +151,9 @@ export default async function EvaluationPage({ params }: Props) {
           label="Decisión"
           value={
             e.decision ? (
-              <span className={badgeClass(e.decision)}>
+              <Badge status={e.decision}>
                 {label(recommendation, e.decision)}
-              </span>
+              </Badge>
             ) : completed ? (
               noDecision
             ) : (
@@ -241,9 +240,9 @@ export default async function EvaluationPage({ params }: Props) {
             <h2 id="decision">Decisión</h2>
             {completed &&
               (e.decision ? (
-                <span className={badgeClass(e.decision)}>
+                <Badge status={e.decision}>
                   {label(recommendation, e.decision)} · {date(e.decided_on)}
-                </span>
+                </Badge>
               ) : (
                 noDecision
               ))}
@@ -273,9 +272,7 @@ export default async function EvaluationPage({ params }: Props) {
                   aria-describedby="decided-on-hint"
                 />
               </Field>
-              <SubmitButton className="btn self-end">
-                Guardar decisión
-              </SubmitButton>
+              <SubmitButton className="self-end">Guardar decisión</SubmitButton>
               <p id="decided-on-hint" className="muted basis-full">
                 La fecha solo se guarda con una decisión.
               </p>
@@ -308,11 +305,11 @@ export default async function EvaluationPage({ params }: Props) {
                     className="criterion grid gap-2 py-3 last:pb-0 md:grid-cols-[150px_1fr]"
                   >
                     <div>
-                      <span className={badgeClass(c.result)}>
+                      <Badge status={c.result}>
                         {c.result
                           ? label(checkResult, c.result)
                           : "Sin determinar"}
-                      </span>
+                      </Badge>
                     </div>
                     <div className="space-y-1 wrap-anywhere">
                       <p className="text-xs text-on-surface-variant">
@@ -350,9 +347,9 @@ export default async function EvaluationPage({ params }: Props) {
                 className="criterion flex flex-wrap items-start justify-between gap-2 rounded-md border border-outline-variant bg-surface-container-low p-4"
               >
                 <p className="max-w-prose">{f.statement}</p>
-                <span className={badgeClass(f.evidence_level)}>
+                <Badge status={f.evidence_level}>
                   {label(evidenceLevel, f.evidence_level)}
-                </span>
+                </Badge>
               </li>
             ))}
           </ul>

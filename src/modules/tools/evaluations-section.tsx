@@ -1,10 +1,10 @@
-import { cx } from "class-variance-authority";
+import { cn } from "@/shared/ui/cn";
 import Link from "next/link";
 import { Fragment } from "react";
 import { Constants } from "@/shared/database/database.types";
 import { date, label } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
-import { badgeClass } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { checksParts, shortRevision } from "./checks";
 import { evaluationStatus, recommendation } from "./schema";
@@ -81,24 +81,24 @@ export async function EvaluationsSection({
               </RowTitle>
               <Cell label="Ámbito">{e.workspace_name ?? "Global"}</Cell>
               <Cell label="Estado">
-                <span className={badgeClass(e.status)}>
+                <Badge status={e.status}>
                   {label(evaluationStatus, e.status)}
-                </span>
+                </Badge>
               </Cell>
               <Cell label="Recomendación">
                 {e.recommendation ? (
-                  <span className={badgeClass(e.recommendation)}>
+                  <Badge status={e.recommendation}>
                     {label(recommendation, e.recommendation)}
-                  </span>
+                  </Badge>
                 ) : (
                   "—"
                 )}
               </Cell>
               <Cell label="Decisión">
                 {e.decision ? (
-                  <span className={badgeClass(e.decision)}>
+                  <Badge status={e.decision}>
                     {label(recommendation, e.decision)}
-                  </span>
+                  </Badge>
                 ) : e.status === "completed" ? (
                   "Sin decidir"
                 ) : (
@@ -117,7 +117,7 @@ export async function EvaluationsSection({
               </Cell>
               <Cell
                 label="Cobertura"
-                className={cx(
+                className={cn(
                   "sm:whitespace-nowrap text-sm tabular-nums",
                   e.criteria_without_check && "text-warning",
                 )}

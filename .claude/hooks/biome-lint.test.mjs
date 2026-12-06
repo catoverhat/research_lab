@@ -8,8 +8,8 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 
 test("only project files of a type Biome lints are checked", () => {
   assert.equal(
-    lintTarget(join(root, "src", "shared", "ui", "label.ts"), root),
-    join("src", "shared", "ui", "label.ts"),
+    lintTarget(join(root, "src", "shared", "ui", "label.tsx"), root),
+    join("src", "shared", "ui", "label.tsx"),
   );
   assert.equal(
     lintTarget(join(root, "src", "app", "globals.css"), root),
@@ -34,5 +34,5 @@ test("only project files of a type Biome lints are checked", () => {
 });
 
 test("a clean file has no diagnostics", () => {
-  assert.equal(lint(join("src", "shared", "ui", "label.ts"), root), null);
+  assert.equal(lint(join("src", "shared", "ui", "label.tsx"), root), null);
 });

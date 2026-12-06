@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { Button } from "@/shared/ui/button";
 import { useRef, useState } from "react";
 import {
   BoxIcon,
@@ -49,17 +50,18 @@ export function MobileMenu({ signOut }: { signOut: () => Promise<void> }) {
           setOpen(false);
       }}
     >
-      <button
+      <Button
         ref={button}
         type="button"
-        className="btn btn-secondary px-3"
+        variant="secondary"
+        className="px-3"
         aria-label="Menú"
         aria-expanded={open}
         aria-controls={open ? "menu-movil" : undefined}
         onClick={() => setOpen(!open)}
       >
         {open ? <CloseIcon /> : <MenuIcon />}
-      </button>
+      </Button>
       {open && (
         // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: delegated click closes the menu when a menu link is followed; with the keyboard, Enter on a link fires its click.
         <div

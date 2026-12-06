@@ -129,7 +129,10 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
     await fill(page.locator("section:first-of-type > form"), { quantity: "3" });
     await button(/^Añadir ingrediente/).click();
     await expect(firstRows).toHaveCount(frozenIngredients + 1);
-    await firstRows.last().locator("button.btn-danger").click();
+    await firstRows
+      .last()
+      .getByRole("button", { name: /^(Borrar|Quitar)/ })
+      .click();
     await expect(firstRows).toHaveCount(frozenIngredients);
 
     // a serving size without unit is rejected
@@ -399,7 +402,7 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
       "one chart per scale: liking and adjustment",
     ).toHaveCount(2);
     await expect(
-      page.locator("tr.font-semibold .badge").first(),
+      page.locator("tr.font-semibold [data-slot=badge]").first(),
       "rows that change are marked «Cambia»",
     ).toBeAttached();
     await shot(page, "compare");

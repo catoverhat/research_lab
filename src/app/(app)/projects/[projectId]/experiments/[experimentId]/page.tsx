@@ -1,6 +1,6 @@
-import { cx } from "class-variance-authority";
 import Link from "next/link";
-import { badgeClass } from "@/shared/ui/badge";
+import { buttonVariants } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { date, label, missing, money, num, signed } from "@/shared/format";
 import { displayName, sessionClaims } from "@/core/auth/user";
@@ -8,7 +8,7 @@ import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { ActionForm, DeleteButton, SubmitButton } from "@/shared/ui/form";
 import { CompareIcon } from "@/shared/ui/icons";
-import { labelClass } from "@/shared/ui/label";
+import { labelVariants } from "@/shared/ui/label";
 import { PrintButton } from "@/shared/ui/print-button";
 import { StatTile, trendOf } from "@/shared/ui/stat-tile";
 import {
@@ -109,23 +109,26 @@ export default async function ExperimentPage({ params }: Props) {
       </Breadcrumb>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className={labelClass}>Informe de experimento</p>
+          <p className={labelVariants()}>Informe de experimento</p>
           <h1>
             {f.code} v{f.version} · {date(e.performed_on, "sin fecha")}{" "}
-            <span className={cx(badgeClass(e.status), "align-middle")}>
+            <Badge status={e.status} className="align-middle">
               {label(experimentStatus, e.status)}
-            </span>
+            </Badge>
           </h1>
           {f.name && <p className="text-on-surface-variant">{f.name}</p>}
           <p className="muted">Proyecto: {r.projectTitle}</p>
         </div>
         {/* Two equal buttons across the phone; side by side with the title on wider screens. */}
         <div className="print:hidden grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-          <Link href={compareHref} className="btn btn-secondary">
+          <Link
+            href={compareHref}
+            className={buttonVariants({ variant: "secondary" })}
+          >
             <CompareIcon />
             Comparar
           </Link>
-          <PrintButton className="btn" />
+          <PrintButton variant="primary" />
         </div>
       </header>
 

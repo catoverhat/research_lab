@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Button } from "@/shared/ui/button";
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/shared/supabase/browser";
@@ -121,16 +122,17 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
             sitio.
           </p>
         )}
-        <SubmitButton className="btn w-full">Entrar</SubmitButton>
+        <SubmitButton className="w-full">Entrar</SubmitButton>
       </ActionForm>
-      <button
+      <Button
         type="button"
-        className="btn btn-secondary w-full"
+        variant="secondary"
+        className="w-full"
         onClick={signInWithPasskey}
         disabled={passkeyPending}
       >
         Entrar con passkey{passkeyPending && "…"}
-      </button>
+      </Button>
       {passkeyError && (
         <p role="alert" className="text-sm text-error">
           {passkeyError}

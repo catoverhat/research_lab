@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { badgeClass } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import { date, label, num } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
@@ -77,9 +77,9 @@ export async function ExperimentsSection({
                 {e.code} v{e.version}
               </Cell>
               <Cell label="Estado">
-                <span className={badgeClass(e.status)}>
+                <Badge status={e.status}>
                   {label(experimentStatus, e.status)}
-                </span>
+                </Badge>
               </Cell>
               <Cell label="Coste del lote">
                 <CostCell

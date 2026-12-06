@@ -10,7 +10,7 @@ flowchart LR
 ```
 
 - **Supabase es la fuente central.** Guarda los datos estructurados, las fotos y etiquetas (Storage) y los usuarios (Auth). Los cálculos viven en vistas SQL.
-- **Next.js (fase 3 en adelante, última versión estable).** App Router, TypeScript y Tailwind. Los formularios son nativos con Server Actions, y Zod valida en el servidor. shadcn/ui y React Hook Form se añaden cuando un componente los necesite (diálogos, combobox). Tipos generados en `src/shared/database/database.types.ts`. Las clases con variantes o condiciones se componen con class-variance-authority (`cva`, `cx`).
+- **Next.js (fase 3 en adelante, última versión estable).** App Router, TypeScript y Tailwind. Los formularios son nativos con Server Actions, y Zod valida en el servidor. Los componentes compartidos siguen la anatomía de shadcn/ui, no sus componentes, adaptada a nuestros tokens, y Base UI (`@base-ui/react`) da el comportamiento que el HTML no da (ver «Anatomía de un componente compartido» en `CLAUDE.md`); React Hook Form se añade cuando un formulario lo necesite. Tipos generados en `src/shared/database/database.types.ts`. Las clases con variantes se componen con class-variance-authority (`cva`), y se unen con `cn` (`cx` más tailwind-merge).
 - **Gráficas (fase 4)**, en `src/shared/charts/`, siguiendo la skill de visualización de datos:
   - Recharts para las interactivas: líneas en el tiempo y barras agrupadas, con detalle al pasar el cursor y con teclado.
   - SVG propio, renderizado en el servidor, para la escala de puntos del informe (media, rango y mancuerna frente a la referencia), porque se imprime tal cual.

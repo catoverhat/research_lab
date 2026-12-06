@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/shared/ui/button";
 import { createClient } from "@/shared/supabase/browser";
 import { DeleteIcon } from "@/shared/ui/icons";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
@@ -66,9 +67,9 @@ export function Passkeys() {
               <Cell label="Creada">{when(p.created_at)}</Cell>
               <Cell label="Último uso">{when(p.last_used_at)}</Cell>
               <Cell className="text-right">
-                <button
+                <Button
                   type="button"
-                  className="btn btn-danger"
+                  variant="danger"
                   disabled={pending}
                   aria-label={`Borrar ${p.friendly_name || "passkey"} (creada ${when(p.created_at)})`}
                   onClick={() =>
@@ -82,20 +83,19 @@ export function Passkeys() {
                 >
                   <DeleteIcon />
                   Borrar
-                </button>
+                </Button>
               </Cell>
             </Row>
           ))}
         </Table>
       )}
-      <button
+      <Button
         type="button"
-        className="btn"
         disabled={pending}
         onClick={() => run(() => createClient().auth.registerPasskey())}
       >
         Añadir passkey
-      </button>
+      </Button>
       {error && (
         <p role="alert" className="text-sm text-error">
           {error}

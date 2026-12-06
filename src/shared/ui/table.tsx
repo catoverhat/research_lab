@@ -1,8 +1,9 @@
 // Tables. On a desktop: a frame that scrolls sideways with the first column fixed. On a phone: one
 // card per row, with the row title and each cell's column label.
-import { cva, cx } from "class-variance-authority";
+import { cva } from "class-variance-authority";
+import { cn } from "@/shared/ui/cn";
 import type { ComponentProps, ReactNode } from "react";
-import { labelClass } from "@/shared/ui/label";
+import { Label } from "@/shared/ui/label";
 
 const cell = cva("max-sm:border-0 max-sm:wrap-anywhere", {
   variants: {
@@ -27,7 +28,7 @@ export function Table({
 }) {
   return (
     <div className="sm:overflow-x-auto sm:rounded-md sm:border sm:border-outline-variant print:border-outline">
-      <table className={cx("max-sm:block", className)}>
+      <table className={cn("max-sm:block", className)}>
         {caption && (
           <caption className="max-sm:block sm:px-3 sm:pt-2">{caption}</caption>
         )}
@@ -51,7 +52,7 @@ export function Row({
 }) {
   return (
     <tr
-      className={cx(
+      className={cn(
         "max-sm:mb-3 max-sm:block max-sm:space-y-1 max-sm:rounded-md max-sm:border max-sm:border-outline-variant max-sm:bg-surface-container-lowest max-sm:p-3",
         className,
       )}
@@ -75,7 +76,7 @@ export function RowTitle({
   return (
     <Tag
       scope={as === "th" ? "row" : undefined}
-      className={cx(
+      className={cn(
         "max-sm:block max-sm:border-0 max-sm:px-0 max-sm:pt-0 max-sm:pb-1 max-sm:text-base max-sm:font-semibold max-sm:text-on-surface max-sm:wrap-anywhere sm:sticky sm:left-0 sm:border-r sm:border-outline-variant sm:bg-surface-container-lowest",
         className,
       )}
@@ -95,9 +96,7 @@ export function Cell({
   return (
     <td {...rest} className={cell({ labeled: Boolean(label), className })}>
       {label && (
-        <span className={cx(labelClass, "shrink-0 basis-[40%] pr-2 sm:hidden")}>
-          {label}
-        </span>
+        <Label className="shrink-0 basis-[40%] pr-2 sm:hidden">{label}</Label>
       )}
       {/* One wrapper: on a phone the cell is a flex row, and each loose part would become its own column. */}
       <div>{children}</div>

@@ -232,11 +232,11 @@ Esquinas de `6px` en tarjetas, tablas, botones y campos; píldoras (`9999px`) so
 
 Clases en `src/app/globals.css`:
 
-- **Botones:** `btn` (primario, relleno `primary`), `btn-secondary` (borde `outline`, fondo de tarjeta), `btn-danger` (borde y texto `error`). Altura mínima de `44px`.
+- **Botones:** `Button` (`src/shared/ui/button.tsx`) con la variante `primary` (relleno `primary`), `secondary` (borde `outline`, fondo de tarjeta) o `danger` (borde y texto `error`); un enlace con aspecto de botón usa `buttonVariants`. Altura mínima de `44px`.
 - **Campos:** etiqueta siempre visible encima, ayuda debajo en `on-surface-variant`, error debajo en `error` con borde `error`. Altura mínima de `44px`; foco con anillo `primary`.
 - **Tarjeta:** `card` (borde `outline-variant`, fondo `surface-container-lowest`, relleno `24px`).
 - **Tabla:** marco con borde, cabecera `surface-container-low` en `label-md`, filas separadas por `outline-variant`.
-- **Insignia:** `badge` (neutra) y sus tonos `badge-success`, `badge-warning` y `badge-error`; el tono sale del estado (`src/shared/ui/badge.ts`) y el texto siempre lo nombra.
+- **Insignia:** `Badge` (`src/shared/ui/badge.tsx`), neutra, con los tonos `success`, `warning` y `error`; el tono sale del estado y el texto siempre lo nombra.
 - **Panel plegable:** `details` con `summary` de `44px`.
 - **Zona de peligro:** `danger-zone`, separada al final.
 

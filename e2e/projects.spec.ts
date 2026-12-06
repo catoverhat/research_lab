@@ -175,13 +175,15 @@ test("areas: create, reject a duplicate, rename, delete; one in use stays", asyn
     await panel();
     await expect(areaRow(renamed), "the renamed area is listed").toHaveCount(1);
     await post(page, () =>
-      areaRow(renamed).locator("button.btn-danger").click(),
+      areaRow(renamed)
+        .getByRole("button", { name: /^(Borrar|Quitar)/ })
+        .click(),
     );
     await panel();
     await expect(areas, "the test area is gone").toHaveCount(areaCount);
     // An area in use offers no delete button (the database refuses it anyway): it says it is in use.
     await expect(
-      areaRow(area).locator("button.btn-danger"),
+      areaRow(area).getByRole("button", { name: /^(Borrar|Quitar)/ }),
       "an area in use has no delete button",
     ).toHaveCount(0);
     await expect(areaRow(area)).toContainText(/En uso · 1 proyecto/, {
@@ -209,7 +211,9 @@ test("areas: create, reject a duplicate, rename, delete; one in use stays", asyn
     for (const name of [renamed, created]) {
       const row = areaRow(name);
       if (await row.count())
-        await post(page, () => row.locator("button.btn-danger").click());
+        await post(page, () =>
+          row.getByRole("button", { name: /^(Borrar|Quitar)/ }).click(),
+        );
     }
   }
 });

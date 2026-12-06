@@ -1,23 +1,27 @@
 "use client";
 
-import { cx } from "class-variance-authority";
+import { Button } from "@/shared/ui/button";
+import { cn } from "@/shared/ui/cn";
 import { PrintIcon } from "./icons";
 
 export function PrintButton({
   children = "Imprimir",
-  className = "btn btn-secondary",
+  variant = "secondary",
+  className,
 }: {
   children?: string;
+  variant?: "primary" | "secondary";
   className?: string;
 }) {
   return (
-    <button
+    <Button
       type="button"
-      className={cx(className, "print:hidden")}
+      variant={variant}
+      className={cn("print:hidden", className)}
       onClick={() => window.print()}
     >
       <PrintIcon />
       {children}
-    </button>
+    </Button>
   );
 }

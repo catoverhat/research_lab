@@ -1,4 +1,5 @@
-import { cx } from "class-variance-authority";
+import { cn } from "@/shared/ui/cn";
+import { buttonVariants } from "@/shared/ui/button";
 import Form from "next/form";
 import Link from "next/link";
 import { createProduct } from "@/core/products/actions";
@@ -52,7 +53,10 @@ export default async function ProductsPage({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1>Productos</h1>
-        <Link href="/products?nuevo=1#nuevo-producto" className="btn">
+        <Link
+          href="/products?nuevo=1#nuevo-producto"
+          className={buttonVariants()}
+        >
           Nuevo producto
         </Link>
       </div>
@@ -127,7 +131,7 @@ export default async function ProductsPage({
                   <>
                     {money(p.price.price, p.price.currency ?? undefined)}
                     <span className="block text-xs text-on-surface-variant">
-                      <span className={cx(p.old && "text-warning")}>
+                      <span className={cn(p.old && "text-warning")}>
                         {date(p.price.observed_on)}
                         {p.old && " (+30 días)"}
                       </span>
@@ -150,9 +154,11 @@ export default async function ProductsPage({
                 {/* Straight to the price form: a price is often taken in the shop, on a phone. */}
                 <Link
                   href={`/products/${p.id}#anadir-precio`}
-                  className={cx(
-                    "btn w-full sm:w-auto",
-                    p.price && "btn-secondary",
+                  className={cn(
+                    buttonVariants({
+                      variant: p.price ? "secondary" : "primary",
+                    }),
+                    "w-full sm:w-auto",
                   )}
                 >
                   Añadir precio<span className="sr-only"> a {p.label}</span>

@@ -1,6 +1,5 @@
-import { cx } from "class-variance-authority";
 import Link from "next/link";
-import { badgeClass } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { date, label, num, productLabel, unitLabel } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
@@ -15,7 +14,8 @@ import {
   Textarea,
 } from "@/shared/ui/form";
 import { LockIcon, NewVersionIcon, SaveIcon } from "@/shared/ui/icons";
-import { labelClass } from "@/shared/ui/label";
+import { Label, labelVariants } from "@/shared/ui/label";
+import { cn } from "@/shared/ui/cn";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import {
   experimentStatus,
@@ -48,7 +48,7 @@ const nutrients = [
 export const metadata = { title: "Receta" };
 
 // A field's own label on a phone card; hidden on wider screens, where the column header names it.
-const rowLabel = cx(labelClass, "min-w-20 shrink-0 sm:sr-only");
+const rowLabel = "min-w-20 shrink-0 sm:sr-only";
 
 export default async function FormulationPage({
   params,
@@ -88,9 +88,9 @@ export default async function FormulationPage({
       </Breadcrumb>
       <h1>
         {f.code} v{f.version} {f.name ? `· ${f.name}` : null}{" "}
-        <span className={cx(badgeClass(f.status), "align-middle")}>
+        <Badge status={f.status} className="align-middle">
           {label(formulationStatus, f.status)}
-        </span>
+        </Badge>
       </h1>
       {allVersions.length > 1 && (
         <p className="muted">
@@ -122,7 +122,7 @@ export default async function FormulationPage({
               </span>
             </p>
             <ActionForm action={createVersion.bind(null, f.id, projectId)}>
-              <SubmitButton className="btn btn-secondary">
+              <SubmitButton variant="secondary">
                 <NewVersionIcon />
                 Crear versión nueva
               </SubmitButton>
@@ -157,7 +157,7 @@ export default async function FormulationPage({
                     <div className="flex min-h-11 items-center gap-2 sm:w-32 sm:shrink-0">
                       {frozen ? (
                         <>
-                          <span className={rowLabel}>Cantidad</span>
+                          <Label className={rowLabel}>Cantidad</Label>
                           {/* Sent unchanged: the database keeps a frozen quantity as it is. */}
                           <input
                             type="hidden"
@@ -176,7 +176,7 @@ export default async function FormulationPage({
                         <>
                           <label
                             htmlFor={`quantity-${i.id}`}
-                            className={rowLabel}
+                            className={cn(labelVariants(), rowLabel)}
                           >
                             Cantidad<span className="sr-only"> de {name}</span>
                           </label>
@@ -194,7 +194,10 @@ export default async function FormulationPage({
                       )}
                     </div>
                     <div className="grid gap-1 sm:min-w-40 sm:flex-1">
-                      <label htmlFor={`notes-${i.id}`} className={rowLabel}>
+                      <label
+                        htmlFor={`notes-${i.id}`}
+                        className={cn(labelVariants(), rowLabel)}
+                      >
                         Notas<span className="sr-only"> de {name}</span>
                       </label>
                       <textarea
@@ -205,7 +208,10 @@ export default async function FormulationPage({
                         defaultValue={i.notes ?? ""}
                       />
                     </div>
-                    <SubmitButton className="btn btn-secondary justify-self-start">
+                    <SubmitButton
+                      variant="secondary"
+                      className="justify-self-start"
+                    >
                       <SaveIcon />
                       {frozen ? "Guardar notas" : "Guardar"}
                       <span className="sr-only"> de {name}</span>
@@ -352,7 +358,7 @@ export default async function FormulationPage({
         </ActionForm>
         {!frozen && (
           <ActionForm action={createVersion.bind(null, f.id, projectId)}>
-            <SubmitButton className="btn btn-secondary">
+            <SubmitButton variant="secondary">
               <NewVersionIcon />
               Crear versión nueva
             </SubmitButton>

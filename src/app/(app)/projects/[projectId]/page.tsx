@@ -1,5 +1,4 @@
-import { cx } from "class-variance-authority";
-import { badgeClass } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { EvidenceSection } from "@/core/findings/evidence-section";
@@ -68,9 +67,9 @@ export default async function ProjectPage({
         </p>
         <h1>
           {project.title}{" "}
-          <span className={cx(badgeClass(project.status), "align-middle")}>
+          <Badge status={project.status} className="align-middle">
             {label(projectStatus, project.status)}
-          </span>
+          </Badge>
         </h1>
         <p className="muted">
           Tipo: {label(projectModule, project.module)} · Área:{" "}

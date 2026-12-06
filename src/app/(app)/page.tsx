@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { badgeClass } from "@/shared/ui/badge";
+import { Button, buttonVariants } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
 import { createArea, deleteArea, renameArea } from "@/core/areas/actions";
 import { listAreas } from "@/core/areas/data";
 import { createProject } from "@/core/projects/actions";
@@ -75,7 +76,7 @@ export default async function ProjectsPage({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1>Proyectos</h1>
-        <Link href="/?nuevo=1#nuevo-proyecto" className="btn">
+        <Link href="/?nuevo=1#nuevo-proyecto" className={buttonVariants()}>
           Nuevo proyecto
         </Link>
       </div>
@@ -92,9 +93,9 @@ export default async function ProjectsPage({
               />
             </Field>
           </div>
-          <button type="submit" className="btn sm:order-last">
+          <Button type="submit" className="sm:order-last">
             Buscar
-          </button>
+          </Button>
           <details className="filters w-full" open={facets}>
             <summary>Filtros</summary>
             <div className="grid gap-4 pt-2 sm:contents">
@@ -190,9 +191,9 @@ export default async function ProjectsPage({
                   {p.area_name ?? "Sin área"}
                 </Cell>
                 <Cell label="Estado">
-                  <span className={badgeClass(p.status)}>
+                  <Badge status={p.status}>
                     {label(projectStatus, p.status)}
-                  </span>
+                  </Badge>
                 </Cell>
                 <Cell label="Objetivo">{text(p.objective)}</Cell>
               </Row>
@@ -237,7 +238,10 @@ export default async function ProjectsPage({
                         defaultValue={a.name}
                       />
                     </div>
-                    <SubmitButton className="btn btn-secondary w-full sm:w-auto">
+                    <SubmitButton
+                      variant="secondary"
+                      className="w-full sm:w-auto"
+                    >
                       Renombrar<span className="sr-only"> {a.name}</span>
                     </SubmitButton>
                   </ActionForm>

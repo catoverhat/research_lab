@@ -1,7 +1,7 @@
 // The app's icons, from lucide-react (ISC): line icons on a 24px grid, drawn at 20px in currentColor,
 // one SVG per icon (no icon font). Decorative: the text next to them names the action, so they are
 // aria-hidden. Add an icon here, by what it means in the app, rather than importing lucide elsewhere.
-import { cx } from "class-variance-authority";
+import { cn } from "@/shared/ui/cn";
 import {
   ArrowRightLeft,
   Contrast,
@@ -28,7 +28,7 @@ const icon = (Icon: LucideIcon) =>
       <Icon
         size={20}
         aria-hidden="true"
-        className={cx("shrink-0", className)}
+        className={cn("shrink-0", className)}
       />
     );
   };

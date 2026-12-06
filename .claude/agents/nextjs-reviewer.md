@@ -45,8 +45,9 @@ Estructura:
 - Se reutiliza `shared/` (`Field`, `ActionForm`, `Options`, `format.ts`, `forms.ts`) en vez de duplicarlo.
 
 Componentes y estilo (sección "Frontend" de `CLAUDE.md`):
-- Antes de aceptar marcado nuevo, busca en `src/shared/ui/` y en el módulo un componente que ya lo haga (`Table`, `Row`, `RowTitle`, `Cell`, `DeleteButton`, `ActionForm`, `badgeClass`). Busca también fuera del diff: si el mismo marcado con sus clases aparece en dos pantallas, pide extraerlo a un componente.
-- Clases con `cva` y `cx`, nunca con plantillas de texto ni `join`. Solo tokens de `globals.css`, sin la paleta de Tailwind ni `!important`.
+- Antes de aceptar marcado nuevo, busca en `src/shared/ui/` y en el módulo un componente que ya lo haga (`Table`, `Row`, `RowTitle`, `Cell`, `Button`, `DeleteButton`, `ActionForm`, `Badge`, `Label`). Busca también fuera del diff: si el mismo marcado con sus clases aparece en dos pantallas, pide extraerlo a un componente; y si se exporta una constante o una función de clases suelta para usarla en otro archivo, pide un componente.
+- Un componente compartido nuevo o cambiado sigue la anatomía de `CLAUDE.md` («Anatomía de un componente compartido»): `cva` con `VariantProps`, `className` el último con `cn`, `...props` del elemento, `data-slot`, variantes exportadas solo para dar su aspecto a otro elemento (sin `as` ni conversiones de tipo), nativo y de servidor si el HTML ya basta, y un primitivo de Base UI solo para el comportamiento que el HTML no da. Señala lo que falte, y también un componente de shadcn copiado sin que haga falta.
+- Clases con `cva` y `cn`, nunca con plantillas de texto ni `join`. Solo tokens de `globals.css`, sin la paleta de Tailwind ni `!important`.
 - Lo mecánico (fronteras entre carpetas, iconos, `document`, dependencias de efectos, promesas, accesibilidad estática) lo comprueba `pnpm lint`; repórtalo si falla y céntrate en lo que el linter no ve.
 - React, no DOM a mano (el linter marca `document`, pero tú juzgas si hay alternativa en React): nada de `document.*`, `querySelector`, `classList`, `addEventListener` ni `innerHTML` cuando lo resuelve un estado, una prop, un ref o un evento de React. Se admiten los widgets de terceros (Turnstile), las APIs del navegador sin equivalente en React (`window.print`, mover el foco) y el tema en `<html>`, que está fuera del árbol de React.
 

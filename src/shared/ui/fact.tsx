@@ -1,6 +1,6 @@
-import { cx } from "class-variance-authority";
+import { cn } from "@/shared/ui/cn";
 import type { ReactNode } from "react";
-import { labelClass } from "@/shared/ui/label";
+import { labelVariants } from "@/shared/ui/label";
 
 // A name and its value; it goes inside a `<dl>`, and `wide` spans both columns of the grid.
 export function Fact({
@@ -13,8 +13,8 @@ export function Fact({
   wide?: boolean;
 }) {
   return (
-    <div className={cx("space-y-1", wide && "md:col-span-2")}>
-      <dt className={labelClass}>{name}</dt>
+    <div className={cn("space-y-1", wide && "md:col-span-2")}>
+      <dt className={labelVariants()}>{name}</dt>
       <dd className="whitespace-pre-line wrap-anywhere">{children}</dd>
     </div>
   );

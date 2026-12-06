@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { badgeClass } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import { label, missing as missingText, money, text } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
@@ -80,9 +80,9 @@ export async function FormulationsSection({
                 </RowTitle>
                 <Cell label="Nombre">{text(f.name)}</Cell>
                 <Cell label="Estado">
-                  <span className={badgeClass(f.status)}>
+                  <Badge status={f.status}>
                     {label(formulationStatus, f.status)}
-                  </span>
+                  </Badge>
                 </Cell>
                 <Cell label="Coste por ración">
                   <CostCell

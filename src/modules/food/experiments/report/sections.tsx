@@ -1,6 +1,5 @@
-import { cx } from "class-variance-authority";
 import Link from "next/link";
-import { badgeClass } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import type { ReactNode } from "react";
 import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
 import { DotScale } from "@/shared/charts/dot-scale";
@@ -167,11 +166,11 @@ export function DesignSection({
                   {d.change === "same" ? (
                     changeLabel.same
                   ) : (
-                    <span className="badge badge-warning">
+                    <Badge tone="warning">
                       {changeLabel[d.change]}
                       {d.change === "changed" &&
                         ` (${signed((d.current ?? 0) - (d.reference ?? 0))} ${unitLabel(d.unit)})`}
-                    </span>
+                    </Badge>
                   )}
                 </Cell>
               </Row>
@@ -590,9 +589,9 @@ export function ConclusionsSection({
           {r.findings.map((f) => (
             <li key={f.id} className="space-y-1">
               <p>
-                <span className={cx(badgeClass(f.evidence_level), "mr-2")}>
+                <Badge status={f.evidence_level} className="mr-2">
                   {label(evidenceLevel, f.evidence_level)}
-                </span>
+                </Badge>
                 {f.statement}
               </p>
               {f.hypotheses && (
@@ -609,9 +608,9 @@ export function ConclusionsSection({
       {r.hypothesis && (
         <p>
           Estado actual de la hipótesis (considera todos los experimentos):{" "}
-          <span className={badgeClass(r.hypothesis.status)}>
+          <Badge status={r.hypothesis.status}>
             {label(hypothesisStatus, r.hypothesis.status)}
-          </span>
+          </Badge>
         </p>
       )}
       {verdictForm}
