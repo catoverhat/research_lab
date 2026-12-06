@@ -27,7 +27,11 @@ export function Table({
   children: ReactNode;
 }) {
   return (
-    <div className="sm:overflow-x-auto sm:rounded-md sm:border sm:border-outline-variant print:border-outline">
+    // The frame marks the area that scrolls sideways, also inside a card: not a box nested for looks.
+    <div
+      data-impeccable-ignore="nested-cards"
+      className="sm:overflow-x-auto sm:rounded-md sm:border sm:border-outline-variant print:border-outline"
+    >
       <table className={cn("max-sm:block", className)}>
         {caption && (
           <caption className="max-sm:block sm:px-3 sm:pt-2">{caption}</caption>

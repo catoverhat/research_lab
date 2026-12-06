@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import {
   appendFileSync,
   existsSync,
@@ -6,6 +7,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   test as base,
   expect,
@@ -30,10 +32,28 @@ const PHONE = { width: 390, height: 844 };
 // What Cloudflare's widget logs in an automated browser: not a fault of the app.
 const EXPECTED_ERRORS =
   /turnstile|challenges\.cloudflare|Private Access Token|status of 401/i;
+// Impeccable's design detector (pinned in package.json) reads the page through a DevTools port:
+// one per worker, so parallel workers never share a browser.
+const IMPECCABLE = fileURLToPath(
+  import.meta.resolve("impeccable/cli/bin/cli.js"),
+);
+const CDP_PORT = 9400;
 
 type Fixtures = { browserErrors: string[]; dialogs: string[] };
 
 export const test = base.extend<Fixtures>({
+  launchOptions: [
+    async ({ launchOptions }, use, { parallelIndex }) => {
+      await use({
+        ...launchOptions,
+        args: [
+          ...(launchOptions.args ?? []),
+          `--remote-debugging-port=${CDP_PORT + parallelIndex}`,
+        ],
+      });
+    },
+    { scope: "worker" },
+  ],
   // A test that expects an error (the 404 check) removes it from this list.
   browserErrors: [
     async ({ page }, use) => {
@@ -158,9 +178,59 @@ export async function login(page: Page, email: string, password: string) {
   await expect(page).toHaveURL("/");
 }
 
-// Checks the screen against the accessibility target (WCAG 2.2 AA, defined in docs/design/DESIGN.md "Accessibility").
-// No axe rule is turned off. E2E_SCREENSHOTS=<dir> also saves a full-page screenshot, only if it changed.
-export async function shot(page: Page, name: string) {
+// Impeccable's findings on the page as the browser shows it: design quality outside WCAG (line length,
+// boxes inside boxes, cramped text…). Advisories are left out and telemetry is off. A false positive is
+// waived on its element with data-impeccable-ignore="<rule>"; one about the whole page, in `waive`.
+async function designFindings(page: Page, waive: string[]) {
+  const port = CDP_PORT + test.info().parallelIndex;
+  const args = ["detect", "--cdp", `${port}`, "--target", page.url()];
+  const { code, failure, stdout } = await new Promise<{
+    code: number | string;
+    failure: string;
+    stdout: string;
+  }>((resolve) =>
+    execFile(
+      process.execPath,
+      [IMPECCABLE, ...args, "--json", "--no-advisory"],
+      {
+        env: { ...process.env, DO_NOT_TRACK: "1" },
+        timeout: 30_000,
+        maxBuffer: 16 * 1024 * 1024,
+      },
+      (error, stdout, stderr) =>
+        resolve({
+          // A number is the detector's exit code; a string is Node's (timeout, ENOENT, maxBuffer).
+          code: error ? (error.code ?? error.signal ?? "killed") : 0,
+          failure: `${error?.message ?? ""}\n${stderr}`,
+          stdout,
+        }),
+    ),
+  );
+  // 0: clean, 2: findings, anything else: the page could not be scanned.
+  if (code !== 0 && code !== 2)
+    throw new Error(
+      `impeccable detect failed (${code}) on ${page.url()} through port ${port} (busy with another browser?): ${failure}`,
+    );
+  let findings: { antipattern: string; snippet: string; selector?: string }[];
+  try {
+    findings = JSON.parse(stdout);
+  } catch {
+    throw new Error(`impeccable detect gave no JSON: ${stdout.slice(0, 300)}`);
+  }
+  return findings
+    .filter((f) => !waive.includes(f.antipattern))
+    .map((f) => `${f.antipattern} · ${f.snippet} · ${f.selector ?? ""}`);
+}
+
+// Checks the screen against the accessibility target (WCAG 2.2 AA, defined in docs/design/DESIGN.md "Accessibility")
+// and against Impeccable's design rules. No axe rule is turned off; `waive` names the Impeccable rules this
+// one screen is exempt from, each with its reason at the call. E2E_SCREENSHOTS=<dir> also saves a
+// full-page screenshot, only if it changed.
+export async function shot(
+  page: Page,
+  name: string,
+  { waive = [] as string[] } = {},
+) {
   // evaluate, not addScriptTag: the app's CSP could block an inline script.
   if (!(await page.evaluate(() => !!window.axe)))
     await page.evaluate(axe.source);
@@ -180,6 +250,9 @@ export async function shot(page: Page, name: string) {
     );
   });
   expect.soft(violations, `WCAG 2.2 AA on ${name} (axe-core)`).toEqual([]);
+  expect
+    .soft(await designFindings(page, waive), `design on ${name} (Impeccable)`)
+    .toEqual([]);
 
   const dir = process.env.E2E_SCREENSHOTS;
   if (!dir) return;

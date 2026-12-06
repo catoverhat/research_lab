@@ -33,7 +33,7 @@ pnpm supabase:stop
 
 ### Prueba de punta a punta
 
-`pnpm test:e2e` usa la app como una persona, con [Playwright](https://playwright.dev) en Edge sin ventana y con un autenticador de passkeys virtual. Prueba el login, los productos y precios, las versiones de receta, los experimentos, las herramientas, los proyectos y las passkeys, y deja los datos como estaban. La única excepción es una fuente comercial de prueba (`example.com`) por cada ejecución. Además analiza con axe-core cada pantalla que captura, contra el objetivo de accesibilidad de `docs/design/DESIGN.md` (WCAG 2.2, nivel AA), y falla si encuentra infracciones.
+`pnpm test:e2e` usa la app como una persona, con [Playwright](https://playwright.dev) en Edge sin ventana y con un autenticador de passkeys virtual. Prueba el login, los productos y precios, las versiones de receta, los experimentos, las herramientas, los proyectos y las passkeys, y deja los datos como estaban. La única excepción es una fuente comercial de prueba (`example.com`) por cada ejecución. Además analiza con axe-core cada pantalla que captura, contra el objetivo de accesibilidad de `docs/design/DESIGN.md` (WCAG 2.2, nivel AA), y con el detector de [Impeccable](https://github.com/pbakaus/impeccable) (calidad de diseño fuera de WCAG: largo de línea, cajas dentro de cajas, texto apretado…, sin telemetría), y falla si alguno encuentra algo.
 
 Las pruebas están en `e2e/`, un archivo por área (`products`, `food`, `tools`, `projects`, `auth`, `account`). Los archivos corren a la vez, cada uno en su proceso, y cada uno borra lo que crea. Los comunes (login, accesibilidad, capturas, versión móvil) están en `e2e/fixtures.ts`.
 

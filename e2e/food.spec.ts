@@ -227,7 +227,8 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
       page.locator("#capture-evaluation [name=evaluator]"),
       "the signed-in person (no name saved: the start of the email) is proposed as evaluator",
     ).toHaveValue(EMAIL.split("@")[0] ?? "");
-    await shot(page, "evaluation-form");
+    // Each scale has its own «Sin evaluar» option, marked at the start (docs/scales.md).
+    await shot(page, "evaluation-form", { waive: ["repeated-container-text"] });
     // Liking on the hedonic scale (1-9); dulzor on the JAR scale (-2 to +2, 0 = justo).
     await evaluate({
       evaluator: "e2e-ana",

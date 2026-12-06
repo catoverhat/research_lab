@@ -33,6 +33,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "^19.3.0",
     "axe-core": "4.14.1",
+    "impeccable": "4.13.3",
     "knip": "6.51.0",
     "supabase": "3.5.0",
     "tailwindcss": "4.3.5",

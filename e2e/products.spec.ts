@@ -257,7 +257,8 @@ test("phone menu: opens, follows a link and closes", async ({ page }) => {
     const menuButton = page.locator('button[aria-label="Menú"]');
     await menuButton.click();
     await expect(menuButton).toHaveAttribute("aria-expanded", "true");
-    await shot(page, "menu-movil");
+    // An open menu covers the page on purpose.
+    await shot(page, "menu-movil", { waive: ["text-occlusion"] });
     await page.click('#menu-movil a[href="/products"]');
     await expect(page).toHaveURL("/products");
     await expect(
