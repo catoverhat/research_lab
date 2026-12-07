@@ -76,6 +76,7 @@ Todas las tablas tienen además `owner_id → auth.users` (omitido en el diagram
 | 26 | El tipo (`module`) y la clave de un proyecto no cambian (trigger `keep_project_identity`). | Antes solo lo impedía la app. La clave se cita fuera de la base: si cambiara, las citas apuntarían a otro proyecto. |
 | 27 | Las áreas (`areas`, `research_projects.area_id`) son un vocabulario controlado del usuario para categorizar por tema, independiente del tipo. Nombre único por dueño sin distinguir mayúsculas, un área en uso no se borra y un proyecto puede no tener área. | Los nombres y el porqué: [nomenclature.md](nomenclature.md). |
 | 28 | La vista `v_project_list` tiene `search_text`: clave, título, objetivo, alcance y área, en minúsculas y sin tildes (`unaccent`). La lista de proyectos busca y filtra por tipo, estado y área con parámetros en la URL. | La regla de buscar sin tildes vive en la base, no en cada pantalla. |
+| 29 | Una captura de producto (`product_captures`) son de 1 a 3 fotos que el agente lee después para crear el producto y su precio. Las fotos van en su propio bucket privado, `product-captures` (solo imágenes, también HEIC, hasta 10 MB), bajo `<uid>/<captura>/` con las mismas cuatro políticas de carpeta que `attachments`. La tabla guarda el estado: `uploading`, `pending`, `processed` (con su producto), `needs_review` o `discarded` (con lo que falta o el motivo). El número («Producto N») lo asigna la base por dueño, y un trigger (`guard_capture_status`) solo deja avanzar: `processed` y `discarded` son finales. | Las capturas se filtran (pendientes, incompletas, perdidas) y alimentan el aviso de Productos. Como el agente guarda el producto y marca la captura en la misma transacción, y solo toca una que siga en `pending`, una captura no se procesa dos veces. Borrar el producto deja la captura como registro, sin el enlace. El diseño: [product-capture.md](product-capture.md). |
 
 ## Vistas (todas `security_invoker = true`, así respetan el RLS de quien consulta)
 
@@ -121,6 +122,7 @@ El JSON incluye: el proyecto, las hipótesis, los hallazgos, las formulaciones (
   - `experiment_report.sql` prueba las decisiones 15 y 16, las estadísticas de `v_experiment_sensory` y el coste por ración.
   - `tools_module.sql` prueba las decisiones 17 a 24: el trigger `keep_completed_evaluations_completed`, los checks de evaluaciones y comprobaciones, la adopción activa única, los borrados bloqueados y las vistas.
   - `project_organization.sql` prueba las decisiones 25 a 28: la clave y sus prefijos, los triggers `keep_project_identity` (tipo y clave no cambian) y `assign_project_key` (asignación de la clave; un proyecto sin clave asignada se rechaza), las áreas y `v_project_list`.
+  - `product_captures.sql` prueba la decisión 29: la numeración por dueño, las transiciones de estado (y las prohibidas), que una captura procesada no vuelve a `pending`, la nota obligatoria al revisar o descartar, que borrar el producto deja la captura, y el bucket privado con su límite, sus tipos y la carpeta de cada usuario.
 
 ## Importación de los datos históricos (fase 2)
 

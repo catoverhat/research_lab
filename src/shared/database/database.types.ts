@@ -345,6 +345,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"product_captures": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string | null,"notes": string | null,"number": number,"outcome_note": string | null,"owner_id": string,"photo_count": number,"processed_at": string | null,"product_id": string | null,"status": string,"supplier": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name"?: string | null,"notes"?: string | null,"number"?: number,"outcome_note"?: string | null,"owner_id"?: string,"photo_count"?: number,"processed_at"?: string | null,"product_id"?: string | null,"status"?: string,"supplier"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string | null,"notes"?: string | null,"number"?: number,"outcome_note"?: string | null,"owner_id"?: string,"photo_count"?: number,"processed_at"?: string | null,"product_id"?: string | null,"status"?: string,"supplier"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_captures_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"product_nutrition": {
                   Row: {
                     "basis_quantity": number,"carbohydrates_g": number | null,"created_at": string,"energy_kcal": number | null,"fat_g": number | null,"fiber_g": number | null,"owner_id": string,"product_id": string,"protein_g": number | null,"saturated_fat_g": number | null,"sodium_mg": number | null,"source_id": string | null,"sugars_g": number | null

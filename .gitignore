@@ -15,3 +15,6 @@ next-env.d.ts
 /e2e/.auth/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+# Working copy of capture photos the agent downloads to read; the originals live in the
+# product-captures bucket (docs/product-capture.md)
+/research/captures/inbox/
