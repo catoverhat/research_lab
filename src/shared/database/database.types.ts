@@ -345,6 +345,78 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"knowledge_options": {
+                  Row: {
+                    "cons": string | null,"created_at": string,"how": string | null,"id": string,"label": string,"owner_id": string,"position": number,"pros": string | null,"question_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cons"?: string | null,"created_at"?: string,"how"?: string | null,"id"?: string,"label": string,"owner_id"?: string,"position": number,"pros"?: string | null,"question_id": string
+                  }
+                  Update: {
+                    "cons"?: string | null,"created_at"?: string,"how"?: string | null,"id"?: string,"label"?: string,"owner_id"?: string,"position"?: number,"pros"?: string | null,"question_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_options_question_id_owner_id_fkey"
+      columns: ["question_id","owner_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_questions"
+      referencedColumns: ["id","owner_id"]
+    }
+                  ]
+                },"knowledge_questions": {
+                  Row: {
+                    "applied_in": string | null,"applied_on": string | null,"checked_on": string | null,"chosen_option_id": string | null,"context": string | null,"created_at": string,"decided_on": string | null,"decision": string | null,"id": string,"notes": string | null,"outcome": string | null,"outcome_notes": string | null,"owner_id": string,"position": number,"project_id": string,"project_module": string,"question": string,"recommendation": string | null,"recommended_option_id": string | null,"review_on": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied_in"?: string | null,"applied_on"?: string | null,"checked_on"?: string | null,"chosen_option_id"?: string | null,"context"?: string | null,"created_at"?: string,"decided_on"?: string | null,"decision"?: string | null,"id"?: string,"notes"?: string | null,"outcome"?: string | null,"outcome_notes"?: string | null,"owner_id"?: string,"position": number,"project_id": string,"project_module"?: never,"question": string,"recommendation"?: string | null,"recommended_option_id"?: string | null,"review_on"?: string | null
+                  }
+                  Update: {
+                    "applied_in"?: string | null,"applied_on"?: string | null,"checked_on"?: string | null,"chosen_option_id"?: string | null,"context"?: string | null,"created_at"?: string,"decided_on"?: string | null,"decision"?: string | null,"id"?: string,"notes"?: string | null,"outcome"?: string | null,"outcome_notes"?: string | null,"owner_id"?: string,"position"?: number,"project_id"?: string,"project_module"?: never,"question"?: string,"recommendation"?: string | null,"recommended_option_id"?: string | null,"review_on"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_questions_chosen_option_id_id_owner_id_fkey"
+      columns: ["chosen_option_id","id","owner_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_options"
+      referencedColumns: ["id","question_id","owner_id"]
+    },{
+      foreignKeyName: "knowledge_questions_project_id_owner_id_project_module_fkey"
+      columns: ["project_id","owner_id","project_module"]
+isOneToOne: false
+      referencedRelation: "research_projects"
+      referencedColumns: ["id","owner_id","module"]
+    },{
+      foreignKeyName: "knowledge_questions_recommended_option_id_id_owner_id_fkey"
+      columns: ["recommended_option_id","id","owner_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_options"
+      referencedColumns: ["id","question_id","owner_id"]
+    }
+                  ]
+                },"knowledge_statements": {
+                  Row: {
+                    "basis": string,"created_at": string,"evidence": string | null,"id": string,"noted_on": string | null,"owner_id": string,"position": number,"question_id": string,"source_date": string | null,"source_title": string | null,"source_url": string | null,"statement": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "basis": string,"created_at"?: string,"evidence"?: string | null,"id"?: string,"noted_on"?: string | null,"owner_id"?: string,"position": number,"question_id": string,"source_date"?: string | null,"source_title"?: string | null,"source_url"?: string | null,"statement": string
+                  }
+                  Update: {
+                    "basis"?: string,"created_at"?: string,"evidence"?: string | null,"id"?: string,"noted_on"?: string | null,"owner_id"?: string,"position"?: number,"question_id"?: string,"source_date"?: string | null,"source_title"?: string | null,"source_url"?: string | null,"statement"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_statements_question_id_owner_id_fkey"
+      columns: ["question_id","owner_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_questions"
+      referencedColumns: ["id","owner_id"]
+    }
+                  ]
                 },"product_captures": {
                   Row: {
                     "created_at": string,"id": string,"name": string | null,"notes": string | null,"number": number,"outcome_note": string | null,"owner_id": string,"photo_count": number,"processed_at": string | null,"product_id": string | null,"status": string,"supplier": string | null
@@ -863,6 +935,14 @@ isOneToOne: false
       referencedRelation: "v_research_context"
       referencedColumns: ["project_id"]
     }
+                  ]
+                },"v_knowledge_questions": {
+                  Row: {
+                    "applied_on": string | null,"checked_on": string | null,"chosen_option_id": string | null,"claimed_statements": number | null,"decided_on": string | null,"decision": string | null,"inferred_statements": number | null,"observed_statements": number | null,"options": number | null,"outcome": string | null,"position": number,"project_id": string,"project_key": string,"question": string,"question_id": string,"read_statements": number | null,"recommendation": string | null,"recommended_option_id": string | null,"review_on": string | null,"statements": number | null,"status": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
                   ]
                 },"v_price_history": {
                   Row: {

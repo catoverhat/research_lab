@@ -14,6 +14,7 @@ Formato `PREFIJO-número`, por ejemplo `ALI-1`.
 |---|---|---|
 | `food` | `ALI` | Alimentos |
 | `tools` | `HER` | Herramientas |
+| `knowledge` | `CON` | Conocimiento (decidido por el usuario el 2026-12-07) |
 | compras | `COM` | Cuando llegue el módulo |
 
 - La asigna la base al crear el proyecto: el prefijo del tipo (función `project_key_prefix`, la única lista de prefijos; un tipo sin prefijo falla) y el siguiente número del dueño en ese tipo.

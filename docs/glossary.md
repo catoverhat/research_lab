@@ -7,8 +7,8 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Término | En la base | Significado |
 |---|---|---|
 | Entrar / Salir | Supabase Auth | Iniciar y cerrar sesión, con contraseña o con passkey. La UI usa siempre este par |
-| Proyecto | `research_projects` | Una investigación con objetivo y alcance. Su `module` dice de qué tipo es (`food` o `tools`). Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo, no borrarlo. Tiene una clave y puede tener un área. Su tipo no cambia |
-| Clave | `research_projects.key`, `key_number` | El código corto de un proyecto: `ALI-1`, `HER-1` (y `COM-` cuando llegue compras). Prefijo del tipo y siguiente número del dueño en ese tipo. La asigna la base al crear el proyecto y no cambia nunca. Se cita en commits, conversaciones y en el contexto para la IA. Ver [nomenclature.md](nomenclature.md) |
+| Proyecto | `research_projects` | Una investigación con objetivo y alcance. Su `module` dice de qué tipo es (`food`, `tools` o `knowledge`). Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo, no borrarlo. Tiene una clave y puede tener un área. Su tipo no cambia |
+| Clave | `research_projects.key`, `key_number` | El código corto de un proyecto: `ALI-1`, `HER-1`, `CON-1` (y `COM-` cuando llegue compras). Prefijo del tipo y siguiente número del dueño en ese tipo. La asigna la base al crear el proyecto y no cambia nunca. Se cita en commits, conversaciones y en el contexto para la IA. Ver [nomenclature.md](nomenclature.md) |
 | Área | `areas`, `research_projects.area_id` | El tema con el que la persona usuaria agrupa sus proyectos («Comida y bebida», «Software»). Es un vocabulario propio y distinto del tipo (Módulo). Es opcional («Sin área»), su nombre no se repite (sin distinguir mayúsculas) y un área en uso no se borra. Ver [nomenclature.md](nomenclature.md) |
 | Módulo | `research_projects.module` | Lo propio de un tipo de investigación (alimentos y herramientas ahora, compras en el futuro). El resto es el núcleo común. Ver `architecture.md` |
 | Ingrediente | `ingredients` | La materia genérica: cacao, leche, azúcar. No tiene precio ni etiqueta |
@@ -83,3 +83,20 @@ Validar una herramienta o dependencia frente a lo que ya se usa. Detalle en `dat
 | Evaluación anterior | `baseline_evaluation_id` | La evaluación contra la que se compara otra, normalmente de la misma herramienta en una revisión anterior |
 | Adopción | `tool_adoptions` | Que una herramienta se usa, en un ámbito: Completa (`full`) o En parte (`partial`), con su versión y fechas. Solo una activa por herramienta y ámbito |
 | Inventario | `v_tool_inventory` | Las adopciones activas: qué se usa y dónde. No copia `package.json`: solo lo evaluado o lo que sirve para comparar |
+
+## Módulo de conocimiento
+
+Investigar para decidir a partir de teoría, pruebas y experiencia, no de código (Herramientas) ni de datos medidos (Alimentos). Definido por el usuario el 2026-12-07: «investigación que lleva a decisiones, basada en la teoría, las pruebas y la experiencia». Detalle en `database-design.md` (decisiones 30 a 34).
+
+| Término | En la base | Significado |
+|---|---|---|
+| Conocimiento | `research_projects.module = 'knowledge'` | El tipo de proyecto. Clave `CON`. Un proyecto agrupa las preguntas de un tema (por ejemplo, «UX de Research Lab») |
+| Pregunta | `knowledge_questions` | Lo que hay que decidir, con su contexto. Pasa por cuatro estados, que salen de lo registrado: Abierta, Decidida, Aplicada y Comprobada |
+| Afirmación | `knowledge_statements` | Lo que se sabe sobre la pregunta: una frase con su base, su fuente, la fecha de la fuente, dónde verlo y cuándo se anotó (`noted_on`). No es un «Hallazgo», que es lo que se concluye |
+| Base | `knowledge_statements.basis` | Los mismos valores que en herramientas: Observado (`observed`), Leído en la fuente original (`read`), Deducido (`inferred`) o Declarado por un tercero sin comprobar (`claimed`) |
+| Fecha de la fuente | `knowledge_statements.source_date` | La fecha que da la fuente, tal como la da («24/04/1994; revisado el 30/01/2024»). Una afirmación vale mientras su fuente siga vigente |
+| Opción | `knowledge_options` | Una forma de resolver la pregunta, con lo que tiene a favor y en contra |
+| Recomendación / Decisión | `knowledge_questions.recommendation` / `decision`, `decided_on`, `chosen_option_id` | La recomendación es del agente; la decisión, de la persona usuaria, con su fecha y, si la hay, la opción elegida. Pueden no coincidir |
+| Aplicación | `applied_in`, `applied_on` | Dónde y cuándo se llevó a la práctica la decisión: un commit, una pantalla, un documento |
+| Resultado | `outcome`, `outcome_notes`, `checked_on` | Qué pasó al aplicarla: Funcionó (`worked`), En parte (`partial`) o No funcionó (`failed`), y cuándo se comprobó |
+| Revisar | `review_on` | Cuándo volver a mirar la pregunta, porque sus fuentes pueden dejar de valer |
