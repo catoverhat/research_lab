@@ -90,16 +90,16 @@ Se descartaron sin leer, por actividad, licencia o porque se movieron: glebis, R
 
 ## Implementación estándar: matriz de estados
 
-Cada acción y cada pantalla pasa por estos estados. La columna «Hoy» es la auditoría de abajo, resumida.
+Cada acción y cada pantalla pasa por estos estados. La columna «Hoy» resume las auditorías del 07/12/2026; su estado actual está en el [registro](audits/hallazgos.md).
 
 | # | Estado | Estándar | Hoy | Implementación propuesta |
 |---|---|---|---|---|
 | 1 | Navegar (la página carga) | H1; límite de 1 s; `loading.js` | Nada | Un `loading.tsx` con un esqueleto que ocupe lo mismo que la página (CLS ≤ 0,1). El layout de `(app)` no lee datos, así que se ve al instante |
 | 2 | Enviar (esperando al servidor) | H1; Vercel «spinner during request»; SC 4.1.3 | Botón deshabilitado y «…» | `SubmitButton` con icono que gira (quieto con `prefers-reduced-motion`). `aria-busy` y `focusableWhenDisabled` ya están |
-| 3 | Éxito en la misma página | H1; SC 4.1.3; SC 2.2.1 | «Guardado.» fijo al final del formulario Un aviso con `role="status"` y texto concreto («Precio añadido»): toast o en la página, según la decisión 6. Si es un toast, se cierra solo, pero se pausa con el puntero o el foco |
-| 4 | Éxito que cambia de página (crear, borrar) | H1; aviso de éxito de GOV.UK | Nada Un aviso en la página de destino (decisión 6), que desaparece al pasar a otra página. La acción deja un aviso de un solo uso (una cookie breve) y un componente lo muestra |
+| 3 | Éxito en la misma página | H1; SC 4.1.3; SC 2.2.1 | «Guardado.» fijo al final del formulario | Un aviso con `role="status"` y texto concreto («Precio añadido»): toast o en la página, según la decisión 6. Si es un toast, se cierra solo, pero se pausa con el puntero o el foco |
+| 4 | Éxito que cambia de página (crear, borrar) | H1; aviso de éxito de GOV.UK | Nada | Un aviso en la página de destino (decisión 6), que desaparece al pasar a otra página. La acción deja un aviso de un solo uso (una cookie breve) y un componente lo muestra |
 | 5 | Error de validación | SC 3.3.1; SC 3.3.3; resumen de errores de GOV.UK | ✅ Junto al campo y foco en el primero | Se queda así. Un resumen arriba solo en los formularios largos (evaluación sensorial) |
-| 6 | Error del servidor o de red | H9; SC 3.3.3 | `role="alert"` al final del formulario Se queda junto al formulario, que es donde lo busca la persona, con «Reintentar» cuando aplique. Nunca solo en un aviso que se cierra solo |
+| 6 | Error del servidor o de red | H9; SC 3.3.3 | `role="alert"` al final del formulario | Se queda junto al formulario, que es donde lo busca la persona, con «Reintentar» cuando aplique. Nunca solo en un aviso que se cierra solo |
 | 7 | Error inesperado | H9 | La página de error de Next, en inglés | `error.tsx` con «Reintentar» (`reset`) y `global-error.tsx` |
 | 8 | No encontrado | H9; H4 | El 404 de Next, en inglés | `not-found.tsx` en español, con vuelta a Proyectos o Productos |
 | 9 | Lista vacía | H1; H10 | ✅ Texto y siguiente acción | Se queda así |
@@ -110,154 +110,45 @@ Cada acción y cada pantalla pasa por estos estados. La columna «Hoy» es la au
 | 14 | Espera larga (subir fotos) | Límite de 10 s; H1 | «…» en el botón | Progreso por foto. supabase-js no informa del progreso en `upload`; la subida reanudable (TUS) sí |
 | 15 | Foco tras borrar una fila | SC 2.4.3 | Probablemente cae en `<body>`, porque la fila desaparece con su botón | Llevar el foco al encabezado de la sección o a la fila siguiente |
 
-## Auditoría estática (07/12/2026)
+## Auditorías
 
-Alcance: estática, sobre el código de `main` en `1a56e92`, centrada en los estados y en la respuesta del sistema. No se recorrió la app en el navegador ni se puntuaron las 10 heurísticas: eso le toca a `ux-auditor` cuando exista. La gravedad usa la escala de `ui-ux-reviewer`: **bloquea**, **confunde** y **pulido**.
+Cada auditoría tiene su archivo en [audits/](audits/README.md) y sus hallazgos, un ID estable en el [registro](audits/hallazgos.md) (`UX-001`…). Allí está el detalle; aquí, solo el resumen y lo que hay que decidir.
 
-| # | Hallazgo | Dónde | Estándar | Gravedad |
-|---|---|---|---|---|
-| U1 | Ninguna de las 12 páginas tiene estado de carga: tras un clic no cambia nada hasta que llega la página | `src/app/**`: sin `loading.tsx` ni `<Suspense>` | H1; límite de 1 s | Confunde |
-| U2 | Un error inesperado muestra la página de Next, en inglés y sin el estilo de la app | Sin `error.tsx` ni `global-error.tsx` | H9 | Confunde |
-| U3 | Lo mismo con «no encontrado», aunque 6 páginas llaman a `notFound()` | Sin `not-found.tsx` | H9; H4 | Confunde |
-| U4 | Crear y borrar terminan sin confirmación: la persona aterriza en otra página y debe deducir qué pasó | `src/core/products/actions.ts:41,71`, `src/core/projects/actions.ts:23`, `src/modules/food/experiments/actions.ts:26,121` y `src/modules/food/formulations/actions.ts:29,57,74` | H1 | Confunde |
-| U5 | Buscar o filtrar deja la lista anterior a la vista, sin señal, hasta que llega la nueva: parece que los resultados ya cambiaron | `src/shared/ui/search-field.tsx`, `src/shared/ui/filter-select.tsx` | H1 | Confunde |
-| U6 | «Guardado.» es el mismo texto para toda acción, sale al final del formulario (a veces fuera de la vista) y no se va | `src/shared/ui/form.tsx:80` | H1 | Pulido |
-| U7 | El botón pendiente solo añade «…» | `src/shared/ui/form.tsx:313`, `src/core/auth/login-form.tsx:134` | H1; Vercel | Pulido |
-| U8 | Borrar pregunta con `window.confirm`: botones y textos del navegador, fuera del diseño | `src/shared/ui/form.tsx:67` | H4; APG `alertdialog` | Pulido |
-| U9 | Ningún formulario avisa al salir con cambios sin guardar | `src/`: sin `beforeunload` | H5; Vercel | Pulido |
-| U10 | Tras borrar una fila de una lista, el foco probablemente cae en `<body>` (por verificar con teclado) | Los `DeleteButton` de listas: áreas (`src/app/(app)/page.tsx:253`), capturas (`src/app/(app)/products/captures/page.tsx:132`), ingredientes (`src/app/(app)/projects/[projectId]/formulations/[formulationId]/page.tsx:221`) y evaluaciones del informe (`src/modules/food/experiments/report/capture.tsx:88`) | SC 2.4.3 | Por verificar |
-| U11 | La subida de fotos no muestra progreso | `src/core/products/capture-form.tsx:142` | Límite de 10 s; H1 | Pulido |
-| U12 | Nada avisa si se pierde la conexión, y la captura se hace en la tienda | Sin `useOffline` ni `navigator.onLine` | H1; H9 | Pulido |
+| Fecha | Auditor | Alcance | Heurísticas (H1-H10) | Nuevos | Abiertos al terminar |
+|---|---|---|---|---|---|
+| 07/12/2026 | [Claude, estática](audits/2026-12-07_estatica.md) | Código, sin abrir la app | — | 12 (UX-001 a UX-012) | 12 |
+| 07/12/2026 | [`ux-auditor`](audits/2026-12-07_ux-auditor.md) | 7 tareas en la app local, escritorio, móvil, teclado, red lenta y sin conexión | 2 · 3 · 2 · 3 · 2 · 3 · 3 · 3 · 2 · 3 | 21 (UX-013 a UX-033) | 32 (gravedad 4: 1; 3: 3; 2: 17; 1: 11) |
 
-**Lo que ya cumple** (para no perderlo al cambiar):
+Sus propuestas sobre la rúbrica (R1 a R9) ya están aplicadas: R1 a R8 en [ux-rubric.md](ux-rubric.md) y R9 en el agente (decidido por el usuario el 07/12/2026).
 
-- Los errores de validación salen junto al campo y el foco va al primero: `src/shared/ui/form.tsx:51`.
-- Lo escrito se conserva si el servidor rechaza el envío, porque se envía en una transición.
-- Las listas vacías dicen qué hacer: proyectos, productos, capturas, experimentos e hipótesis.
-- La captura avisa con «Preparando…» por foto y con un `role="status"` para el lector de pantalla, y al guardar lleva el foco al mensaje: `src/core/products/capture-form.tsx:70`.
-- `SubmitButton` sigue enfocable mientras envía y anuncia `aria-busy`.
-- La lista de productos anuncia su recuento con `role="status"`.
+**Causa raíz** (de la auditoría estática): DESIGN.md no tiene regla de estados y la app no tiene componente de aviso. Ningún revisor miraba los estados transitorios, y lo que falta no aparece en ningún diff.
 
-**Causa raíz:** DESIGN.md no tiene regla de estados y la app no tiene componente de aviso. Ningún revisor mira los estados transitorios. Y lo que falta no aparece en ningún diff.
+### Para decidir (de la auditoría con `ux-auditor`)
 
-## Auditoría con ux-auditor (07/12/2026)
-
-La primera de `ux-auditor`, contra [ux-rubric.md](ux-rubric.md), en la app local (`pnpm dev`) con el usuario local.
-
-**Qué se recorrió:** las 7 tareas en escritorio (1280 × 800) y en el móvil (390 × 844), y el reflujo a 320 px en cinco pantallas. Red lenta (3 s en las peticiones `rsc` y `next-action`) en las tareas 1, 2, 3, 4 y 7, y sin conexión en la captura y en un precio. Solo teclado en la evaluación sensorial, el comparador, «Nuevo producto» y «Quitar», y los casos límite de la rúbrica.
-
-**Lo que quedó fuera:** modo oscuro, Cuenta y passkeys, áreas, imprimir, un lector de pantalla y un zoom reales, un Android real, el build de producción y medir el CLS. Tampoco se guardó ninguna decisión de herramienta, porque eran datos existentes.
-
-### Heurísticas
-
-| # | Heurística | Nota | Qué la sube un punto |
-|---|---|---|---|
-| H1 | Visibilidad del estado del sistema | 2 | U1 y U4; después, U5 |
-| H2 | Relación con el mundo real | 3 | U2 y U3 (páginas en español) y A5 |
-| H3 | Control y libertad | 2 | A2 y U9; después, A9 |
-| H4 | Consistencia y estándares | 3 | A6 y U8 |
-| H5 | Prevención de errores | 2 | A2, A8 y U9 |
-| H6 | Reconocer antes que recordar | 3 | A12 y A10 |
-| H7 | Flexibilidad y eficiencia | 3 | A3 |
-| H8 | Diseño estético y minimalista | 3 | A10 y A14 |
-| H9 | Reconocer y recuperarse de errores | 2 | A1 y U2. La validación de campos es de 4, pero el error de red y el inesperado son de 0 a 1 |
-| H10 | Ayuda y documentación | 3 | A11, A18 y A8 |
-
-**Carga cognitiva moderada** (2 o 3 fallos) en cuatro pantallas: Productos (6 opciones en «Último precio»; en el móvil, el primer producto empieza a 505 px), el proyecto HER-1 (la tabla empieza a 1865 px, 32 filas sin agrupar), «Registrar evaluación sensorial» (9 preguntas, 2792 px en el móvil) y la evaluación de herramienta. Las demás, baja.
-
-### Hallazgos
-
-Gravedad de 0 a 4, de NN/g. Rutas relativas a la raíz del repo.
-
-| ID | Hallazgo | Dónde | Estándar | Gr. |
-|---|---|---|---|---|
-| A1 | Sin conexión, «Guardar captura» o «Añadir precio» tumban la página: sale la de Next, en inglés, y se pierden las fotos, el nombre, la nota y el precio escrito. En la tienda es el caso normal | `src/core/products/capture-form.tsx:107-115` (sin `catch`), `src/shared/ui/form.tsx:65-70` | H9, H1; SC 3.3.3. La guía de Next: el formulario debe atrapar el error, o `experimental.useOffline`, que espera y reintenta (`node_modules/next/dist/docs/app/guides/offline-support.md`) | 4 |
-| A2 | Un precio mal tecleado queda para siempre: no se edita ni se borra, entra en los costes y nada avisa antes. La base sí deja borrar precios (`grant … delete`, sin trigger): la regla «los precios solo se añaden» vive solo en la app | `src/core/products/actions.ts:74`, `supabase/migrations/20261127015450_research_core.sql:253` | H3, H5; SC 3.3.4 | 3 |
-| A3 | «Nuevo producto» y «Nuevo proyecto» bajan al formulario, pero el foco se queda arriba | `src/app/(app)/products/page.tsx:68-73`, `src/app/(app)/page.tsx:79` | H7; SC 2.4.3 | 2 |
-| A4 | Un id mal formado da «A server error occurred», sin la barra de la app. Una pestaña vieja o volver atrás tras borrar muestra la página borrada entera; al guardar, la sustituye el 404 en inglés y se pierde lo escrito | `src/app/(app)/products/[productId]/page.tsx:57-60` (sin validar el id) y las demás páginas con id | H9, H4 | 2 |
-| A5 | «No se puede borrar: otros registros dependen de este» llega después de confirmar y no dice cuáles. «Ya existe un registro con esos datos» no dice qué. Lo no previsto sale en inglés | `src/shared/forms.ts:66-72, 105`, `src/core/products/capture-actions.ts:76, 88` | H9, H5; SC 3.3.3 | 2 |
-| A6 | Un obligatorio vacío muestra la burbuja del navegador, en su idioma y efímera; lo demás sale junto al campo. `min="0"` deja pasar un 0 que rechaza el servidor. Solo la captura marca lo opcional | `src/core/products/product-fields.tsx:25, 51` y los demás `required` | H4, H9; SC 3.3.1; GOV.UK *validation* | 2 |
-| A7 | Se ofrece «Nuevo experimento» en un proyecto sin recetas, con la lista vacía | `src/modules/food/experiments/experiments-section.tsx:95-109` | H5, H10 | 2 |
-| A8 | Dar de alta un experimento «Realizado» congela la receta y el alta no lo dice (la edición sí) | `src/modules/food/experiments/experiment-fields.tsx:86-96` | H5, H10 | 2 |
-| A9 | Un proyecto no se puede borrar (queda con su clave), ni corregir un proveedor mal escrito | `src/core/projects/actions.ts`; no hay pantalla de proveedores | H3 | 2 |
-| A10 | En HER-1, la tabla de evaluaciones empieza a 1865 px, bajo las conclusiones, sin filtro «Sin decidir» | `src/app/(app)/projects/[projectId]/page.tsx:99-111`, `src/modules/tools/evaluations-section.tsx:40-131` | H6, H8 | 2 |
-| A11 | El alta de experimento pide «Hipótesis que pone a prueba», pero la app no deja crear hipótesis, y el vacío no dice cómo se añaden | `src/core/findings/evidence-section.tsx:46-48` | H10, H6 | 2 |
-| A12 | Capturas sin miniaturas: «Producto N» no dice qué foto era (ya pendiente en `docs/product-capture.md`) | `src/app/(app)/products/captures/page.tsx:91-105` | H6 | 2 |
-| A13 | Un nombre largo sin espacios desborda el `h1` en el móvil (la página mide 1725 px de ancho) | `src/app/(app)/projects/[projectId]/formulations/[formulationId]/page.tsx:89`, `src/app/(app)/products/[productId]/page.tsx:82` | H8; SC 1.4.10 | 1 |
-| A14 | En la evaluación, «Decisión» sale tres veces seguidas, y el formulario va antes de las comprobaciones | `src/app/(app)/projects/[projectId]/evaluations/[evaluationId]/page.tsx:150-164, 234-284` | H8, H2 | 1 |
-| A15 | El informe dice «falta 1 precio» sin aclarar que hay uno posterior a la fecha del experimento | `src/app/(app)/projects/[projectId]/experiments/[experimentId]/page.tsx:168` | H2, H10 | 1 |
-| A16 | «1 notas registradas» | mismo archivo, `:179` | H2 | 1 |
-| A17 | La unidad se llama «unidad»; el glosario dice «ud.» | `src/core/products/schema.ts:11` | H4 | 1 |
-| A18 | «Aún no hay recetas.» no dice el siguiente paso; Ingredientes vacío pinta solo la cabecera | `src/modules/food/formulations/formulations-section.tsx:59-60` | H10 | 1 |
-| A19 | En Proyectos, los filtros esperan al botón y recargan la página; en Productos se aplican al elegir | `src/app/(app)/page.tsx:84-140` | H4 | 1 |
-| A20 | En el móvil, al llegar a «Añadir precio» el nombre del producto queda fuera de la vista | `src/app/(app)/products/page.tsx:59-75, 192` | H7 | 1 |
-| A21 | Cada opción de las escalas mide 36 px de alto, menos de los 44 px de DESIGN.md | `src/shared/ui/form.tsx:231` | H7; DESIGN.md | 1 |
-
-### Seguimiento de la auditoría estática
-
-Las doce siguen. U10 queda verificado: tras «Quitar», el foco cae en `<body>`. U12 es peor de lo previsto: sin red no solo falta el aviso, se pierde lo hecho (A1, gravedad 4). Gravedad de NN/g: U1 3, U2 3, U3 2, U4 2, U5 2, U6 2, U7 1, U8 1, U9 2, U10 2, U11 2, U12 4.
-
-### Lo que funciona
-
-- La validación del servidor sale junto al campo, lleva el foco al primero y conserva lo escrito.
-- `SubmitButton` sigue enfocable, anuncia que trabaja y evita el doble envío.
-- Se registran varios seguidos sin empezar de nuevo:
-  - en el precio, se vacía solo el importe y se quedan el proveedor y la fecha;
-  - la evaluación queda lista para el siguiente evaluador.
-- La captura:
-  - el botón queda al alcance del pulgar;
-  - el foco va a «Guardado como…»;
-  - el botón espera, enfocable, diciendo qué falta.
-- Las reglas de la base se explican: el tamaño bloqueado, «Crear versión nueva» en una receta congelada y las limitaciones del informe.
-- El comparador funciona con teclado y en el móvil, su URL se puede guardar y no dice «mejor» con n = 1.
-- La búsqueda ignora los acentos y anuncia el recuento. Hay migas y «Saltar al contenido», y el reflujo a 320 px funciona (salvo A13).
-
-### Para decidir
-
-1. **Corregir un precio (A2):** anularlo con motivo, borrarlo, o solo avisar si se aleja del último. Sea cual sea, la regla va a la base, como pide CLAUDE.md.
-2. **Sin red (A1):** atrapar el error junto al formulario, o activar `experimental.useOffline` con un aviso de «Esperando conexión».
+1. **Corregir un precio (UX-014):** anularlo con motivo, borrarlo, o solo avisar si se aleja del último. Sea cual sea, la regla va a la base, como pide CLAUDE.md.
+2. **Sin red (UX-013):** atrapar el error junto al formulario, o activar `experimental.useOffline` con un aviso de «Esperando conexión».
 3. **Cómo se confirma un éxito** (decisión 6): casi todos los éxitos redirigen (crear y borrar), y ahí encaja el aviso en la página de GOV.UK. Los que no redirigen (precio, notas, evaluación) piden algo visible junto a su botón.
-4. **Validación del navegador o propia (A6):** GOV.UK la apaga; DESIGN.md no dice nada.
-5. **Borrar proyectos y proveedores (A9):** ¿archivar basta? ¿Cómo se corrige un proveedor?
-6. **Hipótesis (A11):** crearlas desde la app o explicar que se cargan por script.
+4. **Validación del navegador o propia (UX-018):** GOV.UK la apaga; DESIGN.md no dice nada.
+5. **Borrar proyectos y proveedores (UX-021):** ¿archivar basta? ¿Cómo se corrige un proveedor?
+6. **Hipótesis (UX-023):** crearlas desde la app o explicar que se cargan por script.
 7. **Evaluación de herramienta:**
-   - ¿la decisión va antes o después de las comprobaciones (A14)?
+   - ¿la decisión va antes o después de las comprobaciones (UX-026)?
    - ¿se guarda un motivo cuando no coincide con la recomendación?
 8. **Cata a ciegas:** el formulario de evaluación va después de la tabla «Notas por evaluador» (`src/app/(app)/projects/[projectId]/experiments/[experimentId]/page.tsx:191-210`). Si el móvil pasa de mano en mano, quien prueba después ve lo que puntuaron los anteriores.
 9. **Escala de agrado:** va de 9 a 1, así que con las flechas, «abajo» es «peor». ¿Se queda así?
 
-### Sobre la rúbrica
-
-Lo que le faltó a `ux-auditor` para juzgar. **Decidido por el usuario el 07/12/2026:** R1 a R8 entran en [ux-rubric.md](ux-rubric.md) y R9 en la definición del agente (`.claude/agents/ux-auditor.md`). En R7 se eligió el peor caso que afecta a una tarea principal, diciendo la diferencia.
-
-| # | Propuesta | Por qué |
-|---|---|---|
-| R1 | Perder trabajo (fotos, texto escrito) es gravedad 3 o 4 por regla | La escala de NN/g no lo nombra; A1 dependió del criterio del auditor |
-| R2 | Estado «Guardar algo que no se puede deshacer» (un precio, «Realizado», que congela la receta), con SC 3.3.4 | Está en los estándares, no en la tabla de estados |
-| R3 | Estado «Página vieja» (volver atrás tras borrar, dos pestañas): qué debe ver la persona | Los casos límite lo nombran sin decir qué se espera |
-| R4 | En «No encontrado», también la URL mal copiada (id mal formado) | Sale A4 |
-| R5 | El foco tras abrir un formulario desde un enlace o un ancla, no solo tras borrar | Sale A3 |
-| R6 | Persona «Quien prueba»: familia y amigos que reciben el móvil para puntuar (`docs/vision.md`) | Sin ella no salía la cata a ciegas (punto 8) |
-| R7 | Cómo se puntúa una heurística desigual: media o peor caso | En H9, la validación es de 4 y el error de red de 0 |
-| R8 | Casos límite: un `select` con muchas opciones y fechas que cambian un cálculo | Salen la carga de la receta y A15 |
-| R9 | Cómo medir el CLS (un `PerformanceObserver` de `layout-shift` con `run-code`) | La rúbrica lo pide sin decir cómo |
-
-Lo que sobró o rindió poco: «Espera larga» solo aplica a la captura, los acentos, la «ñ» y el emoji pasaron sin problemas, y H10 se solapa con «Lista vacía».
-
-**Datos de la prueba:** todo lo creado se borró. El proyecto ALI-2 «UX prueba proyecto» y el proveedor «UX tienda», que la app no deja borrar (A9), se borraron por SQL en local. La clave ALI-2 vuelve a estar libre, porque se calcula como la mayor más uno.
-
 ## Orden propuesto
 
 1. ✅ Agentes (07/12/2026): `ui-ux-reviewer` revisa los estados y lo que falta; `ux-auditor` audita contra [ux-rubric.md](ux-rubric.md). Las evaluaciones están en HER-1 local; falta hosted.
-2. ✅ Primera auditoría con `ux-auditor` (07/12/2026, arriba).
+2. ✅ Primera auditoría con `ux-auditor` (07/12/2026), guardada en [audits/](audits/README.md) con su registro.
 3. ✅ La rúbrica: R1 a R8 añadidos y R9 en el agente (07/12/2026).
 4. Decidir los puntos de «Para decidir» y las decisiones 4 a 7.
 5. DESIGN.md: la sección «Estados y respuesta». Si el toast o el esqueleto necesitan un aspecto propio, una ronda de Stitch antes del código.
 6. Construir, cada paso en su commit y con su e2e y sus capturas:
-   1. no perder trabajo sin red (A1, gravedad 4) y `error.tsx` (U2);
-   2. `loading.tsx` y `not-found.tsx`, con los ids validados (U1, U3 y A4);
-   3. avisos de éxito, también tras redirigir, y `SubmitButton` con icono (U4, U6 y U7);
-   4. la regla de los precios en la base y cómo corregir uno (A2), según se decida;
-   5. el diálogo de borrado, el foco tras borrar y al abrir un formulario (U8, U10 y A3);
-   6. búsqueda pendiente y cambios sin guardar (U5 y U9);
-   7. los hallazgos de gravedad 1 y 2 que queden (A5 a A21) y el progreso de las fotos (U11).
+   1. no perder trabajo sin red (UX-013, gravedad 4) y `error.tsx` (UX-002);
+   2. `loading.tsx` y `not-found.tsx`, con los ids validados (UX-001, UX-003 y UX-016);
+   3. avisos de éxito, también tras redirigir, y `SubmitButton` con icono (UX-004, UX-006 y UX-007);
+   4. la regla de los precios en la base y cómo corregir uno (UX-014), según se decida;
+   5. el diálogo de borrado, el foco tras borrar y al abrir un formulario (UX-008, UX-010 y UX-015);
+   6. búsqueda pendiente y cambios sin guardar (UX-005 y UX-009);
+   7. los hallazgos de gravedad 1 y 2 que queden (UX-017 a UX-033) y el progreso de las fotos (UX-011).

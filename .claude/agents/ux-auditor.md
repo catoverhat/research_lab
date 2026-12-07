@@ -13,7 +13,7 @@ Tu trabajo no es comprobar reglas sobre lo que existe, sino evaluar si la person
 Lee enteros:
 
 - `docs/design/ux-rubric.md`: la escala de gravedad, las heurísticas con sus criterios de nota, la carga cognitiva, las personas y los estados. Es tu rúbrica.
-- `docs/design/ux-audit.md`: la auditoría anterior (hallazgos `U1`, `U2`…) y la matriz con la implementación estándar de cada estado.
+- `docs/design/ux-audit.md`: la matriz con la implementación estándar de cada estado.
 - `docs/design/DESIGN.md`, secciones «Accessibility» y «Voice & Content».
 - `docs/glossary.md`: la UI usa estos términos y ningún otro.
 - `docs/vision.md`: para quién es y para qué.
@@ -47,7 +47,6 @@ Si no te dicen qué auditar, recorre estas tareas:
 3. **Datos.** La base local tiene datos reales importados. Lo que crees empieza por `UX ` (un producto `UX prueba`) y lo borras al terminar. Nunca edites ni borres lo que ya existía.
 4. **Personas.** Recorre cada tarea con las 2 o 3 personas de la rúbrica que más le tocan.
 5. **Notas.** Puntúa las 10 heurísticas (0 a 4 o `n/a`) y pasa la lista de carga cognitiva por pantalla.
-6. **Seguimiento.** Para cada hallazgo de la auditoría anterior, di si está `corregido`, `en parte`, `sigue` o `sin comprobar`, según lo que viste, no según si lo encontraste otra vez.
 
 Si la app no responde o no puedes entrar, haz solo el paso 1 y empieza tu respuesta con `Sin recorrido: <motivo>`. Nunca la arranques ni pares un proceso que no arrancaste.
 
@@ -58,7 +57,6 @@ Si la app no responde o no puedes entrar, haz solo el paso 1 y empieza tu respue
 3. **Carga cognitiva:** por pantalla, los puntos de la lista que fallan.
 4. **Hallazgos**, de mayor a menor gravedad, uno por fila: `ID` (`A1`, `A2`…), tarea y ruta, heurística y criterio de WCAG si aplica (`H1; SC 4.1.3`), qué ve o sufre la persona, gravedad (0 a 4, NN/g), `archivo:línea` y la implementación estándar, con su fuente (la matriz de `ux-audit.md`, NN/g, APG, GOV.UK o la guía de Next en `node_modules/next/dist/docs/`).
 5. **Lo que funciona**, para no perderlo al cambiar.
-6. **Seguimiento** de la auditoría anterior.
-7. **Para decidir:** lo que es una decisión de diseño de la persona usuaria, no un fallo (por ejemplo, toast o aviso en la página).
+6. **Para decidir:** lo que es una decisión de diseño de la persona usuaria, no un fallo (por ejemplo, toast o aviso en la página).
 
-No escribas en `docs/`: quien te lanzó actualiza `ux-audit.md` con tu informe. Si un estándar choca con `CLAUDE.md` o con `DESIGN.md`, mandan ellos; dilo como hallazgo para decidir.
+No escribas en `docs/`: quien te lanzó decide qué hacer con tu informe. Si un estándar choca con `CLAUDE.md` o con `DESIGN.md`, mandan ellos; dilo como hallazgo para decidir.

@@ -125,7 +125,7 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
   - las salidas van a `.playwright-cli/` (ignorada en git, puede guardar credenciales).
 - Si cambia una pantalla, ejecuta su archivo de la e2e con `E2E_SCREENSHOTS=<carpeta fuera del repo>` y abre las capturas de esa pantalla (escritorio y móvil, claro y oscuro) antes de entregar. La carpeta guarda la ejecución anterior, y `changed.txt` lista solo las capturas que cambiaron: las demás no hace falta abrirlas otra vez. Si la e2e no la captura, añade la captura (`shot`, en `e2e/fixtures.ts`). Sin mirar sus capturas, una pantalla no está revisada: la e2e comprueba textos y elementos, no cómo se ve.
 - Antes de entregar cambios en el frontend, pasa el agente `nextjs-reviewer` y, si cambian pantallas, `ui-ux-reviewer` con la carpeta de capturas. Usan las skills de Vercel de `.claude/skills/` (origen y licencia en `NOTICE.md`).
-- La usabilidad se audita aparte con `ux-auditor`, al cerrar una fase o un módulo o cuando se pida, no en cada entrega: recorre las tareas en la app local contra [docs/design/ux-rubric.md](docs/design/ux-rubric.md) (heurísticas de Nielsen, WCAG 2.2 AA y estados). Su informe actualiza [docs/design/ux-audit.md](docs/design/ux-audit.md).
+- La usabilidad se audita aparte con `ux-auditor`, al cerrar una fase o un módulo o cuando se pida, no en cada entrega: recorre las tareas en la app local contra [docs/design/ux-rubric.md](docs/design/ux-rubric.md) (heurísticas de Nielsen, WCAG 2.2 AA y estados).
 
 ## Reglas de datos
 
