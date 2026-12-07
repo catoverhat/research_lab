@@ -178,7 +178,11 @@ export default async function ProjectsPage({
                       {label(projectStatus, p.status)}
                     </Badge>
                   </Cell>
-                  <Cell label="Objetivo">{text(p.objective)}</Cell>
+                  <Cell label="Objetivo">
+                    <span className="block sm:max-w-measure">
+                      {text(p.objective)}
+                    </span>
+                  </Cell>
                 </Row>
               ))}
             </Table>

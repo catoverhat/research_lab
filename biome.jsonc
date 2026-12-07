@@ -355,6 +355,43 @@
       }
     },
     {
+      "includes": ["src/modules/knowledge/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Iconos solo desde src/shared/ui/icons.tsx (CLAUDE.md, «Frontend»).",
+                  "next/link": "Enlaces solo con Link de @/shared/ui/link: avisa antes de salir con cambios sin guardar.",
+                  "class-variance-authority": {
+                    "importNames": ["cx"],
+                    "message": "Usa cn de @/shared/ui/cn: une las clases y resuelve choques (tailwind-merge)"
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/modules/**",
+                      "!@/modules/knowledge",
+                      "!@/modules/knowledge/**"
+                    ],
+                    "message": "modules/knowledge importa de shared, core y de sí mismo, nunca de otro módulo ni de app"
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Para subir de carpeta se usa el alias @/ (./ solo para la misma carpeta); así las fronteras pueden comprobarse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/modules/tools/**"],
       "linter": {
         "rules": {

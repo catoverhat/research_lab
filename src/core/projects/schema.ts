@@ -12,6 +12,7 @@ export const projectStatus = {
 export const projectModule = {
   food: "Alimentos",
   tools: "Herramientas",
+  knowledge: "Conocimiento",
 };
 
 export const projectSchema = z.object({

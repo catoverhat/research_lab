@@ -53,7 +53,7 @@ test("the list shows the project keys, their areas and the count", async ({
   await expect(
     page.locator("body"),
     "without filters the count is the total",
-  ).toContainText(/2 proyectos/, { useInnerText: true });
+  ).toContainText(/3 proyectos/, { useInnerText: true });
 
   // With a filter the filters panel is open on a phone (the page is loaded with it).
   await go(page, "/?tipo=tools");
@@ -93,7 +93,7 @@ test("the list is dimmed and busy while a filter loads", async ({ page }) => {
   await shot(page, "projects-pending");
   release();
   await expect(list, "the results arrived").not.toHaveAttribute("aria-busy");
-  await expect(page.getByRole("status")).toContainText("1 de 2 proyectos");
+  await expect(page.getByRole("status")).toContainText("1 de 3 proyectos");
 });
 
 test("«Limpiar» also says it is searching while the list loads", async ({
@@ -107,7 +107,7 @@ test("«Limpiar» also says it is searching while the list loads", async ({
   await expect(page.getByRole("status")).toHaveText("Buscando…");
   release();
   await expect(list).not.toHaveAttribute("aria-busy");
-  await expect(page.getByRole("status")).toContainText("2 proyectos");
+  await expect(page.getByRole("status")).toContainText("3 proyectos");
 });
 
 test("search without accents and filters", async ({ page }) => {

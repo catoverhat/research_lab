@@ -100,6 +100,23 @@ export function dbError(
         };
       if (error.message.includes("experiments_baseline_not_self"))
         return { error: "Un experimento no puede compararse consigo mismo." };
+      // Module "Conocimiento" (supabase/migrations/20261207203514_knowledge_module.sql): messages that hold wherever the refusal comes from.
+      if (
+        error.message.includes("knowledge_questions_application_needs_decision")
+      )
+        return { error: "Primero va la decisión: sin ella no hay aplicación." };
+      if (
+        error.message.includes("knowledge_questions_outcome_needs_application")
+      )
+        return {
+          error: "Primero va la aplicación: sin ella no hay resultado.",
+        };
+      if (error.message.includes("knowledge_questions_applied_after_decided"))
+        return { error: "La aplicación no puede ser anterior a la decisión." };
+      if (error.message.includes("knowledge_questions_checked_after_applied"))
+        return {
+          error: "La comprobación no puede ser anterior a la aplicación.",
+        };
       return { error: "Algún valor no cumple las reglas de la base de datos." };
     case "42501":
       return { error: "No tienes permiso para cambiar este registro." };

@@ -130,6 +130,22 @@ test("database errors map to form messages", () => {
     }).error!,
     /consigo mismo/,
   );
+  // supabase/migrations/20261207203514_knowledge_module.sql (named checks)
+  const knowledge = (name: string) =>
+    dbError({
+      code: "23514",
+      message: `new row for relation "knowledge_questions" violates check constraint "knowledge_questions_${name}"`,
+    }).error!;
+  assert.match(
+    knowledge("application_needs_decision"),
+    /Primero va la decisión/,
+  );
+  assert.match(
+    knowledge("outcome_needs_application"),
+    /Primero va la aplicación/,
+  );
+  assert.match(knowledge("applied_after_decided"), /anterior a la decisión/);
+  assert.match(knowledge("checked_after_applied"), /anterior a la aplicación/);
 });
 
 test("a duplicate says what the caller knows, and an unknown error says what to do", (t) => {

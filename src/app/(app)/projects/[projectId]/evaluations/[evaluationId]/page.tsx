@@ -16,7 +16,9 @@ import {
   SubmitButton,
 } from "@/shared/ui/form";
 import { ExternalLinkIcon } from "@/shared/ui/icons";
+import { cn } from "@/shared/ui/cn";
 import { labelVariants } from "@/shared/ui/label";
+import { panelVariants } from "@/shared/ui/panel";
 import { Options } from "@/shared/ui/options";
 import { PrintButton } from "@/shared/ui/print-button";
 import { StatTile } from "@/shared/ui/stat-tile";
@@ -128,7 +130,7 @@ export default async function EvaluationPage({ params }: Props) {
         </div>
         <blockquote
           aria-label="Pregunta"
-          className="rounded-md border border-outline-variant bg-surface-container-low p-4 text-base"
+          className={cn(panelVariants(), "text-base")}
         >
           «{e.question}»
         </blockquote>
@@ -348,7 +350,10 @@ export default async function EvaluationPage({ params }: Props) {
             {r.findings.map((f) => (
               <li
                 key={f.id}
-                className="criterion flex flex-wrap items-start justify-between gap-2 rounded-md border border-outline-variant bg-surface-container-low p-4"
+                className={cn(
+                  panelVariants(),
+                  "criterion flex flex-wrap items-start justify-between gap-2",
+                )}
               >
                 <p className="max-w-measure">{f.statement}</p>
                 <Badge status={f.evidence_level}>

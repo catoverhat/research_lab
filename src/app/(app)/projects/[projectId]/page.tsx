@@ -13,6 +13,8 @@ import { Fact } from "@/shared/ui/fact";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { ExperimentsSection } from "@/modules/food/experiments/experiments-section";
 import { FormulationsSection } from "@/modules/food/formulations/formulations-section";
+import { QuestionsSection } from "@/modules/knowledge/questions-section";
+import { questionFilters } from "@/modules/knowledge/schema";
 import { EvaluationsSection } from "@/modules/tools/evaluations-section";
 import { InventorySection } from "@/modules/tools/inventory-section";
 
@@ -36,8 +38,10 @@ export async function generateMetadata({
 
 export default async function ProjectPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ projectId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { projectId } = await params;
   const supabase = await requireUser();
@@ -52,6 +56,7 @@ export default async function ProjectPage({
     listAreas(supabase),
   ]);
   if (!project) notFound();
+  const { estado } = questionFilters.parse(await searchParams);
   const area = areas.find((a) => a.id === project.area_id);
 
   return (
@@ -96,8 +101,14 @@ export default async function ProjectPage({
         </ActionForm>
       </details>
       <EvidenceSection supabase={supabase} projectId={project.id} />
-      {/* Each research type shows its own sections here: tools (evaluations, inventory) or food (recipes, experiments). */}
-      {project.module === "tools" ? (
+      {/* Each research type shows its own sections here: knowledge (questions), tools (evaluations, inventory) or food (recipes, experiments). */}
+      {project.module === "knowledge" ? (
+        <QuestionsSection
+          supabase={supabase}
+          projectId={project.id}
+          estado={estado}
+        />
+      ) : project.module === "tools" ? (
         <>
           <EvaluationsSection supabase={supabase} projectId={project.id} />
           <InventorySection supabase={supabase} />
