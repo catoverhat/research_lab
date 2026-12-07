@@ -2,7 +2,7 @@
 
 Para rediseñar la interfaz de Research Lab con [Google Stitch](https://stitch.withgoogle.com) (fase 4b). Solo texto: no hace falta subir capturas ni datos reales. Todos los ejemplos son inventados y de temas distintos, para que el diseño sirva a cualquier investigación.
 
-**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8). **Ronda 4 (05/12/2026):** lista de productos, recibida, verificada y aplicada (sección 9). **Ronda 5 (06/12/2026):** ficha de producto, recibida, verificada y aplicada; falta que Stitch recoja lo que la app hace distinto (sección 10).
+**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8). **Ronda 4 (05/12/2026):** lista de productos, recibida, verificada y aplicada (sección 9). **Ronda 5 (06/12/2026):** ficha de producto, recibida, verificada y aplicada; falta que Stitch recoja lo que la app hace distinto (sección 10). **Ronda 6 (06/12/2026):** captura de productos, recibida y verificada; sin aplicar (sección 11).
 
 ## Cómo usarlo
 
@@ -401,3 +401,21 @@ Actualiza la pantalla «Producto» (escritorio y móvil) para que coincida con l
 - La fecha se elige con un selector de fecha.
 - El aviso de «Editar producto» es un texto informativo, no una alerta.
 ```
+
+## 11. Ronda 6: captura de productos (06/12/2026)
+
+El diseño y sus decisiones están en [product-capture.md](../product-capture.md); el prompt, en su sección «Prompt para Stitch». El borrador 1 llegó con huecos de significado fijo y sin estados; este es el borrador 2.
+
+**Recibido**, en [`stitch/`](stitch/):
+- `capturar-producto` (escritorio, interactivo: simula elegir fotos), `capturar-producto-movil` (vacía), `capturar-producto-con-fotos` y `capturar-producto-con-fotos-movil`, `capturar-producto-guardando-movil`, `capturar-producto-error-movil` y `capturar-producto-guardada-movil`.
+- `capturas` y `capturas-movil`: la lista con el filtro por estado.
+- `productos` y `productos-movil`, que sustituyen a los de la ronda 4 (los anteriores quedan en el historial de git). Solo cambian el aviso «3 capturas pendientes · 1 incompleta · Ver capturas» y el botón «Capturar con fotos».
+
+**Verificado:** la misma configuración de colores que las rondas anteriores, en las 11 pantallas. Los scripts solo hacen la demostración (simular las fotos, filtrar), y los recursos son los públicos de siempre (Tailwind por CDN y Google Fonts). Sigue el prompt: tres huecos iguales y cuadrados en fila también en el móvil, «Añadir foto» con `accept="image/*"` sin `capture`, «Quitar foto N» con nombre accesible y 44 px, los pesos, «Preparando…», «Sin reducir · 3,8 MB», «Se subirán 4,2 MB», «Falta una foto», «Guardando…», el error con «Reintentar» y «Guardado como Producto 13». Los ejemplos de la lista no son solo comida (un detergente, una cinta métrica).
+
+**Al aplicarlo, distinto a propósito:**
+- La pantalla Productos que dibuja es la de la ronda 4: botones de filtro, «Cargar 20 productos más», «Menor coste/ud», «Guardar producto»… La app ya decidió otra cosa (sección 9). De esta ronda solo se toman el aviso y el botón «Capturar con fotos».
+- «Las fotos quedaron en la cola de capturas»: «cola» no es un término del proyecto. La app dirá «Queda pendiente en Capturas».
+- Una captura incompleta dice «Falta subir 1 foto», pero la base no sabe cuántas fotos faltan: la subida no terminó y nada más. La app dirá «La subida no terminó».
+- Una captura descartada por «Foto borrosa»: una foto que no se lee va a «Por revisar»; «Descartada» es para lo que no va a ser un producto (repetida, equivocada).
+- El botón «Capturar» de la pantalla Capturas se llamará «Capturar con fotos», como en Productos.

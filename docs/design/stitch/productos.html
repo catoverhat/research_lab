@@ -217,14 +217,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <span class="font-mono text-mono-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">142 en catálogo</span>
     </div>
 
+    <!-- Aviso informativo de capturas pendientes (solo si hay algo) -->
+    <div role="status" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">info</span>
+        <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">3 capturas pendientes · 1 incompleta</span>
+      </div>
+      <a href="../capturas/Capturas.html" class="inline-flex items-center min-h-[44px] px-gutter-sm font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline">
+        Ver capturas
+      </a>
+    </div>
+
     <!-- Barra de búsqueda + filtros rápidos para catálogos grandes -->
     <section aria-label="Buscar y filtrar productos" class="flex flex-col gap-gutter-sm">
       <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-        <label class="relative flex items-center flex-1 min-w-[280px]">
-          <span class="sr-only">Buscar producto, marca o ingrediente</span>
-          <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
-          <input id="buscador-productos" type="search" placeholder="Buscar producto, marca o ingrediente…" oninput="filtrarProductos()" class="min-h-[44px] w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
-        </label>
+        <div class="relative flex items-center flex-1 min-w-[280px]">
+          <label for="buscador-productos" class="sr-only">Buscar producto, marca o ingrediente</label>
+          <input id="buscador-productos" type="search" enterkeyhint="search" placeholder="Buscar producto, marca o ingrediente…" oninput="filtrarProductos()" class="min-h-[44px] w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest pl-gutter-md pr-14 py-gutter-sm font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+          <button id="btn-limpiar-busqueda" type="button" onclick="limpiarBusqueda()" aria-label="Limpiar búsqueda" class="hidden absolute right-[44px] inline-flex items-center justify-center w-[44px] h-[44px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+          <button type="button" onclick="filtrarProductos()" aria-label="Buscar" class="absolute right-0 inline-flex items-center justify-center w-[44px] h-[44px] rounded-r bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+        </div>
 
         <div role="group" aria-label="Filtros rápidos" class="flex flex-wrap items-center gap-gutter-xs">
           <button type="button" data-filtro="todos" onclick="seleccionarFiltro(&#39;todos&#39;, this)" class="filtro-btn inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">
@@ -374,13 +390,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </button>
     </div>
 
-    <!-- Panel plegable: Nuevo producto -->
-    <details class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
-      <summary class="min-h-[44px] px-gutter-lg py-gutter-md flex items-center justify-between cursor-pointer font-label text-label-lg text-light-primary dark:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
-        <span>Nuevo producto</span>
-        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
-      </summary>
-      <form class="p-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+    <!-- Acciones de alta: Nuevo producto + Capturar con fotos -->
+    <div class="flex flex-wrap items-start gap-gutter-md">
+      <details class="flex-1 min-w-[280px] rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+        <summary class="min-h-[44px] px-gutter-lg py-gutter-md flex items-center justify-between cursor-pointer font-label text-label-lg text-light-primary dark:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+          <span>Nuevo producto</span>
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+        </summary>
+        <form class="p-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
         <label class="flex flex-col gap-gutter-xs">
           <span data-design-text-token="label-md" class="font-label text-label-md">Marca</span>
           <input type="text" placeholder="Ej. Molinos Modernos" class="min-h-[44px] rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md">
@@ -411,7 +428,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </div>
       </form>
-    </details>
+      </details>
+
+      <a href="../capturar-producto/CapturarProducto.html" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-md rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container shrink-0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">photo_camera</span>
+        <span data-design-text-token="label-lg">Capturar con fotos</span>
+      </a>
+    </div>
 
   </main>
 
@@ -425,8 +448,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       btn.className = 'filtro-btn inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md';
       filtrarProductos();
     }
+    function limpiarBusqueda() {
+      const input = document.getElementById('buscador-productos');
+      input.value = '';
+      filtrarProductos();
+      input.focus();
+    }
     function filtrarProductos() {
-      const q = (document.getElementById('buscador-productos').value || '').toLowerCase().trim();
+      const input = document.getElementById('buscador-productos');
+      const q = (input.value || '').toLowerCase().trim();
+      const btnLimpiar = document.getElementById('btn-limpiar-busqueda');
+      if (btnLimpiar) btnLimpiar.classList.toggle('hidden', q.length === 0);
       const rows = document.querySelectorAll('.producto-row');
       let visibles = 0;
       rows.forEach(row => {

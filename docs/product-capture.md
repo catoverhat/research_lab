@@ -190,22 +190,39 @@ Fuentes: [caniuse: WebP en `toDataURL`](https://caniuse.com/mdn-api_htmlcanvasel
 
 ## Prompt para Stitch
 
-El primer borrador (escritorio) llegó con tres huecos con nombre fijo (Frente obligatoria, Reverso y Precio opcionales). Este prompt lo corrige, añade la reducción de las fotos (decisión 11), el aviso y la lista. Cuando lleguen las pantallas, pasa a `stitch-kit.md` como ronda 6.
+**Borrador 1 (06/12/2026, escritorio y móvil).** Se queda: las migas de pan, los tres campos opcionales con la ayuda «Si lo dejas vacío, se guarda como Producto 13», y el botón desactivado con su ayuda al lado. Hay que cambiar:
+
+- Los huecos tienen significado fijo (Frente, Reverso, Precio) y una descripción cada uno: contradice la decisión 2.
+- Las insignias «Obligatoria» y «Opcional» sobran: basta con «al menos una foto», que ya dice el botón desactivado. Además, una insignia (Obligatoria) y un texto (Opcional) no son lo mismo.
+- En el móvil, los tres huecos apilados empujan «Guardar captura» por debajo del pliegue. Tres cuadrados en fila caben en 390 px y lo suben.
+- «Tomar foto» y «Falta la foto del frente»: decisión 3 (también la galería) y decisión 2.
+- El subtítulo es distinto en escritorio y en móvil.
+- Faltan los estados: con fotos, preparando, guardando, error y guardada. También faltan el aviso en Productos y la pantalla Capturas.
+
+Este prompt lo corrige. **Borrador 2 recibido** (06/12/2026): ronda 6 de [stitch-kit.md](design/stitch-kit.md), con las 11 pantallas en `design/stitch/` y lo que la app hará distinto.
 
 ```text
-Ajusta la pantalla «Capturar producto» (escritorio y móvil, 390 px) y añade el aviso y la lista de capturas. Mantén el sistema visual. Los productos no son solo comida: también limpieza, herramientas o aparatos.
+Ajusta la pantalla «Capturar producto» (escritorio y móvil, 390 px) y añade el aviso y la lista de capturas. Mantén el sistema visual, las migas de pan, los tres campos opcionales y el botón desactivado con su ayuda al lado. Los productos no son solo comida: también limpieza, herramientas o aparatos.
 
 «CAPTURAR PRODUCTO», CAMBIOS
-- Los tres huecos son iguales: «Foto 1», «Foto 2» y «Foto 3», sin significado fijo. La primera lleva la insignia «Obligatoria»; las otras dos, «Opcional». A veces solo hay fotos del precio (un queso al corte no tiene frente ni etiqueta).
-- Encima de los huecos, una sola ayuda: «Lo que tengas: el producto, su etiqueta o el precio».
-- Hueco vacío: icono de cámara y «Añadir foto» (abre la cámara o la galería: las fotos se pueden hacer antes y subir después). Con foto: la miniatura, y los botones «Cambiar» y «Quitar».
-- Elegir una foto no sube nada: el móvil la reduce para que pese menos. Mientras, el hueco muestra «Preparando…» (un momento). Después, la miniatura con su peso debajo, en pequeño: «0,4 MB». Si no se pudo reducir, «Sin reducir · 3,8 MB» en gris: se sube igual.
-- Junto a «Guardar captura», el total que se va a subir: «Se subirán 1,2 MB».
+- Subtítulo, igual en escritorio y móvil: «Guarda las fotos ahora; el producto se registra después.»
+- Los tres huecos son iguales: «Foto 1», «Foto 2» y «Foto 3», sin título fijo, sin descripción por hueco y sin insignias «Obligatoria» u «Opcional». A veces solo hay fotos del precio (un queso al corte no tiene frente ni etiqueta).
+- Encima de los huecos, una sola ayuda: «De 1 a 3 fotos: el producto, su etiqueta o el precio, lo que tengas».
+- Los tres huecos son cuadrados en una fila, también en el móvil (unos 105 px de lado a 390 px), para que los campos y «Guardar captura» se vean sin desplazarse.
+- Hueco vacío: icono de cámara y «Añadir foto» (abre la cámara o la galería: las fotos se pueden hacer antes y subir después).
+- Elegir una foto no sube nada: el móvil la reduce para que pese menos. Mientras, el hueco muestra «Preparando…» (un momento).
+- Hueco con foto: la miniatura recortada al cuadrado y, debajo, su peso en pequeño («0,4 MB»). Tocar la miniatura la cambia; un botón «Quitar» la quita (icono de papelera con nombre accesible, objetivo de 44 px). Si no se pudo reducir: «Sin reducir · 3,8 MB», en gris; se sube igual.
+- «Guardar captura» está desactivado hasta que haya una foto, con la ayuda «Falta una foto». Con fotos, la ayuda pasa a «Se subirán 1,2 MB». En el móvil, el botón va a todo el ancho.
 - Al pulsar «Guardar captura» se suben todas juntas: el botón muestra «Guardando…» y se desactiva. No hay progreso por foto.
-- Si falla: un solo aviso, «No se pudo guardar. Revisa la conexión», con «Reintentar»; las fotos siguen en el formulario.
+- Si falla: un solo aviso, «No se pudo guardar. Revisa la conexión.», con «Reintentar»; las fotos siguen en los huecos.
 - Al terminar: «Guardado como Producto 13» y «Capturar otro», que vacía el formulario.
-- «Guardar captura» está desactivado hasta que haya una foto, con la ayuda «Falta una foto».
-- Móvil: los tres huecos apilados a todo el ancho, con miniaturas de altura moderada para que «Guardar captura» se vea sin mucho desplazamiento. Objetivos táctiles de 44 px. Migas de pan completas: Productos › Capturar producto.
+
+ESTADOS, CADA UNO COMO PANTALLA APARTE (en móvil; en escritorio basta con la vacía y la de con fotos)
+1. Vacía.
+2. Con fotos: una lista («0,4 MB»), otra «Preparando…» y una «Sin reducir · 3,8 MB».
+3. Guardando.
+4. Error, con «Reintentar».
+5. Guardada, con «Capturar otro».
 
 AVISO EN «PRODUCTOS»
 - Arriba de la lista, solo si hay algo: «3 capturas pendientes · 1 incompleta» y el enlace «Ver capturas». Informativo, no de error.

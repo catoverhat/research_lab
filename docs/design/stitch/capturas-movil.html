@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="es-DO"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capturas — Research Lab (Móvil)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'series-1': '#0072B2',
+        'series-2': '#D55E00',
+        'series-3': '#009E73',
+        'series-4': '#CC79A7',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#525C87',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C3CCFE',
+        'light-on-secondary-container': '#4C5680',
+        'light-tertiary': '#611E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#872D00',
+        'light-on-tertiary-container': '#FFA583',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-success': '#006D30',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#95F8A7',
+        'light-on-success-container': '#00210A',
+        'light-warning': '#9B4500',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCA',
+        'light-on-warning-container': '#331200',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B8C4FF',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#BBC4F6',
+        'dark-on-secondary': '#242E56',
+        'dark-secondary-container': '#3B446E',
+        'dark-on-secondary-container': '#A9B3E3',
+        'dark-tertiary': '#FFB59A',
+        'dark-on-tertiary': '#5A1B00',
+        'dark-tertiary-container': '#872D00',
+        'dark-on-tertiary-container': '#FFA583',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#79DB8D',
+        'dark-on-success': '#003916',
+        'dark-success-container': '#005323',
+        'dark-on-success-container': '#95F8A7',
+        'dark-warning': '#FFB68E',
+        'dark-on-warning': '#532200',
+        'dark-warning-container': '#763300',
+        'dark-on-warning-container': '#FFDBCA',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#3755C3',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <a href="#contenido-principal" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-gutter-md focus:py-gutter-sm focus:rounded focus:bg-light-primary dark:focus:bg-dark-primary focus:text-light-on-primary dark:focus:text-dark-on-primary font-label text-label-lg">
+    Saltar al contenido
+  </a>
+
+  <!-- Barra superior móvil plegable (Productos activo) -->
+  <header class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+      <a href="../proyectos/Proyectos.html" class="inline-flex items-center gap-gutter-sm min-h-[44px] text-light-on-surface dark:text-dark-on-surface rounded shrink-0">
+        <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">science</span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg tracking-tight">Research Lab</span>
+      </a>
+      <div class="flex items-center gap-gutter-xs shrink-0">
+        <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Cambiar entre modo claro y oscuro" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">contrast</span>
+        </button>
+        <button type="button" aria-expanded="false" aria-controls="menu-movil-capturas" aria-label="Abrir o cerrar menú de navegación" onclick="const m=document.getElementById(&#39;menu-movil-capturas&#39;); const open=!m.classList.toggle(&#39;hidden&#39;); this.setAttribute(&#39;aria-expanded&#39;, String(open));" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+    <nav id="menu-movil-capturas" aria-label="Navegación principal" class="hidden px-gutter-md py-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-gutter-xs">
+      <a href="../proyectos/Proyectos.html" class="inline-flex items-center min-h-[44px] px-gutter-md rounded font-label text-label-lg">Proyectos</a>
+      <a href="../productos-movil/ProductosMovil.html" aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded font-label text-label-lg bg-light-surface-container dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary">Productos</a>
+      <a href="../cuenta/Cuenta.html" class="inline-flex items-center min-h-[44px] px-gutter-md rounded font-label text-label-lg">Cuenta</a>
+      <a href="../entrar/Entrar.html" class="inline-flex items-center min-h-[44px] px-gutter-md rounded font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Salir</a>
+    </nav>
+  </header>
+
+  <main id="contenido-principal" class="flex-1 w-full px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
+
+    <!-- Migas de pan y cabecera -->
+    <div class="flex flex-col gap-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
+      <nav aria-label="Migas de pan" class="flex flex-wrap items-center gap-gutter-xs font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <a href="../productos-movil/ProductosMovil.html" class="inline-flex items-center min-h-[44px] text-light-primary dark:text-dark-primary hover:underline">Productos</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page" class="text-light-on-surface dark:text-dark-on-surface">Capturas</span>
+      </nav>
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 data-design-text-token="display-md-mobile" class="font-headline text-display-md-mobile text-light-on-surface dark:text-dark-on-surface">
+          Capturas
+        </h1>
+        <a href="../capturar-producto-movil/CapturarProductoMovil.html" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+          <span>Capturar</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Filtro por estado con recuento -->
+    <div role="group" aria-label="Filtrar capturas por estado" class="flex flex-wrap items-center gap-gutter-xs">
+      <button type="button" data-estado="todas" onclick="filtrarCapturas(&#39;todas&#39;, this)" class="filtro-cap inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">
+        Todas (7)
+      </button>
+      <button type="button" data-estado="pendiente" onclick="filtrarCapturas(&#39;pendiente&#39;, this)" class="filtro-cap inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+        Pendientes (3)
+      </button>
+      <button type="button" data-estado="incompleta" onclick="filtrarCapturas(&#39;incompleta&#39;, this)" class="filtro-cap inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+        Incompletas (1)
+      </button>
+      <button type="button" data-estado="por-revisar" onclick="filtrarCapturas(&#39;por-revisar&#39;, this)" class="filtro-cap inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+        Por revisar (1)
+      </button>
+      <button type="button" data-estado="procesada" onclick="filtrarCapturas(&#39;procesada&#39;, this)" class="filtro-cap inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+        Procesadas (1)
+      </button>
+      <button type="button" data-estado="descartada" onclick="filtrarCapturas(&#39;descartada&#39;, this)" class="filtro-cap inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+        Descartadas (1)
+      </button>
+    </div>
+
+    <!-- Tarjetas de capturas -->
+    <section aria-label="Lista de capturas" class="flex flex-col gap-gutter-sm">
+
+      <!-- Pendiente 1 -->
+      <article data-estado="pendiente" class="captura-card p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-body text-title-md">Producto 13</span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-md shrink-0">Pendiente</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23E5EEFF&#39;/%3E%3Crect x=&#39;18&#39; y=&#39;12&#39; width=&#39;28&#39; height=&#39;40&#39; rx=&#39;4&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%2300288E&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 1" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23EFF4FF&#39;/%3E%3Crect x=&#39;12&#39; y=&#39;18&#39; width=&#39;40&#39; height=&#39;28&#39; rx=&#39;3&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%23757684&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 2" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23E5EEFF&#39;/%3E%3Crect x=&#39;14&#39; y=&#39;14&#39; width=&#39;36&#39; height=&#39;36&#39; rx=&#39;3&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%23525C87&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 3" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Supermercados Nacional · <span class="font-mono tabular-nums">06/12/2026</span></span>
+      </article>
+
+      <!-- Pendiente 2 -->
+      <article data-estado="pendiente" class="captura-card p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-body text-title-md">Detergente líquido 2 L</span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-md shrink-0">Pendiente</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23E5EEFF&#39;/%3E%3Crect x=&#39;18&#39; y=&#39;12&#39; width=&#39;28&#39; height=&#39;40&#39; rx=&#39;4&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%2300288E&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 1" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23EFF4FF&#39;/%3E%3Crect x=&#39;12&#39; y=&#39;18&#39; width=&#39;40&#39; height=&#39;28&#39; rx=&#39;3&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%23757684&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 2" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Supermercados Bravo · <span class="font-mono tabular-nums">06/12/2026</span></span>
+      </article>
+
+      <!-- Pendiente 3 -->
+      <article data-estado="pendiente" class="captura-card p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-body text-title-md">Cinta métrica 5 m</span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-md shrink-0">Pendiente</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23E5EEFF&#39;/%3E%3Ccircle cx=&#39;32&#39; cy=&#39;32&#39; r=&#39;18&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%2300288E&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 1" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ferretería Ochoa · <span class="font-mono tabular-nums">05/12/2026</span></span>
+      </article>
+
+      <!-- Incompleta (solo Borrar) -->
+      <article data-estado="incompleta" class="captura-card p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-body text-title-md">Producto 12</span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-warning dark:border-dark-warning bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-md shrink-0">Incompleta</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23EFF4FF&#39;/%3E%3Crect x=&#39;14&#39; y=&#39;14&#39; width=&#39;36&#39; height=&#39;36&#39; rx=&#39;3&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%23757684&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 1" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Supermercados Nacional · <span class="font-mono tabular-nums">05/12/2026</span></span>
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Falta subir 1 foto</span>
+          <button type="button" onclick="this.closest(&#39;article&#39;).remove(); verificarVacio();" class="inline-flex items-center min-h-[44px] px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-error dark:text-dark-error font-label text-label-md">
+            Borrar
+          </button>
+        </div>
+      </article>
+
+      <!-- Por revisar -->
+      <article data-estado="por-revisar" class="captura-card p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-body text-title-md">Queso gouda al corte</span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-warning dark:border-dark-warning bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-md shrink-0">Por revisar</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23EFF4FF&#39;/%3E%3Crect x=&#39;10&#39; y=&#39;20&#39; width=&#39;44&#39; height=&#39;24&#39; rx=&#39;3&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%23757684&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 1" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Supermercados Bravo · <span class="font-mono tabular-nums">05/12/2026</span></span>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Falta confirmar tamaño y unidad</span>
+      </article>
+
+      <!-- Procesada -->
+      <article data-estado="procesada" class="captura-card p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-body text-title-md">Harina todo uso 2 kg</span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-success dark:border-dark-success bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-md shrink-0">Procesada</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23E5EEFF&#39;/%3E%3Crect x=&#39;18&#39; y=&#39;12&#39; width=&#39;28&#39; height=&#39;40&#39; rx=&#39;4&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%2300288E&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 1" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23EFF4FF&#39;/%3E%3Crect x=&#39;12&#39; y=&#39;18&#39; width=&#39;40&#39; height=&#39;28&#39; rx=&#39;3&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%23757684&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 2" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Supermercados Bravo · <span class="font-mono tabular-nums">04/12/2026</span></span>
+        <a href="../producto-detalle-movil/ProductoDetalleMovil.html" class="inline-flex items-center min-h-[44px] font-body text-body-sm text-light-primary dark:text-dark-primary hover:underline w-fit">Harina de trigo todo uso 2 kg</a>
+      </article>
+
+      <!-- Descartada -->
+      <article data-estado="descartada" class="captura-card p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-body text-title-md">Producto 11</span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-md shrink-0">Descartada</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;64&#39; height=&#39;64&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23EFF4FF&#39;/%3E%3Crect x=&#39;16&#39; y=&#39;16&#39; width=&#39;32&#39; height=&#39;32&#39; rx=&#39;3&#39; fill=&#39;%23FFFFFF&#39; stroke=&#39;%23757684&#39; stroke-width=&#39;2&#39;/%3E%3C/svg%3E" alt="Miniatura 1" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Supermercados Nacional · <span class="font-mono tabular-nums">03/12/2026</span></span>
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Foto borrosa</span>
+      </article>
+
+    </section>
+
+    <p id="capturas-vacio" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant py-gutter-md">
+      No hay capturas pendientes
+    </p>
+
+  </main>
+
+  <script>
+    let estadoActual = 'todas';
+    function filtrarCapturas(estado, btn) {
+      estadoActual = estado;
+      document.querySelectorAll('.filtro-cap').forEach(b => {
+        b.className = 'filtro-cap inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md';
+      });
+      btn.className = 'filtro-cap inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md';
+      verificarVacio();
+    }
+    function verificarVacio() {
+      let visibles = 0;
+      document.querySelectorAll('.captura-card').forEach(card => {
+        const ok = estadoActual === 'todas' || card.dataset.estado === estadoActual;
+        card.classList.toggle('hidden', !ok);
+        if (ok) visibles++;
+      });
+      document.getElementById('capturas-vacio').classList.toggle('hidden', visibles > 0);
+    }
+  </script>
+
+
+
+</body></html>
