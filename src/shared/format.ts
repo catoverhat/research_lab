@@ -57,6 +57,24 @@ export const date = (value: string | null | undefined, fallback = dash) => {
   return Number.isNaN(day.getTime()) ? value : dayFormat.format(day);
 };
 
+// A moment (a timestamp such as created_at) happened somewhere: its day is the one in the Dominican Republic.
+const localDayFormat = new Intl.DateTimeFormat("es-DO", {
+  timeZone: "America/Santo_Domingo",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+/** "2026-12-07T02:30:00Z" -> "06/12/2026" (still the 6th in Santo Domingo); null -> "—". */
+export const localDate = (value: string | null | undefined) =>
+  value ? localDayFormat.format(new Date(value)) : dash;
+
+/** A file's weight: "342 KB", or "1.2 MB" from a megabyte up (1 KB at least). */
+export const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${num(Math.max(1, Math.round(bytes / 1024)), 0)} KB`
+    : `${num(bytes / (1024 * 1024), 1)} MB`;
+
 /** Label for a stored code ("draft" -> "Borrador"); unknown codes show as they are. */
 export const label = (labels: Record<string, string>, value: string | null) =>
   value == null ? dash : (labels[value] ?? value);

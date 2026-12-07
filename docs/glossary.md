@@ -24,6 +24,8 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Hallazgo | `findings` | Lo que se concluyó, con su nivel de evidencia |
 | Nivel de evidencia | `findings.evidence_level` | Confirmado (comprobado), preliminar (observado o derivado, sin confirmar) y anecdótico (no controlado) |
 | Adjunto | `attachments` | Una foto, etiqueta, factura o documento guardado en Storage |
+| Captura | `product_captures` | De 1 a 3 fotos de un producto (el producto, su etiqueta o el precio) guardadas para registrarlo después. Se llama «Producto N» hasta que tiene nombre. Las fotos van en el bucket `product-captures`; el agente las lee y crea el producto y su precio. Ver [product-capture.md](product-capture.md) |
+| Estado de una captura | `product_captures.status` | Subiendo, pendiente (espera al agente), procesada (ya es un producto con su precio), por revisar (las fotos no se leen o falta algo: la mira la persona) y descartada (no va a ser un producto). **Incompleta** no se guarda: es la que lleva más de una hora subiendo, porque la subida no terminó. Una procesada no se borra |
 | Informe | `research_reports` | Una versión numerada del informe de un proyecto, en Markdown |
 | Desconocido | `null` | Lo que no se sabe. Se muestra como "—" y nunca como 0 |
 | Parcial | `ingredients_without_*` | Un total al que le falta algún dato (precio o nutrición). Siempre se dice: "faltan 2 precios" |

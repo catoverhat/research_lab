@@ -4,6 +4,8 @@ import {
   byProduct,
   dash,
   date,
+  fileSize,
+  localDate,
   missing,
   money,
   percent,
@@ -11,6 +13,18 @@ import {
   signed,
   unitLabel,
 } from "./format.ts";
+
+test("a file size in KB below a megabyte, in MB with one decimal above", () => {
+  assert.equal(fileSize(350_000), "342 KB");
+  assert.equal(fileSize(1_258_291), "1.2 MB");
+  assert.equal(fileSize(400), "1 KB");
+});
+
+test("a moment shows the day it was in the Dominican Republic, not in UTC", () => {
+  // 02:30 UTC on the 7th is still 22:30 on the 6th in Santo Domingo (UTC−4).
+  assert.equal(localDate("2026-12-07T02:30:00Z"), "06/12/2026");
+  assert.equal(localDate(null), dash);
+});
 
 test("differences carry their sign; unknown stays a dash", () => {
   assert.equal(signed(1.5), "+1.5");

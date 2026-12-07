@@ -23,6 +23,8 @@ const tones: Record<string, "success" | "warning" | "error"> = {
   adopt: "success",
   adopt_with_conditions: "warning",
   reject: "error",
+  processed: "success",
+  needs_review: "warning",
 };
 
 const badgeVariants = cva(

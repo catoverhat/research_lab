@@ -2,7 +2,7 @@
 
 Para rediseñar la interfaz de Research Lab con [Google Stitch](https://stitch.withgoogle.com) (fase 4b). Solo texto: no hace falta subir capturas ni datos reales. Todos los ejemplos son inventados y de temas distintos, para que el diseño sirva a cualquier investigación.
 
-**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8). **Ronda 4 (05/12/2026):** lista de productos, recibida, verificada y aplicada (sección 9). **Ronda 5 (06/12/2026):** ficha de producto, recibida, verificada y aplicada; falta que Stitch recoja lo que la app hace distinto (sección 10). **Ronda 6 (06/12/2026):** captura de productos, recibida y verificada; sin aplicar (sección 11).
+**Estado (01/12/2026):** rondas 1 y 2 recibidas y verificadas (secciones 5 y 6), y el diseño aplicado a la app y publicado (sección 7). **Ronda 3 (03/12/2026):** módulo de herramientas, recibida, verificada y aplicada (sección 8). **Ronda 4 (05/12/2026):** lista de productos, recibida, verificada y aplicada (sección 9). **Ronda 5 (06/12/2026):** ficha de producto, recibida, verificada y aplicada; falta que Stitch recoja lo que la app hace distinto (sección 10). **Ronda 6 (06/12/2026):** captura de productos, recibida, verificada y aplicada (sección 11).
 
 ## Cómo usarlo
 
@@ -419,3 +419,12 @@ El diseño y sus decisiones están en [product-capture.md](../product-capture.md
 - Una captura incompleta dice «Falta subir 1 foto», pero la base no sabe cuántas fotos faltan: la subida no terminó y nada más. La app dirá «La subida no terminó».
 - Una captura descartada por «Foto borrosa»: una foto que no se lee va a «Por revisar»; «Descartada» es para lo que no va a ser un producto (repetida, equivocada).
 - El botón «Capturar» de la pantalla Capturas se llamará «Capturar con fotos», como en Productos.
+
+**Aplicado (06/12/2026):** `/products/capture`, `/products/captures`, y en Productos el aviso y el botón. Además de lo de arriba, distinto a propósito:
+- El filtro por estado es un selector con el recuento en cada opción, como el «Último precio» de Productos, no una fila de botones.
+- La lista no muestra miniaturas: el bucket es privado y harían falta URL firmadas. Muestra «1 foto» o «3 fotos».
+- Tras un error no hay un «Reintentar» aparte: se vuelve a pulsar «Guardar captura», que reintenta la misma captura (no crea otra).
+- «Borrar» aparece en toda captura no procesada, no solo en las incompletas: sirve para quitar una captura equivocada, y la e2e la usa para dejar los datos como estaban. Una procesada no se borra: es el registro de su producto.
+- La insignia de una descartada sale en error, como «discarded» en el resto de la app.
+- Sin los textos de ejemplo («Ej. …») en los campos.
+- Los pesos van en el formato de la app: «268 KB», «1.2 MB».

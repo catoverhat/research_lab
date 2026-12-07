@@ -74,3 +74,47 @@ export async function loadProduct(supabase: Client, productId: string) {
     supplierNames: must(suppliers).map((s) => s.name),
   };
 }
+
+/** What the capture form offers: the supplier names, and the number the next capture will likely get (the base assigns it). */
+export async function loadCaptureForm(supabase: Client) {
+  const [suppliers, last] = await Promise.all([
+    supabase.from("suppliers").select("name").order("name"),
+    supabase
+      .from("product_captures")
+      .select("number")
+      .order("number", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  return {
+    supplierNames: must(suppliers).map((s) => s.name),
+    nextNumber: (must(last)?.number ?? 0) + 1,
+  };
+}
+
+/** Every capture, newest first, with the product it became. */
+export async function loadCaptures(supabase: Client) {
+  const rows = must(
+    await supabase
+      .from("product_captures")
+      .select(
+        "id, number, name, supplier, notes, photo_count, status, outcome_note, created_at, products(id, brand, name, package_size, unit)",
+      )
+      .order("created_at", { ascending: false })
+      .order("id"),
+  );
+  return rows.map(({ products, ...c }) => ({
+    ...c,
+    product: products && { id: products.id, label: productLabel(products) },
+  }));
+}
+
+/** The captures the notice on Productos counts: pending, to review, and uploads that may not have finished. */
+export async function loadCaptureNotice(supabase: Client) {
+  return must(
+    await supabase
+      .from("product_captures")
+      .select("status, created_at")
+      .in("status", ["uploading", "pending", "needs_review"]),
+  );
+}

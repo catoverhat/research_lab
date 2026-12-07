@@ -4,6 +4,7 @@
 import { cn } from "@/shared/ui/cn";
 import {
   ArrowRightLeft,
+  Camera,
   Contrast,
   CopyPlus,
   ExternalLink,
@@ -53,3 +54,5 @@ export const ExternalLinkIcon = icon(ExternalLink);
 export const SearchIcon = icon(Search);
 /** Empties a field (the same mark as CloseIcon, another meaning). */
 export const ClearIcon = icon(X);
+/** Adds a photo (camera or gallery). */
+export const CameraIcon = icon(Camera);

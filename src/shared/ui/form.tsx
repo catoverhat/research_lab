@@ -286,14 +286,17 @@ export function DeleteButton({
   );
 }
 
-// The one button on Base UI: with focusableWhenDisabled it stays focusable while the form is pending.
+// The one button on Base UI: with focusableWhenDisabled it stays focusable while the form is pending,
+// and while `disabled` says it cannot be sent yet (pair it with aria-describedby saying why).
 export function SubmitButton({
   children,
   variant,
   className,
+  disabled,
   ...props
 }: Omit<ComponentProps<typeof Button>, "type" | "disabled" | "className"> & {
   className?: string;
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -301,7 +304,7 @@ export function SubmitButton({
       data-slot="button"
       {...props}
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       focusableWhenDisabled
       aria-busy={pending}
       className={cn(buttonVariants({ variant }), className)}

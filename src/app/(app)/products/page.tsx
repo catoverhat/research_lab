@@ -1,7 +1,8 @@
 import { buttonVariants } from "@/shared/ui/button";
 import { cn } from "@/shared/ui/cn";
 import { createProduct } from "@/core/products/actions";
-import { loadProducts } from "@/core/products/data";
+import { captureNotice } from "@/core/products/captures";
+import { loadCaptureNotice, loadProducts } from "@/core/products/data";
 import FilterForm from "@/core/products/filter-form";
 import {
   listProducts,
@@ -26,7 +27,11 @@ export default async function ProductsPage({
   const params = await searchParams;
   const filters = productFilters.parse(params);
   const { q, filtro, orden } = filters;
-  const { products, ingredientNames } = await loadProducts(supabase);
+  const [{ products, ingredientNames }, waiting] = await Promise.all([
+    loadProducts(supabase),
+    loadCaptureNotice(supabase),
+  ]);
+  const notice = captureNotice(waiting, Date.now());
   const { shown, found, counts } = listProducts(products, filters, today());
   const searched = q.trim() !== "";
   const filtered = searched || Boolean(filtro);
@@ -53,13 +58,27 @@ export default async function ProductsPage({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1>Productos</h1>
-        <Link
-          href="/products?nuevo=1#nuevo-producto"
-          className={buttonVariants()}
-        >
-          Nuevo producto
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/products/capture"
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            Capturar con fotos
+          </Link>
+          <Link
+            href="/products?nuevo=1#nuevo-producto"
+            className={buttonVariants()}
+          >
+            Nuevo producto
+          </Link>
+        </div>
       </div>
+
+      {notice && (
+        <p className="notice">
+          {notice} · <Link href="/products/captures">Ver capturas</Link>
+        </p>
+      )}
 
       <FilterForm filtro={filtro} orden={orden} found={found} counts={counts} />
 

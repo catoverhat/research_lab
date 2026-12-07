@@ -1,0 +1,99 @@
+import { dark, expect, go, phone, shot, test } from "./fixtures";
+
+// A photo the size of a phone's (3000 × 4000 px, with texture so it weighs like one), made in the browser.
+async function phonePhoto(page: import("@playwright/test").Page) {
+  const base64 = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(3000, 4000);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("no 2d context");
+    const image = context.createImageData(3000, 4000);
+    for (let i = 0; i < image.data.length; i += 4) {
+      const y = i / 4 / 3000;
+      image.data[i] = 120 + Math.random() * 60;
+      image.data[i + 1] = (y / 4000) * 200 + Math.random() * 40;
+      image.data[i + 2] = 90 + Math.random() * 30;
+      image.data[i + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    const blob = await canvas.convertToBlob({
+      type: "image/jpeg",
+      quality: 0.95,
+    });
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000)
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  });
+  return {
+    name: "etiqueta.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(base64, "base64"),
+  };
+}
+
+test("a capture: photos reduced in the browser, saved, listed, then deleted with its photos", async ({
+  page,
+  dialogs,
+}) => {
+  test.setTimeout(90_000);
+  await go(page, "/products");
+  await page.getByRole("link", { name: "Capturar con fotos" }).click();
+  await expect(page).toHaveURL("/products/capture");
+  await expect(page.locator("h1")).toHaveText("Capturar producto");
+  await shot(page, "capture");
+  await phone(page, () => shot(page, "capture-movil"));
+  await dark(page, () => shot(page, "capture-dark"));
+
+  const save = page.getByRole("button", { name: /^Guardar captura/ });
+  const main = page.locator("main");
+  await expect(save, "nothing to save without a photo").toBeDisabled();
+  await expect(save).toHaveAccessibleDescription("Falta una foto");
+
+  // Choosing a photo uploads nothing: it is reduced and shown with its weight.
+  const photo = await phonePhoto(page);
+  await page.getByLabel("Añadir foto 1").setInputFiles(photo);
+  const weight = page.getByText(/^[\d,.]+ (KB|MB)$/);
+  await expect(weight, "reduced, with its weight").toBeVisible();
+  await expect(page.getByText(/Sin reducir/)).toHaveCount(0);
+  await expect(page.getByText(/^Se subirán/)).toBeVisible();
+  await page.getByRole("button", { name: "Quitar foto 1" }).click();
+  await expect(page.getByLabel("Añadir foto 1")).toBeAttached();
+  await page.getByLabel("Añadir foto 1").setInputFiles(photo);
+  await expect(page.getByLabel("Cambiar foto 1")).toBeAttached();
+  await page.locator('input[name="name"]').fill("Captura smoke");
+  await page.locator('input[name="notes"]').fill("Prueba de la e2e");
+  await shot(page, "capture-with-photo");
+
+  await save.click();
+  await expect(
+    main.getByText("Guardado como Captura smoke"),
+    "named as it was saved, with the focus on the message",
+  ).toBeFocused();
+  await shot(page, "capture-saved");
+
+  // The list shows it pending, with the photo that reached the bucket.
+  await page.getByRole("link", { name: "Ver capturas" }).click();
+  await expect(page).toHaveURL("/products/captures");
+  const row = page.locator("tbody tr", { hasText: "Captura smoke" });
+  await expect(row).toContainText("Pendiente");
+  await expect(row).toContainText("1 foto");
+  await shot(page, "captures");
+  await phone(page, () => shot(page, "captures-movil"));
+  await dark(page, () => shot(page, "captures-dark"));
+
+  // Productos says something is waiting.
+  await go(page, "/products");
+  await expect(page.locator("main .notice")).toContainText(/pendiente/);
+  await shot(page, "products-capture-notice");
+  await page
+    .locator("main .notice")
+    .getByRole("link", { name: "Ver capturas" })
+    .click();
+  await expect(page).toHaveURL("/products/captures");
+
+  // Deleted with its photos, after asking: the data is left as it was.
+  await row.getByRole("button", { name: /^Borrar/ }).click();
+  await expect(row).toHaveCount(0);
+  expect(dialogs.at(-1)).toContain("Captura smoke");
+});

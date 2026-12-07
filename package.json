@@ -13,7 +13,7 @@
     "lint": "biome check",
     "format": "biome format --write",
     "knip": "knip",
-    "supabase:start": "supabase start -x realtime -x storage-api -x imgproxy -x edge-runtime -x logflare -x vector",
+    "supabase:start": "supabase start -x realtime -x imgproxy -x edge-runtime -x logflare -x vector",
     "supabase:stop": "supabase stop",
     "supabase:status": "supabase status",
     "supabase:migrations:list": "supabase migration list --remote",

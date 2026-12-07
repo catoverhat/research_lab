@@ -33,6 +33,15 @@ export const productInUse = (p: {
     (p.formulation_ingredients[0]?.count ?? 0) >
   0;
 
+// A product capture's optional fields (docs/product-capture.md); the photos go straight to the bucket.
+const shortText = (max: number) =>
+  optionalText.pipe(z.string().max(max, `Hasta ${max} caracteres`).nullable());
+export const captureSchema = z.object({
+  name: shortText(120),
+  supplier: shortText(120),
+  notes: shortText(500),
+});
+
 // No currency field: the database only accepts DOP for now (check product_prices_currency_dop).
 // No source URL: a shop's page changes or disappears, so it adds nothing later (decided 2026-12-06).
 export const priceSchema = z.object({

@@ -42,13 +42,13 @@ Lo que se pierde se ve de dos formas: una captura en `uploading` que no avanza (
 ## Flujo
 
 ```text
-Productos → «Capturar con fotos» → /products/capturar
+Productos → «Capturar con fotos» → /products/capture
   Foto 1 (obligatoria) · Foto 2 · Foto 3: de la cámara o de la galería. Nada se sube todavía.
   Nombre (opcional) · Proveedor (opcional) · Nota (opcional)
   «Guardar captura» → fila nueva (Producto 13) → suben las fotos → la captura pasa a Pendiente
   Si falla: «No se pudo guardar», las fotos siguen en el formulario, «Reintentar»
 
-Productos → aviso «3 capturas pendientes · Ver» → /products/capturas (filtrable por estado)
+Productos → aviso «3 capturas pendientes · Ver» → /products/captures (filtrable por estado)
 Claude Code → /capturas → una captura cada vez: descarga sus fotos → propone → confirmas
   → guarda producto, precio (y nutrición si es comida) y marca la captura, todo junto → siguiente
 ```
@@ -120,7 +120,7 @@ Por cada captura:
 
 | # | Decisión | Propuesta | Por qué | ✅ |
 |---|---|---|---|---|
-| 1 | ¿Modal o página? | **Página** `/products/capturar`, con el botón «Capturar con fotos» en Productos | En el móvil, al abrir la cámara el sistema puede descargar la pestaña; una página se recupera, un modal pierde lo que tenía. Además se puede guardar como acceso directo en la pantalla de inicio. | |
+| 1 | ¿Modal o página? | **Página** `/products/capture`, con el botón «Capturar con fotos» en Productos | En el móvil, al abrir la cámara el sistema puede descargar la pestaña; una página se recupera, un modal pierde lo que tenía. Además se puede guardar como acceso directo en la pantalla de inicio. | |
 | 2 | Fotos | **3 huecos iguales** (Foto 1, 2 y 3), sin significado fijo. Mínimo 1. Una ayuda dice qué sirve: el producto, su etiqueta y el precio | No siempre hay frente ni etiqueta: de un queso al corte solo hay etiquetas de precio. El agente reconoce qué muestra cada foto. | |
 | 3 | Cámara o galería | `<input type="file" accept="image/*">` **sin** `capture`: el móvil ofrece la cámara o la galería | Así se pueden hacer las fotos en la tienda con la cámara y crear las capturas después, en casa y con wifi. Con `capture`, Android abre solo la cámara. | |
 | 4 | Nombre | Opcional, solo para reconocerla. Sin nombre, **«Producto N»**: un número por persona que asigna la base, como las claves de proyecto | El nombre no evita duplicados: eso lo hacen la base (una captura se procesa una vez) y la clave única de `products` (ver «Por qué no se procesa dos veces»). | |
@@ -129,7 +129,7 @@ Por cada captura:
 | 7 | Registro | **Tabla `product_captures`**: número, nombre, proveedor, nota, número de fotos, estado (los cinco de arriba), producto creado, lo que falta o el motivo, y fechas. Con RLS, como todas | Para filtrar lo pendiente, lo incompleto y lo perdido, y para el aviso. Supabase registra los archivos, no las capturas. La regla de no procesar dos veces vive aquí. | |
 | 8 | Subida | **Primero las fotos, después la subida.** Elegir una foto no sube nada. «Guardar captura» crea la fila, sube las fotos directo al bucket y pasa la captura a `pending`. Si algo falla, un solo mensaje, las fotos siguen en el formulario y «Reintentar» vuelve a subir | Sin subidas a medias mientras se hacen las fotos. Directo al bucket porque una foto de móvil pesa 3-6 MB y una Server Action admite 1 MB. La fila va primero para que una subida que falla se vea (Incompleta) en vez de perderse. | |
 | 9 | Conservación | **Abierta: se habla más adelante.** Punto de partida: 1 año para las fotos de capturas procesadas o descartadas; la fila se queda como registro | Borrar en Storage se hace con su API (borrar la fila de `storage.objects` no borra el archivo). | |
-| 10 | Aviso y lista | En Productos, un **aviso** con lo pendiente («3 capturas pendientes · 1 incompleta · Ver») que lleva a **`/products/capturas`**: la lista de la tabla, filtrable por estado, con el enlace al producto de las procesadas | El 7 es dónde se guarda el estado; el 10 es la pantalla que lo muestra. Sin pendientes, no hay aviso. | |
+| 10 | Aviso y lista | En Productos, un **aviso** con lo pendiente («3 capturas pendientes · 1 incompleta · Ver») que lleva a **`/products/captures`**: la lista de la tabla, filtrable por estado, con el enlace al producto de las procesadas | El 7 es dónde se guarda el estado; el 10 es la pantalla que lo muestra. Sin pendientes, no hay aviso. | |
 | 11 | Peso de las fotos | **Reducir en el navegador antes de subir, sin librerías:** el lado largo a 2048 px como máximo y JPEG de calidad 0,8. Si la foto no se puede leer (HEIC fuera de Safari) o no sale más pequeña, sube la original. Detalle en «Reducir las fotos». **Pendiente:** validar Squoosh a fondo antes de cerrarla | Menos espacio en el bucket y menos datos con mala cobertura. Las fotos del 06/12 llegaron a 1600 px y todas las etiquetas se leían. | |
 | 12 | No solo comida | La captura es del núcleo (productos), no del módulo de alimentos. Ingrediente y nutrición solo si es comida; para lo demás, marca, nombre, tamaño, código de barras y precio | El proyecto investiga también herramientas y, en el futuro, compras. | |
 
@@ -172,6 +172,16 @@ Por cada captura:
 Con eso se decide si el MVP se queda con el canvas o pasa a Squoosh.
 
 Fuentes: [caniuse: WebP en `toDataURL`](https://caniuse.com/mdn-api_htmlcanvaselement_todataurl_type_parameter_webp), [WebKit bug 226950](https://bugs.webkit.org/show_bug.cgi?id=226950) (Safari no exporta WebP desde un canvas), [Mozilla bug 1821907](https://bugzilla.mozilla.org/show_bug.cgi?id=1821907) (AVIF en `toBlob`), [`toBlob` devuelve PNG sin avisar](https://dev.to/dailytechid/canvastoblob-can-silently-hand-you-back-a-png-when-it-cant-encode-what-you-asked-for-4blo), [WebKit bug 303803](https://bugs.webkit.org/show_bug.cgi?id=303803) (Safari y `image/heic` en `accept`), [HEIC solo se lee en Safari](https://dev.to/forze-dev/why-heic-breaks-websites-and-how-i-built-a-browser-only-converter-to-fix-it-gp0), [caniuse: `imageOrientation: from-image`](https://caniuse.com/mdn-api_createimagebitmap_options_imageorientation_parameter_from-image), [WebKit bug 237895](https://bugs.webkit.org/show_bug.cgi?id=237895) (orientación en Safari), [Snyk: browser-image-compression](https://security.snyk.io/package/npm/browser-image-compression), [compressorjs](https://github.com/fengyuanchen/compressorjs), [Squoosh](https://github.com/GoogleChromeLabs/squoosh), [@squoosh/lib, sin mantenimiento](https://npmjs.com/package/@squoosh/lib), [jSquash](https://github.com/jamsinclair/jSquash), [Mozilla: mozjpeg](https://hacks.mozilla.org/2014/08/using-mozjpeg-to-create-efficient-jpegs/). Las versiones y fechas de jSquash salen del registro de npm y de la API de GitHub (06/12/2026). Las fuentes de terceros (blogs, Snyk) se tomaron como orientación; lo que importa se comprueba en el móvil.
+
+## Construido (06/12/2026)
+
+- **Página** `/products/capture` (`src/core/products/capture-form.tsx`): los tres huecos, la reducción en el navegador (`capture-photo.ts`), los campos opcionales y el guardado. «Guardar captura» crea la captura (`startCapture`), sube las fotos directo al bucket y la cierra (`finishCapture`), que cuenta las fotos que hay en el bucket, no las que dice el navegador. Sin foto, el botón espera y dice «Falta una foto».
+- **Lista** `/products/captures`, filtrable por estado, con «Borrar» (fotos y fila) en las no procesadas.
+- **En Productos**, el botón «Capturar con fotos» y el aviso de lo pendiente.
+- **Local:** Storage arranca con `pnpm supabase:start`.
+- **Pruebas:** unitarias de la reducción, los estados y el aviso; la e2e `captures.spec.ts` recorre el flujo entero, con una foto del tamaño de una de móvil generada en el navegador.
+
+**Falta:** la skill `/capturas` (mientras, «lee los productos nuevos»), las miniaturas en la lista, la conservación (9), validar Squoosh (11) y probar en el móvil de verdad que las fotos salen derechas y sin la ubicación GPS. Que una captura procesada no se borre lo impide hoy la app; si debe protegerlo la base, va en una migración.
 
 ## MVP y qué queda fuera
 

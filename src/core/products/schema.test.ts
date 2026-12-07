@@ -1,6 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { priceSchema, productInUse } from "./schema.ts";
+import { captureSchema, priceSchema, productInUse } from "./schema.ts";
+
+test("a capture's fields are optional: blanks are null, long text is refused", () => {
+  assert.deepEqual(
+    captureSchema.parse({ name: " ", supplier: "", notes: "" }),
+    {
+      name: null,
+      supplier: null,
+      notes: null,
+    },
+  );
+  assert.equal(
+    captureSchema.safeParse({ name: "x".repeat(121), supplier: "", notes: "" })
+      .success,
+    false,
+  );
+});
 
 const price = {
   price: "125.50",
