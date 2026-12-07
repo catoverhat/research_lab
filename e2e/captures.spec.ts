@@ -50,16 +50,25 @@ test("a capture: photos reduced in the browser, saved, listed, then deleted with
   await expect(save, "nothing to save without a photo").toBeDisabled();
   await expect(save).toHaveAccessibleDescription("Falta una foto");
 
+  // Two ways in per slot: Chrome on Android 14+ offers no camera for a plain image input.
+  await expect(
+    page.getByLabel("Cámara, foto 1"),
+    "the camera button opens the rear camera",
+  ).toHaveAttribute("capture", "environment");
+  await expect(page.getByLabel("Galería, foto 1")).not.toHaveAttribute(
+    "capture",
+  );
+
   // Choosing a photo uploads nothing: it is reduced and shown with its weight.
   const photo = await phonePhoto(page);
-  await page.getByLabel("Añadir foto 1").setInputFiles(photo);
+  await page.getByLabel("Galería, foto 1").setInputFiles(photo);
   const weight = page.getByText(/^[\d,.]+ (KB|MB)$/);
   await expect(weight, "reduced, with its weight").toBeVisible();
   await expect(page.getByText(/Sin reducir/)).toHaveCount(0);
   await expect(page.getByText(/^Se subirán/)).toBeVisible();
   await page.getByRole("button", { name: "Quitar foto 1" }).click();
-  await expect(page.getByLabel("Añadir foto 1")).toBeAttached();
-  await page.getByLabel("Añadir foto 1").setInputFiles(photo);
+  await expect(page.getByLabel("Cámara, foto 1")).toBeAttached();
+  await page.getByLabel("Cámara, foto 1").setInputFiles(photo);
   await expect(page.getByLabel("Cambiar foto 1")).toBeAttached();
   await page.locator('input[name="name"]').fill("Captura smoke");
   await page.locator('input[name="notes"]').fill("Prueba de la e2e");

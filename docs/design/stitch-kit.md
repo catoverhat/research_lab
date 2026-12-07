@@ -421,6 +421,7 @@ El diseño y sus decisiones están en [product-capture.md](../product-capture.md
 - El botón «Capturar» de la pantalla Capturas se llamará «Capturar con fotos», como en Productos.
 
 **Aplicado (06/12/2026):** `/products/capture`, `/products/captures`, y en Productos el aviso y el botón. Además de lo de arriba, distinto a propósito:
+- Cada hueco vacío tiene dos botones, «Cámara» y «Galería», en vez de «Añadir foto» (decidido por el usuario el 06/12/2026): desde Android 14, Chrome abre la galería sin ofrecer la cámara, y así la persona elige siempre. El porqué, en la decisión 3 de [product-capture.md](../product-capture.md).
 - El filtro por estado es un selector con el recuento en cada opción, como el «Último precio» de Productos, no una fila de botones.
 - La lista no muestra miniaturas: el bucket es privado y harían falta URL firmadas. Muestra «1 foto» o «3 fotos».
 - Tras un error no hay un «Reintentar» aparte: se vuelve a pulsar «Guardar captura», que reintenta la misma captura (no crea otra).

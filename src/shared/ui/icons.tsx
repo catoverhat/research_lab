@@ -10,6 +10,7 @@ import {
   ExternalLink,
   FlaskConical,
   FolderOpen,
+  Images,
   Lock,
   LogOut,
   Menu,
@@ -54,5 +55,7 @@ export const ExternalLinkIcon = icon(ExternalLink);
 export const SearchIcon = icon(Search);
 /** Empties a field (the same mark as CloseIcon, another meaning). */
 export const ClearIcon = icon(X);
-/** Adds a photo (camera or gallery). */
+/** Takes a photo with the camera. */
 export const CameraIcon = icon(Camera);
+/** Picks a photo from the gallery. */
+export const GalleryIcon = icon(Images);

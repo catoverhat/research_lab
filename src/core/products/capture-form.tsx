@@ -4,7 +4,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { finishCapture, startCapture } from "@/core/products/capture-actions";
 import {
   CAPTURE_BUCKET,
@@ -18,7 +18,7 @@ import { fileSize } from "@/shared/format";
 import { createClient } from "@/shared/supabase/browser";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { ActionForm, Field, Input, SubmitButton } from "@/shared/ui/form";
-import { CameraIcon, DeleteIcon } from "@/shared/ui/icons";
+import { CameraIcon, DeleteIcon, GalleryIcon } from "@/shared/ui/icons";
 
 type Slot =
   | { state: "empty" }
@@ -266,6 +266,42 @@ export function CaptureForm({
   );
 }
 
+const pickButton =
+  "flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-1 text-sm font-semibold text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+
+/** What opens a photo: a label holding its hidden file input. With `camera`, the phone opens its rear camera. */
+function PhotoPicker({
+  camera,
+  label,
+  className,
+  onChoose,
+  children,
+}: Readonly<{
+  camera?: boolean;
+  label: string;
+  className: string;
+  onChoose: (file: File | undefined) => void;
+  children: ReactNode;
+}>) {
+  return (
+    <label className={className}>
+      {children}
+      <input
+        type="file"
+        accept="image/*"
+        capture={camera ? "environment" : undefined}
+        className="sr-only"
+        aria-label={label}
+        onChange={(event) => {
+          onChoose(event.currentTarget.files?.[0]);
+          // The same file chosen again still counts as a change.
+          event.currentTarget.value = "";
+        }}
+      />
+    </label>
+  );
+}
+
 function PhotoSlot({
   index,
   slot,
@@ -282,9 +318,40 @@ function PhotoSlot({
     <div className="min-w-0 space-y-1">
       <p className="text-sm font-semibold">Foto {index + 1}</p>
       <div className="relative aspect-square">
-        <label className="flex size-full cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md border border-dashed border-outline bg-surface-container-low p-1 text-center text-sm font-semibold text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-disabled:cursor-wait">
-          {slot.state === "ready" && (
-            <>
+        {/* Two buttons, not one input: since Android 14, Chrome opens the gallery for `accept="image/*"` and offers no camera (docs/product-capture.md, decision 3). */}
+        {slot.state === "empty" && (
+          <div className="flex size-full flex-col gap-1 rounded-md border border-dashed border-outline bg-surface-container-low p-1">
+            <PhotoPicker
+              camera
+              label={`Cámara, ${name}`}
+              className={pickButton}
+              onChoose={onChoose}
+            >
+              <CameraIcon />
+              Cámara
+            </PhotoPicker>
+            <PhotoPicker
+              label={`Galería, ${name}`}
+              className={pickButton}
+              onChoose={onChoose}
+            >
+              <GalleryIcon />
+              Galería
+            </PhotoPicker>
+          </div>
+        )}
+        {slot.state === "preparing" && (
+          <p className="flex size-full items-center justify-center rounded-md border border-dashed border-outline bg-surface-container-low text-sm text-on-surface-variant">
+            Preparando…
+          </p>
+        )}
+        {slot.state === "ready" && (
+          <>
+            <PhotoPicker
+              label={`Cambiar ${name}`}
+              className="relative flex size-full cursor-pointer overflow-hidden rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+              onChoose={onChoose}
+            >
               <Image
                 src={slot.url}
                 alt=""
@@ -294,45 +361,21 @@ function PhotoSlot({
                 className="object-cover"
               />
               {/* Says what a tap does; the input's name («Cambiar foto 1») contains it. */}
-              <span className="absolute bottom-1 left-1 rounded-sm bg-surface-container-lowest px-1.5 py-0.5 text-xs">
+              <span className="absolute bottom-1 left-1 rounded-sm bg-surface-container-lowest px-1.5 py-0.5 text-xs font-semibold text-primary">
                 Cambiar
               </span>
-            </>
-          )}
-          {slot.state === "preparing" && (
-            <span className="text-on-surface-variant">Preparando…</span>
-          )}
-          {slot.state === "empty" && (
-            <>
-              <CameraIcon />
-              Añadir foto
-            </>
-          )}
-          {/* Without `capture`, the phone offers the camera or the gallery: photos taken earlier can go too. */}
-          <input
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            disabled={slot.state === "preparing"}
-            aria-label={`${slot.state === "ready" ? "Cambiar" : "Añadir"} ${name}`}
-            onChange={(event) => {
-              onChoose(event.currentTarget.files?.[0]);
-              // The same file chosen again still counts as a change.
-              event.currentTarget.value = "";
-            }}
-          />
-        </label>
-        {/* Not DeleteButton: nothing is deleted, the photo only leaves this form (it was never uploaded). */}
-        {slot.state === "ready" && (
-          <Button
-            type="button"
-            variant="danger"
-            onClick={onRemove}
-            aria-label={`Quitar ${name}`}
-            className="absolute top-1 right-1 size-11 p-0"
-          >
-            <DeleteIcon />
-          </Button>
+            </PhotoPicker>
+            {/* Not DeleteButton: nothing is deleted, the photo only leaves this form (it was never uploaded). */}
+            <Button
+              type="button"
+              variant="danger"
+              onClick={onRemove}
+              aria-label={`Quitar ${name}`}
+              className="absolute top-1 right-1 size-11 p-0"
+            >
+              <DeleteIcon />
+            </Button>
+          </>
         )}
       </div>
       {slot.state === "ready" && (
