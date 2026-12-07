@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import { Badge } from "@/shared/ui/badge";
 import { GroupedBars } from "@/shared/charts/grouped-bars";
 import { maxSeries } from "@/shared/charts/palette";

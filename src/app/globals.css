@@ -25,6 +25,8 @@
   --color-warning: light-dark(#9b4500, #ffb68e);
   --color-warning-container: light-dark(#ffdbca, #763300);
   --color-on-warning-container: light-dark(#331200, #ffdbca);
+  /* The veil behind a modal dialog: it darkens the page in both modes. */
+  --color-scrim: light-dark(#0b1c30, #000000);
   /* Chart series (Okabe-Ito), the same in both modes: validated on both surfaces. */
   --color-series-1: #0072b2;
   --color-series-2: #d55e00;

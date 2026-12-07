@@ -86,7 +86,7 @@ export async function addIngredient(
   const { error } = await supabase
     .from("formulation_ingredients")
     .insert({ ...data, formulation_id: formulationId });
-  if (error) return dbError(error);
+  if (error) return dbError(error, "Ese producto ya está en la receta.");
   refresh();
   return { ok: true };
 }

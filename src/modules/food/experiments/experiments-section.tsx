@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import { Badge } from "@/shared/ui/badge";
 import { date, label, num } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
@@ -39,6 +39,7 @@ export async function ExperimentsSection({
       .order("id"),
   ]);
   const runs = must(experiments);
+  const recipes = must(formulations);
 
   return (
     <section id="experimentos" className="card scroll-mt-4">
@@ -51,7 +52,11 @@ export async function ExperimentsSection({
         )}
       </div>
       {runs.length === 0 ? (
-        <p className="muted">Aún no hay experimentos.</p>
+        <p className="muted">
+          {recipes.length === 0
+            ? "Aún no hay experimentos."
+            : "Aún no hay experimentos. Crea el primero con «Nuevo experimento»."}
+        </p>
       ) : (
         <Table
           head={
@@ -92,21 +97,28 @@ export async function ExperimentsSection({
           ))}
         </Table>
       )}
-      <details>
-        <summary>Nuevo experimento</summary>
-        <ActionForm
-          action={createExperiment.bind(null, projectId)}
-          className="form-grid pt-3"
-        >
-          <ExperimentFields
-            formulations={must(formulations)}
-            hypotheses={must(hypotheses)}
-          />
-          <div>
-            <SubmitButton>Crear experimento</SubmitButton>
-          </div>
-        </ActionForm>
-      </details>
+      {recipes.length === 0 ? (
+        <p className="muted">
+          Crea antes una receta. <a href="#recetas">Ir a Recetas</a>
+        </p>
+      ) : (
+        <details>
+          <summary>Nuevo experimento</summary>
+          <ActionForm
+            action={createExperiment.bind(null, projectId)}
+            warnUnsaved
+            className="form-grid pt-3"
+          >
+            <ExperimentFields
+              formulations={recipes}
+              hypotheses={must(hypotheses)}
+            />
+            <div>
+              <SubmitButton>Crear experimento</SubmitButton>
+            </div>
+          </ActionForm>
+        </details>
+      )}
     </section>
   );
 }

@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import { notFound } from "next/navigation";
 import { Constants } from "@/shared/database/database.types";
 import { evidenceLevel } from "@/core/findings/schema";
 import { date, label, text, today } from "@/shared/format";
+import { isId } from "@/shared/ids";
 import { requireUser } from "@/shared/supabase/server";
 import { Badge } from "@/shared/ui/badge";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
@@ -41,6 +42,7 @@ type Props = { params: Promise<{ projectId: string; evaluationId: string }> };
 export async function generateMetadata({ params }: Props) {
   const { projectId, evaluationId } = await params;
   const supabase = await requireUser();
+  if (!isId(projectId) || !isId(evaluationId)) return { title: "Evaluación" };
   const { data } = await supabase
     .from("tool_evaluations")
     .select("revision, evaluated_on, tools(name)")
@@ -67,6 +69,7 @@ const criteriaCount = Constants.public.Enums.tool_criterion.length;
 export default async function EvaluationPage({ params }: Props) {
   const { projectId, evaluationId } = await params;
   const supabase = await requireUser();
+  if (!isId(projectId) || !isId(evaluationId)) notFound();
   const r = await loadEvaluation(supabase, projectId, evaluationId);
   if (!r) notFound();
 
@@ -255,6 +258,7 @@ export default async function EvaluationPage({ params }: Props) {
           {completed && (
             <ActionForm
               action={updateDecision.bind(null, e.id)}
+              warnUnsaved
               className="flex flex-wrap items-end gap-4"
             >
               <Field label="Decisión" name="decision">

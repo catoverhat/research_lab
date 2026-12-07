@@ -1,4 +1,5 @@
 import {
+  confirmDelete,
   dark,
   EMAIL,
   expect,
@@ -25,7 +26,6 @@ test("the project page lists recipes and experiments", async ({ page }) => {
 // the end, in `finally`, guarded by what was actually created.
 test("a recipe version, an experiment and its report, then the comparator", async ({
   page,
-  dialogs,
 }) => {
   test.setTimeout(180_000);
   const body = page.locator("body");
@@ -129,11 +129,16 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
     await fill(page.locator("section:first-of-type > form"), { quantity: "3" });
     await button(/^Añadir ingrediente/).click();
     await expect(firstRows).toHaveCount(frozenIngredients + 1);
-    await firstRows
-      .last()
-      .getByRole("button", { name: /^(Borrar|Quitar)/ })
-      .click();
+    await confirmDelete(
+      page,
+      firstRows.last().getByRole("button", { name: /^(Borrar|Quitar)/ }),
+      /^¿Quitar .+ de la receta\?$/,
+    );
     await expect(firstRows).toHaveCount(frozenIngredients);
+    // The row left with its button: the keyboard goes to the heading of its section.
+    await expect(
+      page.getByRole("heading", { name: "Ingredientes" }),
+    ).toBeFocused();
 
     // a serving size without unit is rejected
     await openDetails(page, "Editar receta");
@@ -438,7 +443,11 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
       const conclusion = page.locator("li", { hasText: statement });
       if (await conclusion.count()) {
         await post(page, () =>
-          conclusion.locator("button[type=submit]").first().click(),
+          confirmDelete(
+            page,
+            conclusion.getByRole("button", { name: /^Borrar/ }),
+            /^¿Borrar esta conclusión\?$/,
+          ),
         );
         await expect(body).not.toContainText(statement);
       }
@@ -447,36 +456,35 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
       await go(page, referenceUrl);
       const scores = page.locator("tr", { hasText: "e2e-ana" });
       if (await scores.count()) {
-        await post(page, () => scores.locator("button").first().click());
+        await post(page, () =>
+          confirmDelete(
+            page,
+            scores.getByRole("button", { name: /^Borrar/ }),
+            /^¿Borrar todas las notas de .+ en este experimento\?$/,
+          ),
+        );
         await expect(body).not.toContainText("e2e-ana");
       }
     }
     if (experimentUrl) {
       await go(page, experimentUrl);
       await openDetails(page, "Editar datos del experimento");
-      await button("Borrar experimento").click();
+      await confirmDelete(
+        page,
+        button("Borrar experimento"),
+        /^¿Borrar este experimento\?/,
+      );
       await expect(page).not.toHaveURL(experimentUrl);
     }
     if (newVersionUrl) {
       await go(page, newVersionUrl);
       await openDetails(page, "Editar receta");
-      await button("Borrar versión").click();
+      await confirmDelete(
+        page,
+        button("Borrar versión"),
+        /^¿Borrar esta versión de la receta\?/,
+      );
       await expect(page).toHaveURL(projectUrl);
     }
   }
-
-  for (const [what, question] of [
-    ["an ingredient", /^¿Quitar .+ de la receta\?$/],
-    ["a recipe version", /^¿Borrar esta versión de la receta\?/],
-    ["an experiment", /^¿Borrar este experimento\?/],
-    [
-      "an evaluator's scores",
-      /^¿Borrar todas las notas de .+ en este experimento\?$/,
-    ],
-    ["a conclusion", /^¿Borrar esta conclusión\?$/],
-  ] as const)
-    expect(
-      dialogs.some((m) => question.test(m)),
-      `deleting ${what} asks first`,
-    ).toBe(true);
 });

@@ -131,3 +131,27 @@ test("database errors map to form messages", () => {
     /consigo mismo/,
   );
 });
+
+test("a duplicate says what the caller knows, and an unknown error says what to do", (t) => {
+  assert.equal(
+    dbError({ code: "23505", message: "duplicate key" }).error,
+    "Ya existe un registro con esos datos.",
+  );
+  assert.equal(
+    dbError(
+      { code: "23505", message: "duplicate key" },
+      "Ese producto ya está en la receta.",
+    ).error,
+    "Ese producto ya está en la receta.",
+  );
+  // Only the code reaches the log: a Postgres message can carry values of the row.
+  const log = t.mock.method(console, "error", () => {});
+  const { error } = dbError({ code: "XX000", message: "secret value" });
+  assert.equal(
+    error,
+    "No se pudo guardar. Reintenta; si sigue igual, recarga la página.",
+  );
+  assert.deepEqual(log.mock.calls[0]?.arguments, ["dbError:", "XX000"]);
+  assert.match(dbError({ code: "42501", message: "rls" }).error!, /permiso/);
+  assert.match(dbError({ code: "22P02", message: "uuid" }).error!, /formato/);
+});

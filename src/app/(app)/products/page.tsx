@@ -1,3 +1,4 @@
+import { ArrivalDetails } from "@/shared/ui/arrival-details";
 import { buttonVariants } from "@/shared/ui/button";
 import { cn } from "@/shared/ui/cn";
 import { createProduct } from "@/core/products/actions";
@@ -12,9 +13,15 @@ import {
 import { ProductFields } from "@/core/products/product-fields";
 import { dash, date, money, text, today, unitLabel } from "@/shared/format";
 import { requireUser } from "@/shared/supabase/server";
+import {
+  PendingLinkReporter,
+  PendingList,
+  PendingScope,
+  PendingStatus,
+} from "@/shared/ui/pending-results";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 
 export const metadata = { title: "Productos" };
 
@@ -80,93 +87,109 @@ export default async function ProductsPage({
         </p>
       )}
 
-      <FilterForm filtro={filtro} orden={orden} found={found} counts={counts} />
+      <PendingScope>
+        <FilterForm
+          filtro={filtro}
+          orden={orden}
+          found={found}
+          counts={counts}
+        />
 
-      <p className="muted">
-        {/* Always in the page, so a screen reader announces each new result as the list updates. */}
-        <span role="status">{status}</span>
-        {filtered && products.length > 0 && (
-          <>
-            {" · "}
-            <Link href="/products">Limpiar</Link>
-          </>
-        )}
-      </p>
-      {shown.length > 0 && (
-        <Table
-          head={
+        <p className="muted">
+          {/* Always in the page, so a screen reader announces each new result as the list updates. */}
+          <PendingStatus>{status}</PendingStatus>
+          {filtered && products.length > 0 && (
             <>
-              <th>Producto</th>
-              <th>Ingrediente</th>
-              <th>Último precio</th>
-              <th>Coste por unidad</th>
-              <th>
-                <span className="sr-only">Acciones</span>
-              </th>
+              {" · "}
+              <Link href="/products">
+                Limpiar
+                <PendingLinkReporter />
+              </Link>
             </>
-          }
-        >
-          {shown.map((p) => (
-            <Row key={p.id}>
-              <RowTitle>
-                <Link href={`/products/${p.id}`}>{p.label}</Link>
-              </RowTitle>
-              <Cell label="Ingrediente">{text(p.ingredient)}</Cell>
-              <Cell label="Último precio" className="tabular-nums">
-                {p.price ? (
-                  <>
-                    {money(p.price.price, p.price.currency ?? undefined)}
-                    <span className="block text-xs text-on-surface-variant">
-                      <span className={cn(p.old && "text-warning")}>
-                        {date(p.price.observed_on)}
-                        {p.old && " (+30 días)"}
-                      </span>
-                      {p.price.supplier && ` · ${p.price.supplier}`}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-warning">Sin precio</span>
-                )}
-              </Cell>
-              <Cell
-                label="Coste por unidad"
-                className="tabular-nums sm:whitespace-nowrap"
-              >
-                {p.price
-                  ? `${money(p.price.unit_cost, p.price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}`
-                  : dash}
-              </Cell>
-              <Cell>
-                {/* Straight to the price form: a price is often taken in the shop, on a phone. */}
-                <Link
-                  href={`/products/${p.id}#anadir-precio`}
-                  className={cn(
-                    buttonVariants({
-                      variant: p.price ? "secondary" : "primary",
-                    }),
-                    "w-full sm:w-auto",
-                  )}
-                >
-                  Añadir precio<span className="sr-only"> a {p.label}</span>
-                </Link>
-              </Cell>
-            </Row>
-          ))}
-        </Table>
-      )}
-      <details id="nuevo-producto" className="card" open={params.nuevo === "1"}>
+          )}
+        </p>
+        <PendingList>
+          {shown.length > 0 && (
+            <Table
+              head={
+                <>
+                  <th>Producto</th>
+                  <th>Ingrediente</th>
+                  <th>Último precio</th>
+                  <th>Coste por unidad</th>
+                  <th>
+                    <span className="sr-only">Acciones</span>
+                  </th>
+                </>
+              }
+            >
+              {shown.map((p) => (
+                <Row key={p.id}>
+                  <RowTitle>
+                    <Link href={`/products/${p.id}`}>{p.label}</Link>
+                  </RowTitle>
+                  <Cell label="Ingrediente">{text(p.ingredient)}</Cell>
+                  <Cell label="Último precio" className="tabular-nums">
+                    {p.price ? (
+                      <>
+                        {money(p.price.price, p.price.currency ?? undefined)}
+                        <span className="block text-xs text-on-surface-variant">
+                          <span className={cn(p.old && "text-warning")}>
+                            {date(p.price.observed_on)}
+                            {p.old && " (+30 días)"}
+                          </span>
+                          {p.price.supplier && ` · ${p.price.supplier}`}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-warning">Sin precio</span>
+                    )}
+                  </Cell>
+                  <Cell
+                    label="Coste por unidad"
+                    className="tabular-nums sm:whitespace-nowrap"
+                  >
+                    {p.price
+                      ? `${money(p.price.unit_cost, p.price.currency ?? undefined, 4)} / ${unitLabel(p.unit)}`
+                      : dash}
+                  </Cell>
+                  <Cell>
+                    {/* Straight to the price form: a price is often taken in the shop, on a phone. */}
+                    <Link
+                      href={`/products/${p.id}#anadir-precio`}
+                      className={cn(
+                        buttonVariants({
+                          variant: p.price ? "secondary" : "primary",
+                        }),
+                        "w-full sm:w-auto",
+                      )}
+                    >
+                      Añadir precio<span className="sr-only"> a {p.label}</span>
+                    </Link>
+                  </Cell>
+                </Row>
+              ))}
+            </Table>
+          )}
+        </PendingList>
+      </PendingScope>
+      <ArrivalDetails
+        id="nuevo-producto"
+        className="card"
+        open={params.nuevo === "1"}
+      >
         <summary>Nuevo producto</summary>
         <p className="muted">
           Una presentación concreta: 5 oz y 16 oz de la misma marca son dos
           productos.
         </p>
-        <ActionForm action={createProduct} className="form-grid">
+        <ActionForm action={createProduct} className="form-grid" warnUnsaved>
           <ProductFields ingredientNames={ingredientNames} />
           <div>
             <SubmitButton>Crear producto</SubmitButton>
           </div>
         </ActionForm>
-      </details>
+      </ArrivalDetails>
     </>
   );
 }

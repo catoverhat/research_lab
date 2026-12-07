@@ -13,6 +13,7 @@ import {
   PersonIcon,
 } from "./icons";
 import { NavLink } from "./nav-link";
+import { SignOutForm } from "./sign-out-form";
 import { toggleTheme } from "./theme-toggle";
 
 /**
@@ -88,11 +89,11 @@ export function MobileMenu({ signOut }: { signOut: () => Promise<void> }) {
           <button type="button" className="menu-item" onClick={toggleTheme}>
             Modo claro / oscuro <ContrastIcon />
           </button>
-          <form action={signOut}>
+          <SignOutForm action={signOut}>
             <button type="submit" className="menu-item">
               Salir <LogoutIcon />
             </button>
-          </form>
+          </SignOutForm>
         </div>
       )}
     </div>

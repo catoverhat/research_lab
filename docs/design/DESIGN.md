@@ -45,6 +45,7 @@ colors:
   inverse-surface: "#213145"
   inverse-on-surface: "#EAF1FF"
   inverse-primary: "#B8C4FF"
+  scrim: "#0B1C30"
   series-1: "#0072B2"
   series-2: "#D55E00"
   series-3: "#009E73"
@@ -69,6 +70,7 @@ colors:
   dark-on-success: "#003916"
   dark-success-container: "#005323"
   dark-on-success-container: "#95F8A7"
+  dark-scrim: "#000000"
   dark-warning: "#FFB68E"
   dark-on-warning: "#532200"
   dark-warning-container: "#763300"
@@ -222,7 +224,7 @@ En escritorio, contenido centrado con ancho máximo de `1200px` y márgenes de `
 
 ## Elevation & Depth
 
-Jerarquía por capas tonales y bordes finos (`outline-variant`), sin sombras pesadas ni desenfoques. Las tarjetas usan `surface-container-lowest` sobre `surface`; las cabeceras de tabla y los avisos, `surface-container-low`. Al imprimir, fondos blancos y bordes grises de `1px`.
+Jerarquía por capas tonales y bordes finos (`outline-variant`), sin sombras pesadas ni desenfoques. Las tarjetas usan `surface-container-lowest` sobre `surface`; las cabeceras de tabla y los avisos, `surface-container-low`. `scrim` es el velo de un diálogo modal: se aplica al `50%` y oscurece la página en los dos temas (azul noche en claro, negro en oscuro), porque `on-surface` se aclara en oscuro y no sirve para esto. Al imprimir, fondos blancos y bordes grises de `1px`.
 
 ## Shapes
 

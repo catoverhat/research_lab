@@ -100,6 +100,40 @@ export async function post(page: Page, fn: () => Promise<unknown>) {
   ]);
 }
 
+// Holds the navigation requests (RSC, not prefetches) until the returned `release()` is called:
+// a slow network, to see what the page shows while it waits.
+export async function holdNavigation(page: Page) {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*", async (route) => {
+    const h = route.request().headers();
+    if (h.rsc && !h["next-router-prefetch"]) await gate;
+    await route.continue();
+  });
+  return release;
+}
+
+// Waits for the transitions in progress to end, so a capture and its contrast check see the final look.
+export const transitionsEnded = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished)),
+  );
+
+// Deletes through its alert dialog: opens it from `trigger`, checks that its title is the question
+// and presses the delete button inside it (the one that is not «Cancelar»).
+export async function confirmDelete(
+  page: Page,
+  trigger: Locator,
+  question: string | RegExp,
+) {
+  await trigger.click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog, "deleting asks first").toHaveAccessibleName(question);
+  await dialog.getByRole("button", { name: /^(Borrar|Quitar)/ }).click();
+}
+
 // Fills the fields found by name inside `scope`: a select picks its option, a radio group its value.
 export async function fill(scope: Locator, values: Record<string, string>) {
   for (const [name, value] of Object.entries(values)) {

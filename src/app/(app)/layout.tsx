@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import { cn } from "@/shared/ui/cn";
 import { buttonVariants } from "@/shared/ui/button";
 import type { ReactNode } from "react";
@@ -6,13 +6,15 @@ import { signOut } from "@/core/auth/actions";
 import { FlaskIcon } from "@/shared/ui/icons";
 import { MobileMenu } from "@/shared/ui/mobile-menu";
 import { NavLink } from "@/shared/ui/nav-link";
+import { SignOutForm } from "@/shared/ui/sign-out-form";
+import { UnsavedChangesProvider } from "@/shared/ui/unsaved-changes";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
 // Navigation only: each page checks the session itself (layouts don't re-run on navigation).
 // From 640px the sections are in the bar; on a phone they open from the menu button.
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <>
+    <UnsavedChangesProvider>
       <a
         href="#main"
         className={cn(
@@ -48,11 +50,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
             <div className="hidden items-center gap-1 sm:flex">
               <NavLink href="/account">Cuenta</NavLink>
-              <form action={signOut}>
+              <SignOutForm action={signOut}>
                 <button type="submit" className="nav-link cursor-pointer">
                   Salir
                 </button>
-              </form>
+              </SignOutForm>
             </div>
             <MobileMenu signOut={signOut} />
           </div>
@@ -66,6 +68,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
-    </>
+    </UnsavedChangesProvider>
   );
 }

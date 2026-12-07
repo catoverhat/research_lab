@@ -37,7 +37,7 @@ export async function loadProduct(supabase: Client, productId: string) {
     supabase
       .from("products")
       .select(
-        "*, ingredients(name), product_prices(count), formulation_ingredients(count)",
+        "*, ingredients(name), product_prices(count), formulation_ingredients(formulations(id, code, version, project_id, experiments(status)))",
       )
       .eq("id", productId)
       .maybeSingle(),
@@ -72,6 +72,12 @@ export async function loadProduct(supabase: Client, productId: string) {
     }),
     ingredientNames: must(ingredients).map((i) => i.name),
     supplierNames: must(suppliers).map((s) => s.name),
+    // The recipes that use it (the reason it cannot be deleted), with their experiments' statuses.
+    recipes: p.formulation_ingredients
+      .flatMap((r) => (r.formulations ? [r.formulations] : []))
+      .sort(
+        (a, b) => a.code.localeCompare(b.code, "es") || a.version - b.version,
+      ),
   };
 }
 

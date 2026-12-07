@@ -1,0 +1,90 @@
+import { expect, go, shot, test } from "./fixtures";
+
+const NOT_FOUND = "Esto no existe o ya no está";
+
+// The browser logs each expected 404.
+test("a missing project says so in Spanish and offers a way out", async ({
+  page,
+}) => {
+  const response = await page.goto(
+    "/projects/00000000-0000-0000-0000-000000000000",
+    { waitUntil: "networkidle" },
+  );
+  // With loading.tsx the page streams: the status is 200 and Next adds noindex.
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(NOT_FOUND);
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+    "content",
+    "noindex",
+  );
+  await expect(
+    page.getByRole("link", { name: "Ir a Proyectos" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Ir a Productos" }),
+  ).toBeVisible();
+  await shot(page, "states-not-found-in-app");
+});
+
+// A malformed id is a page that does not exist, not a server error.
+for (const path of [
+  "/products/nope",
+  "/projects/nope",
+  "/projects/nope/compare",
+  "/projects/00000000-0000-0000-0000-000000000000/experiments/nope",
+  "/projects/00000000-0000-0000-0000-000000000000/evaluations/nope",
+  "/projects/00000000-0000-0000-0000-000000000000/formulations/nope",
+]) {
+  test(`a malformed id in ${path} says the page does not exist`, async ({
+    page,
+  }) => {
+    await go(page, path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(NOT_FOUND);
+  });
+}
+
+test("an unknown URL says so in Spanish and offers a way out", async ({
+  page,
+  browserErrors,
+}) => {
+  const response = await page.goto("/esto-no-existe", {
+    waitUntil: "networkidle",
+  });
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(NOT_FOUND);
+  await shot(page, "states-not-found-outside");
+  await page.getByRole("link", { name: "Ir a Productos" }).click();
+  await expect(page).toHaveURL("/products");
+  browserErrors.splice(
+    0,
+    browserErrors.length,
+    ...browserErrors.filter((e) => !e.includes("404")),
+  );
+});
+
+test("a slow navigation shows the loading skeleton, then the page", async ({
+  page,
+}) => {
+  await go(page, "/");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  // Hold only the navigation itself, not the prefetch that brings the skeleton.
+  await page.route("**/products*", async (route) => {
+    const h = route.request().headers();
+    if (h.rsc && !h["next-router-prefetch"]) await gate;
+    await route.continue();
+  });
+  await page
+    .getByRole("link", { name: "Productos", exact: true })
+    .first()
+    .click();
+  const status = page.getByRole("status").filter({ hasText: "Cargando…" });
+  await expect(status).toHaveText("Cargando…");
+  await shot(page, "states-loading");
+  release();
+  await expect(page).toHaveURL("/products");
+  await expect(status).toHaveCount(0);
+  await expect(page.locator("tbody tr").first()).toBeVisible();
+});

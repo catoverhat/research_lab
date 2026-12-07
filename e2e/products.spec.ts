@@ -1,14 +1,18 @@
 import {
+  confirmDelete,
   dark,
   expect,
   fill,
   go,
+  holdNavigation,
   openDetails,
   phone,
   post,
   shot,
   test,
+  transitionsEnded,
 } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 test("the list shows imported products with their latest price", async ({
   page,
@@ -89,9 +93,66 @@ test("the field's button or Enter searches; a filter applies when chosen", async
   await expect(filter, "...and the filter").toHaveValue("");
 });
 
+// The dialog fades in: axe would measure the contrast of a half-transparent button.
+const settled = (page: Page) =>
+  page
+    .getByRole("alertdialog")
+    .evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)));
+
+test("the list is dimmed and busy while a filter loads, and the search keeps its focus", async ({
+  page,
+}) => {
+  await go(page, "/products");
+  const list = page.locator('[data-slot="pending-list"]');
+  const box = page.locator('input[name="q"]');
+  await expect(list, "idle: not busy").not.toHaveAttribute("aria-busy");
+  await box.focus();
+  await box.pressSequentially("a");
+  const release = await holdNavigation(page);
+  await page.locator('select[name="orden"]').selectOption({ index: 1 });
+  await expect(list).toHaveAttribute("aria-busy", "true");
+  await expect(
+    page.getByRole("status"),
+    "the count says it is searching",
+  ).toHaveText("Buscando…");
+  await expect(box, "typing in the field is not interrupted").toHaveValue("a");
+  await transitionsEnded(page);
+  await shot(page, "products-pending");
+  release();
+  await expect(list, "the results arrived").not.toHaveAttribute("aria-busy");
+  await expect(page.getByRole("status")).toContainText("productos");
+});
+
+test("the dimmed list keeps its contrast in dark mode", async ({ page }) => {
+  await go(page, "/products");
+  await dark(page, async () => {
+    const list = page.locator('[data-slot="pending-list"]');
+    const release = await holdNavigation(page);
+    await page.locator('select[name="orden"]').selectOption({ index: 1 });
+    await expect(list).toHaveAttribute("aria-busy", "true");
+    await transitionsEnded(page);
+    await shot(page, "products-pending-dark");
+    release();
+    await expect(list).not.toHaveAttribute("aria-busy");
+  });
+});
+
+test("«Limpiar» also says it is searching while the list loads", async ({
+  page,
+}) => {
+  await go(page, "/products?q=cacao");
+  const list = page.locator('[data-slot="pending-list"]');
+  const release = await holdNavigation(page);
+  await page.getByRole("link", { name: "Limpiar" }).click();
+  await expect(list).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByRole("status")).toHaveText("Buscando…");
+  release();
+  await expect(list).not.toHaveAttribute("aria-busy");
+  await expect(page.getByRole("status")).toContainText("productos");
+});
+
 test("a product: create, reject a duplicate, find, price, edit, delete", async ({
   page,
-  dialogs,
 }) => {
   test.setTimeout(90_000);
   const body = page.locator("body");
@@ -111,6 +172,10 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
       page.locator("#nuevo-producto"),
       "«Nuevo producto» at the top opens the form",
     ).toHaveJSProperty("open", true);
+    await expect(
+      page.locator("#nuevo-producto summary"),
+      "the focus arrives at the form",
+    ).toBeFocused();
     await fill(form, {
       brand: "Prueba",
       name: "Azúcar smoke",
@@ -225,42 +290,132 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
     await fill(form, { notes: "Pendiente: smoke" });
     await post(page, () => button(/^Guardar/).click());
     await expect(body).toContainText("Guardado.");
+    // Saved: reloading is not warned about any more.
+    const asked: string[] = [];
+    page.on("dialog", (d) => asked.push(d.type()));
     await page.reload({ waitUntil: "networkidle" });
+    expect(asked, "no warning after saving").not.toContain("beforeunload");
     await expect(page.locator('details [name="notes"]')).toHaveValue(
       "Pendiente: smoke",
     );
 
-    // delete the unused product (and its prices)
+    // delete the unused product (and its prices): the dialog says what else goes
     await openDetails(page, "Editar producto");
     await button("Borrar producto").click();
+    await expect(page.getByRole("alertdialog")).toContainText(
+      "También se borran su historial de precios y su ficha nutricional.",
+    );
+    await settled(page);
+    await shot(page, "delete-product-dialog");
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await phone(page, async () => {
+      await openDetails(page, "Editar producto");
+      await button("Borrar producto").click();
+      await expect(page.getByRole("alertdialog")).toBeVisible();
+      await settled(page);
+      await shot(page, "delete-product-dialog-movil");
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    await openDetails(page, "Editar producto");
+    await confirmDelete(
+      page,
+      button("Borrar producto"),
+      /^¿Borrar este producto\?/,
+    );
     await expect(page).toHaveURL("/products");
     deleted = true;
     await expect(body).not.toContainText("Azúcar smoke");
-    expect(
-      dialogs.some((m) => /^¿Borrar este producto\?/.test(m)),
-      "deleting a product asks first",
-    ).toBe(true);
   } finally {
     if (!deleted) {
       await go(page, "/products?q=azucar+smoke");
       if (await rows.count()) {
         await rows.locator("a").first().click();
         await openDetails(page, "Editar producto");
-        await button("Borrar producto").click();
+        await confirmDelete(page, button("Borrar producto"), /^¿Borrar/);
         await expect(page).toHaveURL("/products");
       }
     }
   }
 });
 
-test("a product used in a recipe cannot be deleted", async ({ page }) => {
+test("unsaved notes: leaving asks first; reloading gets the browser's warning", async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on("dialog", (d) => asked.push(d.type()));
+  const notes = page.locator('details [name="notes"]');
+  const crumb = page
+    .getByRole("navigation", { name: "Migas de pan" })
+    .getByRole("link", { name: "Productos" });
+  const dialog = page.getByRole("alertdialog");
+  const edit = async () => {
+    await openDetails(page, "Editar producto");
+    await notes.fill(`${await notes.inputValue()} (sin guardar)`);
+  };
+  await go(page, "/products");
+  await page.locator("tbody tr a").first().click();
+  await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
+  const product = page.url();
+  await edit();
+  await page.reload({ waitUntil: "networkidle" });
+  expect(asked, "reloading with changes").toContain("beforeunload");
+
+  await edit();
+  const typed = await notes.inputValue();
+  await crumb.click();
+  await expect(dialog).toHaveAccessibleName("¿Salir sin guardar?");
+  await expect(
+    dialog.getByRole("button", { name: "Seguir editando" }),
+    "the safe answer has the focus",
+  ).toBeFocused();
+  await settled(page);
+  await shot(page, "unsaved-dialog");
+  await dialog.getByRole("button", { name: "Seguir editando" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(product);
+  await expect(notes, "what was typed is kept").toHaveValue(typed);
+  await expect(
+    notes,
+    "the focus is back in the form, not on the link",
+  ).toBeFocused();
+
+  // Signing out asks too, and keeping on editing leaves the session as it was.
+  await page.getByRole("button", { name: "Salir", exact: true }).click();
+  await expect(dialog).toHaveAccessibleName("¿Salir sin guardar?");
+  await dialog.getByRole("button", { name: "Seguir editando" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(product);
+  await expect(notes).toBeFocused();
+
+  await phone(page, async () => {
+    await edit();
+    await crumb.click();
+    await expect(dialog).toBeVisible();
+    await settled(page);
+    await shot(page, "unsaved-dialog-movil");
+    await dialog.getByRole("button", { name: "Seguir editando" }).click();
+  });
+
+  await crumb.click();
+  await dialog.getByRole("button", { name: "Salir sin guardar" }).click();
+  await expect(page).toHaveURL("/products");
+});
+
+test("a product used in a recipe says so instead of offering to delete", async ({
+  page,
+}) => {
   await go(page, "/products");
   await page.locator("tbody tr a").first().click();
   await openDetails(page, "Editar producto");
-  await page.getByRole("button", { name: "Borrar producto" }).click();
-  await expect(page.locator("body")).toContainText(
-    "No se puede borrar: otros registros dependen de este.",
+  await expect(page.locator("details")).toContainText(
+    /No se puede borrar: está en \d+ recetas?\./,
   );
+  await expect(
+    page.locator("details").getByRole("link", { name: /v\d+$/ }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Borrar producto" }),
+  ).toHaveCount(0);
 });
 
 test("phone menu: opens, follows a link and closes", async ({ page }) => {

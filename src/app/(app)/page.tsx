@@ -1,9 +1,14 @@
-import Link from "next/link";
-import { Button, buttonVariants } from "@/shared/ui/button";
+import Form from "next/form";
+import { Link } from "@/shared/ui/link";
+import { buttonVariants } from "@/shared/ui/button";
+import { ArrivalDetails } from "@/shared/ui/arrival-details";
+import { FilterSelect } from "@/shared/ui/filter-select";
+import { SearchField } from "@/shared/ui/search-field";
 import { Badge } from "@/shared/ui/badge";
 import { createArea, deleteArea, renameArea } from "@/core/areas/actions";
 import { listAreas } from "@/core/areas/data";
 import { createProject } from "@/core/projects/actions";
+import { loadProjects } from "@/core/projects/data";
 import { ProjectFields } from "@/core/projects/project-fields";
 import {
   projectFilters,
@@ -12,15 +17,21 @@ import {
 } from "@/core/projects/schema";
 import { searchPattern } from "@/core/projects/search";
 import { label, text } from "@/shared/format";
-import { must, requireUser } from "@/shared/supabase/server";
+import { requireUser } from "@/shared/supabase/server";
 import {
   ActionForm,
   DeleteButton,
   Field,
   Input,
-  Select,
   SubmitButton,
 } from "@/shared/ui/form";
+import {
+  PendingLinkReporter,
+  PendingList,
+  PendingReporter,
+  PendingScope,
+  PendingStatus,
+} from "@/shared/ui/pending-results";
 import { Options } from "@/shared/ui/options";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
@@ -38,38 +49,10 @@ export default async function ProjectsPage({
   const facets = Boolean(tipo || estado || area);
   const filtered = Boolean(pattern) || facets;
 
-  let query = supabase
-    .from("v_project_list")
-    .select("id, key, title, status, module, objective, area_name")
-    .order("area_name", { ascending: true, nullsFirst: false })
-    .order("module")
-    .order("key_number");
-  if (pattern) query = query.ilike("search_text", pattern);
-  if (tipo) query = query.eq("module", tipo);
-  if (estado) query = query.eq("status", estado);
-  if (area)
-    query =
-      area === "none" ? query.is("area_id", null) : query.eq("area_id", area);
-
-  const [projects, total, areas, areaUse] = await Promise.all([
-    query.then(must),
-    supabase
-      .from("v_project_list")
-      .select("id", { count: "exact", head: true })
-      .then((r) => {
-        must(r);
-        return r.count ?? 0;
-      }),
+  const [{ projects, total, inUse }, areas] = await Promise.all([
+    loadProjects(supabase, { pattern, tipo, estado, area }),
     listAreas(supabase),
-    supabase
-      .from("research_projects")
-      .select("area_id")
-      .not("area_id", "is", null)
-      .then(must),
   ]);
-  const inUse = new Map<string, number>();
-  for (const p of areaUse)
-    if (p.area_id) inUse.set(p.area_id, (inUse.get(p.area_id) ?? 0) + 1);
   const plural = (n: number) => `${n} ${n === 1 ? "proyecto" : "proyectos"}`;
 
   return (
@@ -80,136 +63,141 @@ export default async function ProjectsPage({
           Nuevo proyecto
         </Link>
       </div>
-      <search>
-        <form method="get" className="flex flex-wrap items-end gap-4">
-          <div className="min-w-0 flex-1 sm:min-w-60">
-            <Field label="Buscar" name="q">
-              <Input
-                type="search"
-                name="q"
-                defaultValue={q}
-                autoComplete="off"
+      <PendingScope>
+        <search>
+          {/* replace: each filter applied would otherwise be a step back in the history. */}
+          <Form
+            action="/"
+            replace
+            scroll={false}
+            className="flex flex-wrap items-end gap-4"
+          >
+            <div className="min-w-0 flex-1 sm:min-w-60">
+              <SearchField
+                label="Buscar"
                 placeholder="Clave, título, objetivo o área"
+                submitButton
               />
-            </Field>
-          </div>
-          <Button type="submit" className="sm:order-last">
-            Buscar
-          </Button>
-          <details className="filters w-full" open={facets}>
-            <summary>Filtros</summary>
-            <div className="grid gap-4 pt-2 sm:contents">
-              <div className="sm:w-40">
-                <Field label="Tipo" name="tipo">
-                  <Select name="tipo" defaultValue={tipo ?? ""}>
-                    <option value="">Todos</option>
-                    <Options labels={projectModule} />
-                  </Select>
-                </Field>
-              </div>
-              <div className="sm:w-40">
-                <Field label="Estado" name="estado">
-                  <Select name="estado" defaultValue={estado ?? ""}>
-                    <option value="">Todos</option>
-                    <Options labels={projectStatus} />
-                  </Select>
-                </Field>
-              </div>
-              <div className="field sm:w-52">
-                <div className="flex items-baseline justify-between gap-2">
-                  <label htmlFor="area" className="font-semibold">
-                    Área
-                  </label>
-                  <Link href="/?areas=1#areas" className="text-xs">
+            </div>
+            <details className="filters w-full" open={facets}>
+              <summary>Filtros</summary>
+              <div className="grid gap-4 pt-2 sm:contents">
+                <div className="sm:w-40">
+                  <Field label="Tipo" name="tipo">
+                    <FilterSelect name="tipo" defaultValue={tipo ?? ""}>
+                      <option value="">Todos</option>
+                      <Options labels={projectModule} />
+                    </FilterSelect>
+                  </Field>
+                </div>
+                <div className="sm:w-40">
+                  <Field label="Estado" name="estado">
+                    <FilterSelect name="estado" defaultValue={estado ?? ""}>
+                      <option value="">Todos</option>
+                      <Options labels={projectStatus} />
+                    </FilterSelect>
+                  </Field>
+                </div>
+                <div className="relative sm:w-52">
+                  <Field label="Área" name="area">
+                    <FilterSelect name="area" defaultValue={area ?? ""}>
+                      <option value="">Todas</option>
+                      <option value="none">Sin área</option>
+                      {areas.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                    </FilterSelect>
+                  </Field>
+                  {/* Under the select on wider screens without making this field taller than the others. */}
+                  <Link
+                    href="/?areas=1#areas"
+                    className="inline-flex min-h-11 items-center text-sm sm:absolute sm:top-full sm:min-h-6"
+                  >
                     Gestionar áreas
                   </Link>
                 </div>
-                <select id="area" name="area" defaultValue={area ?? ""}>
-                  <option value="">Todas</option>
-                  <option value="none">Sin área</option>
-                  {areas.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
               </div>
-            </div>
-          </details>
-        </form>
-      </search>
-      {projects.length === 0 && filtered && (
-        <p className="muted" role="status">
-          Ningún proyecto coincide con{" "}
-          {pattern ? `«${q.trim()}»` : "los filtros elegidos"}.{" "}
-          <Link href="/">Limpiar</Link>
-        </p>
-      )}
-      {projects.length === 0 && !filtered && (
+            </details>
+            <PendingReporter />
+          </Form>
+        </search>
+        {/* One region, always in the page, so a screen reader announces each new result as the list updates. */}
         <p className="muted">
-          Aún no hay proyectos. Crea el primero con «Nuevo proyecto».
+          <PendingStatus>
+            {projects.length === 0
+              ? filtered
+                ? `Ningún proyecto coincide con ${pattern ? `«${q.trim()}»` : "los filtros elegidos"}`
+                : "Aún no hay proyectos. Crea el primero con «Nuevo proyecto»."
+              : filtered
+                ? `${projects.length} de ${plural(total)}`
+                : plural(projects.length)}
+          </PendingStatus>
+          {filtered && (
+            <>
+              {" · "}
+              <Link href="/">
+                Limpiar
+                <PendingLinkReporter />
+              </Link>
+            </>
+          )}
         </p>
-      )}
-      {projects.length > 0 && (
-        <>
-          <p className="muted" role="status">
-            {filtered
-              ? `${projects.length} de ${plural(total)}`
-              : plural(projects.length)}
-            {filtered && (
-              <>
-                {" · "}
-                <Link href="/">Limpiar</Link>
-              </>
-            )}
-          </p>
-          <Table
-            head={
-              <>
-                <th>Proyecto</th>
-                <th>Tipo</th>
-                <th>Área</th>
-                <th>Estado</th>
-                <th>Objetivo</th>
-              </>
-            }
-          >
-            {projects.map((p) => (
-              <Row key={p.id}>
-                <RowTitle>
-                  <Link href={`/projects/${p.id}`}>
-                    <span className="font-mono text-xs text-on-surface-variant">
-                      {p.key}
-                    </span>{" "}
-                    {p.title}
-                  </Link>
-                </RowTitle>
-                <Cell label="Tipo" className="sm:whitespace-nowrap">
-                  {label(projectModule, p.module)}
-                </Cell>
-                <Cell label="Área" className="sm:whitespace-nowrap">
-                  {p.area_name ?? "Sin área"}
-                </Cell>
-                <Cell label="Estado">
-                  <Badge status={p.status}>
-                    {label(projectStatus, p.status)}
-                  </Badge>
-                </Cell>
-                <Cell label="Objetivo">{text(p.objective)}</Cell>
-              </Row>
-            ))}
-          </Table>
-        </>
-      )}
-      <details id="nuevo-proyecto" className="card" open={params.nuevo === "1"}>
+        <PendingList>
+          {projects.length > 0 && (
+            <Table
+              head={
+                <>
+                  <th>Proyecto</th>
+                  <th>Tipo</th>
+                  <th>Área</th>
+                  <th>Estado</th>
+                  <th>Objetivo</th>
+                </>
+              }
+            >
+              {projects.map((p) => (
+                <Row key={p.id}>
+                  <RowTitle>
+                    <Link href={`/projects/${p.id}`}>
+                      <span className="font-mono text-xs text-on-surface-variant">
+                        {p.key}
+                      </span>{" "}
+                      {p.title}
+                    </Link>
+                  </RowTitle>
+                  <Cell label="Tipo" className="sm:whitespace-nowrap">
+                    {label(projectModule, p.module)}
+                  </Cell>
+                  <Cell label="Área" className="sm:whitespace-nowrap">
+                    {p.area_name ?? "Sin área"}
+                  </Cell>
+                  <Cell label="Estado">
+                    <Badge status={p.status}>
+                      {label(projectStatus, p.status)}
+                    </Badge>
+                  </Cell>
+                  <Cell label="Objetivo">{text(p.objective)}</Cell>
+                </Row>
+              ))}
+            </Table>
+          )}
+        </PendingList>
+      </PendingScope>
+      <ArrivalDetails
+        id="nuevo-proyecto"
+        className="card"
+        open={params.nuevo === "1"}
+      >
         <summary>Nuevo proyecto</summary>
-        <ActionForm action={createProject} className="form-grid">
+        <ActionForm action={createProject} className="form-grid" warnUnsaved>
           <ProjectFields areas={areas} />
           <div>
             <SubmitButton>Crear proyecto</SubmitButton>
           </div>
         </ActionForm>
-      </details>
+      </ArrivalDetails>
       <details id="areas" className="card" open={params.areas === "1"}>
         <summary>Áreas</summary>
         <p className="muted">
@@ -252,7 +240,8 @@ export default async function ProjectsPage({
                   ) : (
                     <DeleteButton
                       action={deleteArea.bind(null, a.id)}
-                      confirm={`¿Borrar el área «${a.name}»? Solo se puede si no tiene proyectos.`}
+                      confirm={`¿Borrar el área «${a.name}»?`}
+                      consequence="Solo se puede si no tiene proyectos."
                       target={`el área ${a.name}`}
                       className="[&_button]:w-full sm:[&_button]:w-auto"
                     >

@@ -1,14 +1,17 @@
 import {
+  confirmDelete,
   dark,
   expect,
   fill,
   go,
+  holdNavigation,
   openDetails,
   openProject,
   phone,
   post,
   shot,
   test,
+  transitionsEnded,
 } from "./fixtures";
 import type { Page } from "@playwright/test";
 
@@ -63,22 +66,67 @@ test("the list shows the project keys, their areas and the count", async ({
   });
 });
 
+test("«Nuevo proyecto» opens its form and takes the focus there", async ({
+  page,
+}) => {
+  await go(page, "/");
+  await page
+    .locator("main")
+    .getByRole("link", { name: "Nuevo proyecto" })
+    .click();
+  await expect(page.locator("#nuevo-proyecto")).toHaveJSProperty("open", true);
+  await expect(
+    page.locator("#nuevo-proyecto summary"),
+    "the next Tab goes on from the form, not from the top",
+  ).toBeFocused();
+});
+
+test("the list is dimmed and busy while a filter loads", async ({ page }) => {
+  await go(page, "/");
+  const list = page.locator('[data-slot="pending-list"]');
+  await expect(list, "idle: not busy").not.toHaveAttribute("aria-busy");
+  const release = await holdNavigation(page);
+  await page.locator('select[name="tipo"]').selectOption("tools");
+  await expect(list).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByRole("status")).toHaveText("Buscando…");
+  await transitionsEnded(page);
+  await shot(page, "projects-pending");
+  release();
+  await expect(list, "the results arrived").not.toHaveAttribute("aria-busy");
+  await expect(page.getByRole("status")).toContainText("1 de 2 proyectos");
+});
+
+test("«Limpiar» also says it is searching while the list loads", async ({
+  page,
+}) => {
+  await go(page, "/?tipo=tools");
+  const list = page.locator('[data-slot="pending-list"]');
+  const release = await holdNavigation(page);
+  await page.getByRole("link", { name: "Limpiar" }).click();
+  await expect(list).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByRole("status")).toHaveText("Buscando…");
+  release();
+  await expect(list).not.toHaveAttribute("aria-busy");
+  await expect(page.getByRole("status")).toContainText("2 proyectos");
+});
+
 test("search without accents and filters", async ({ page }) => {
   const body = page.locator("body");
   await go(page, "/");
   const allKeys = await keysOf(page);
   const area = await aliArea(page);
+  // From the clean list: the search needs its button, and a filter applies as soon as it is chosen.
   const search = async (values: Record<string, string>) => {
-    const before = page.url();
-    await fill(page.locator('form[method="get"]'), {
-      q: "",
-      tipo: "",
-      estado: "",
-      area: "",
-      ...values,
-    });
-    await page.getByRole("button", { name: "Buscar" }).first().click();
-    await expect(page).not.toHaveURL(before);
+    await go(page, "/");
+    const form = page.locator("search form");
+    for (const [name, value] of Object.entries(values)) {
+      const before = page.url();
+      if (name === "q") {
+        await form.locator('[name="q"]').fill(value);
+        await form.getByRole("button", { name: "Buscar" }).click();
+      } else await form.locator(`[name="${name}"]`).selectOption(value);
+      await expect(page).not.toHaveURL(before);
+    }
     await page.waitForLoadState("networkidle");
   };
 
@@ -137,7 +185,6 @@ test("search without accents and filters", async ({ page }) => {
 // The data is real: the test area is created, renamed and deleted; an area in use survives the delete.
 test("areas: create, reject a duplicate, rename, delete; one in use stays", async ({
   page,
-  dialogs,
 }) => {
   const areas = page.locator("#areas ul li");
   const areaRow = (name: string) =>
@@ -175,10 +222,14 @@ test("areas: create, reject a duplicate, rename, delete; one in use stays", asyn
     await panel();
     await expect(areaRow(renamed), "the renamed area is listed").toHaveCount(1);
     await post(page, () =>
-      areaRow(renamed)
-        .getByRole("button", { name: /^(Borrar|Quitar)/ })
-        .click(),
+      confirmDelete(
+        page,
+        areaRow(renamed).getByRole("button", { name: /^(Borrar|Quitar)/ }),
+        /^¿Borrar el área «.+»\?$/,
+      ),
     );
+    // The row left with its button: the keyboard goes to <main>, not back to the top of the page.
+    await expect(page.locator("main")).toBeFocused();
     await panel();
     await expect(areas, "the test area is gone").toHaveCount(areaCount);
     // An area in use offers no delete button (the database refuses it anyway): it says it is in use.
@@ -198,34 +249,29 @@ test("areas: create, reject a duplicate, rename, delete; one in use stays", asyn
       page.locator("#areas"),
       "«Gestionar áreas» opens the panel",
     ).toHaveJSProperty("open", true);
-    expect(
-      dialogs.some((m) =>
-        /^¿Borrar el área «.+»\? Solo se puede si no tiene proyectos\.$/.test(
-          m,
-        ),
-      ),
-      "deleting an area asks first",
-    ).toBe(true);
   } finally {
     await panel();
     for (const name of [renamed, created]) {
       const row = areaRow(name);
       if (await row.count())
         await post(page, () =>
-          row.getByRole("button", { name: /^(Borrar|Quitar)/ }).click(),
+          confirmDelete(
+            page,
+            row.getByRole("button", { name: /^(Borrar|Quitar)/ }),
+            /^¿Borrar el área/,
+          ),
         );
     }
   }
 });
 
-test("a bad project id is a 404", async ({ page, browserErrors }) => {
+test("a bad project id shows the not-found page", async ({ page }) => {
   const response = await page.goto("/projects/not-a-uuid", {
     waitUntil: "networkidle",
   });
-  expect(response?.status(), "a bad project id is a 404").toBe(404);
-  // The browser logs that expected 404.
-  const logged = browserErrors.findIndex((e) => e.includes("404"));
-  if (logged >= 0) browserErrors.splice(logged, 1);
+  // With loading.tsx the page streams, so the status is 200 and Next adds noindex.
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("h1")).toHaveText("Esto no existe o ya no está");
 });
 
 test("the project header names the key, the type and the area", async ({

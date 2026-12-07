@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import { Badge } from "@/shared/ui/badge";
 import type { ReactNode } from "react";
 import { evidenceLevel, hypothesisStatus } from "@/core/findings/schema";
@@ -54,7 +54,7 @@ export function Section({
 }) {
   return (
     <section className="card report-section" aria-labelledby={`section-${n}`}>
-      <h2 id={`section-${n}`}>
+      <h2 id={`section-${n}`} tabIndex={-1}>
         {n}. {title}
       </h2>
       {children}

@@ -1,5 +1,5 @@
 import { cn } from "@/shared/ui/cn";
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import { Fragment } from "react";
 import { Constants } from "@/shared/database/database.types";
 import { date, label } from "@/shared/format";

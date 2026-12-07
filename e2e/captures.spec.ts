@@ -1,4 +1,4 @@
-import { dark, expect, go, phone, shot, test } from "./fixtures";
+import { confirmDelete, dark, expect, go, phone, shot, test } from "./fixtures";
 
 // A photo the size of a phone's (3000 × 4000 px, with texture so it weighs like one), made in the browser.
 async function phonePhoto(page: import("@playwright/test").Page) {
@@ -34,7 +34,6 @@ async function phonePhoto(page: import("@playwright/test").Page) {
 
 test("a capture: photos reduced in the browser, saved, listed, then deleted with its photos", async ({
   page,
-  dialogs,
 }) => {
   test.setTimeout(90_000);
   await go(page, "/products");
@@ -74,6 +73,17 @@ test("a capture: photos reduced in the browser, saved, listed, then deleted with
   await page.locator('input[name="notes"]').fill("Prueba de la e2e");
   await shot(page, "capture-with-photo");
 
+  // A photo that was not saved is lost on leaving: the page asks first.
+  const dialog = page.getByRole("alertdialog");
+  await page
+    .getByRole("link", { name: "Productos", exact: true })
+    .first()
+    .click();
+  await expect(dialog).toHaveAccessibleName("¿Salir sin guardar?");
+  await dialog.getByRole("button", { name: "Seguir editando" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL("/products/capture");
+
   await save.click();
   await expect(
     main.getByText("Guardado como Captura smoke"),
@@ -101,8 +111,38 @@ test("a capture: photos reduced in the browser, saved, listed, then deleted with
     .click();
   await expect(page).toHaveURL("/products/captures");
 
-  // Deleted with its photos, after asking: the data is left as it was.
-  await row.getByRole("button", { name: /^Borrar/ }).click();
+  // Deleted with its photos, after asking. Cancelar and Esc leave the data as it was.
+  const trigger = row.getByRole("button", { name: /^Borrar/ });
+  const cancel = dialog.getByRole("button", { name: "Cancelar" });
+  const ask = async () => {
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    // A shot in the middle of the 200 ms fade would blend the colors axe measures.
+    await expect(dialog).toHaveCSS("opacity", "1");
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+  };
+  await ask();
+  await expect(dialog).toContainText("Captura smoke");
+  await expect(cancel, "the safe answer has the focus").toBeFocused();
+  await shot(page, "delete-dialog");
+  await cancel.click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger, "the focus goes back to the button").toBeFocused();
+  await ask();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(row, "Esc did not delete").toHaveCount(1);
+  await phone(page, async () => {
+    await ask();
+    await shot(page, "delete-dialog-movil");
+    await cancel.click();
+  });
+  await dark(page, async () => {
+    await ask();
+    await shot(page, "delete-dialog-dark");
+    await cancel.click();
+  });
+  await expect(row, "Cancelar did not delete").toHaveCount(1);
+  await confirmDelete(page, trigger, /Captura smoke/);
   await expect(row).toHaveCount(0);
-  expect(dialogs.at(-1)).toContain("Captura smoke");
 });

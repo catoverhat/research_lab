@@ -1,12 +1,12 @@
 import { Badge } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
-import { z } from "zod";
 import { EvidenceSection } from "@/core/findings/evidence-section";
 import { listAreas } from "@/core/areas/data";
 import { updateProject } from "@/core/projects/actions";
 import { ProjectFields } from "@/core/projects/project-fields";
 import { projectModule, projectStatus } from "@/core/projects/schema";
 import { label } from "@/shared/format";
+import { isId } from "@/shared/ids";
 import { must, requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { Fact } from "@/shared/ui/fact";
@@ -15,8 +15,6 @@ import { ExperimentsSection } from "@/modules/food/experiments/experiments-secti
 import { FormulationsSection } from "@/modules/food/formulations/formulations-section";
 import { EvaluationsSection } from "@/modules/tools/evaluations-section";
 import { InventorySection } from "@/modules/tools/inventory-section";
-
-const isId = (id: string) => z.guid().safeParse(id).success;
 
 export async function generateMetadata({
   params,
@@ -65,7 +63,7 @@ export default async function ProjectPage({
         <p className="font-mono text-sm text-on-surface-variant">
           {project.key}
         </p>
-        <h1>
+        <h1 className="wrap-anywhere">
           {project.title}{" "}
           <Badge status={project.status} className="align-middle">
             {label(projectStatus, project.status)}
@@ -88,6 +86,7 @@ export default async function ProjectPage({
         <summary>Editar proyecto</summary>
         <ActionForm
           action={updateProject.bind(null, project.id)}
+          warnUnsaved
           className="form-grid"
         >
           <ProjectFields project={project} areas={areas} />

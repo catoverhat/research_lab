@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { type Button, buttonVariants } from "@/shared/ui/button";
 import { cn } from "@/shared/ui/cn";
@@ -12,11 +13,15 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type ReactNode,
+  type Ref,
 } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/shared/forms";
-import { DeleteIcon } from "./icons";
+import { AlertDialogCancel, AlertDialogPanel } from "./alert-dialog";
+import { DeleteIcon, LoadingIcon } from "./icons";
+import { useUnsavedChanges } from "./unsaved-changes";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -24,32 +29,66 @@ const FieldErrors = createContext<
   Record<string, string[] | undefined> | undefined
 >(undefined);
 
+// The text of a form, to tell whether it changed (files are not compared).
+const snapshotOfData = (data: FormData) =>
+  JSON.stringify([...data].filter(([, v]) => typeof v === "string"));
+const snapshotOf = (form: HTMLFormElement | null) =>
+  form ? snapshotOfData(new FormData(form)) : "";
+
 export function ActionForm({
   action,
   children,
   className,
-  confirm,
   resetOnSuccess,
+  warnUnsaved,
   onState,
 }: {
   action: Action;
   children: ReactNode;
   className?: string;
-  /** Asks before submitting (deletes). */
-  confirm?: string;
   resetOnSuccess?: boolean;
+  /**
+   * Warns before leaving the page with what was typed unsaved. The rule: every form with free text
+   * (a `Textarea`) has it, and so do the sensory evaluation and the photo capture; short forms of
+   * plain fields do not. The form is dirty when what it holds differs from what it held on mounting
+   * or from what was sent in the last successful save.
+   * Limits (see UnsavedChangesProvider): Back/Forward and the phone's back gesture cannot be
+   * blocked; `next/form` submits and `redirect`s skip the guard; files are not compared.
+   */
+  warnUnsaved?: boolean;
   onState?: (state: FormState) => void;
 }) {
   const [state, formAction] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
+  const guard = useUnsavedChanges();
+  const id = useId();
+  const saved = useRef("");
+  // What the last submit sent: that is what the server saved, not what is typed by the time it answers.
+  const sent = useRef("");
+  // Where «Seguir editando» brings the focus back to.
+  const lastField = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!warnUnsaved) return;
+    saved.current = snapshotOf(ref.current);
+    return () => guard.setDirty(id, false);
+    // On mounting, the baseline is what the server rendered.
+  }, [warnUnsaved, id, guard]);
 
   // Only when a new result arrives: re-running on other changes would steal the focus while typing.
   useEffect(() => {
     if (state?.ok && resetOnSuccess) ref.current?.reset();
+    if (state?.ok && warnUnsaved) {
+      saved.current = resetOnSuccess ? snapshotOf(ref.current) : sent.current;
+      guard.setDirty(
+        id,
+        snapshotOf(ref.current) !== saved.current,
+        () => lastField.current,
+      );
+    }
     // After a rejected submit, take the keyboard and screen reader to the first field to fix.
     if (state?.fieldErrors)
       ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-  }, [state, resetOnSuccess]);
+  }, [state, resetOnSuccess, warnUnsaved, guard, id]);
 
   useEffect(() => {
     if (state) onState?.(state);
@@ -60,12 +99,30 @@ export function ActionForm({
       ref={ref}
       action={formAction}
       className={className}
+      onFocus={
+        warnUnsaved
+          ? (event) => {
+              if (event.target instanceof HTMLElement)
+                lastField.current = event.target;
+            }
+          : undefined
+      }
+      onInput={
+        warnUnsaved
+          ? () =>
+              guard.setDirty(
+                id,
+                snapshotOf(ref.current) !== saved.current,
+                () => lastField.current,
+              )
+          : undefined
+      }
       // Submitting through a transition keeps what was typed when the server rejects it
       // (React resets uncontrolled fields after a plain form action).
       onSubmit={(event) => {
         event.preventDefault();
-        if (confirm && !window.confirm(confirm)) return;
         const formData = new FormData(event.currentTarget);
+        sent.current = snapshotOfData(formData);
         startTransition(() => formAction(formData));
       }}
     >
@@ -228,7 +285,7 @@ export function ChoiceField({
           <label
             key={value}
             className={cn(
-              "flex min-h-9 items-center gap-2",
+              "flex min-h-11 items-center gap-2",
               value === "" && "text-on-surface-variant",
             )}
           >
@@ -255,34 +312,125 @@ export function ChoiceField({
 }
 
 /**
- * The one way to delete: it always asks first (`confirm` is required), looks the same everywhere
- * and, when the label alone does not say what goes ("Borrar" in a list), names it for screen readers.
+ * The one way to delete: it always asks first in an alert dialog (`confirm` is required, and is
+ * its title; "Cancelar" has the focus), looks the same everywhere and, when the label alone does
+ * not say what goes ("Borrar" in a list), names it for screen readers.
  * It takes no free props on purpose: its API is the confirmation and the action.
  */
 export function DeleteButton({
   action,
   confirm,
+  consequence,
   children,
   target,
   className,
 }: {
   action: Action;
-  /** The question asked before deleting: what goes and what it takes with it. */
+  /** The question asked before deleting ("¿Borrar este producto?"): the title of the dialog. */
   confirm: string;
+  /** What else goes or stays, read after the title. */
+  consequence?: string;
   /** The visible label ("Borrar producto", "Quitar"). */
   children: string;
   /** What is deleted, read after the label by screen readers ("las notas de Ana"). */
   target?: string;
   className?: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  // Where the focus goes after a delete that removes this button with its row (WCAG 2.4.3):
+  // the heading of the section that held it or, without one, <main>. Worked out on opening,
+  // while the trigger is still in the page.
+  const landing = useRef<HTMLElement | null>(null);
+  const deleted = useRef(false);
+  // True from sending until the server answers: the dialog does not close meanwhile, or a refusal
+  // would be lost with the form that shows it.
+  const working = useRef(false);
+
+  // The row can leave the page with this component: the cleanup then moves the focus. In a timeout,
+  // because the dialog gives the focus back as it unmounts and that must not win.
+  useEffect(
+    () => () => {
+      const to = landing.current;
+      if (deleted.current && to) {
+        deleted.current = false;
+        setTimeout(() => to.isConnected && to.focus());
+      }
+    },
+    [],
+  );
+
   return (
-    <ActionForm action={action} confirm={confirm} className={className}>
-      <SubmitButton variant="danger">
-        <DeleteIcon />
-        {children}
-        {target && <span className="sr-only"> {target}</span>}
-      </SubmitButton>
-    </ActionForm>
+    <div className={className}>
+      <AlertDialog.Root
+        open={open}
+        onOpenChange={(next) => {
+          if (!next && working.current) return;
+          if (next) {
+            deleted.current = false;
+            const from = trigger.current;
+            // The section's heading if it can take the focus (tabIndex -1 in its page), else <main>.
+            const heading = from?.closest("section")?.querySelector("h2");
+            landing.current =
+              heading?.tabIndex === -1
+                ? heading
+                : (from?.closest("main") ?? null);
+          }
+          setOpen(next);
+        }}
+      >
+        <AlertDialog.Trigger
+          ref={trigger}
+          data-slot="button"
+          className={buttonVariants({ variant: "danger" })}
+        >
+          <DeleteIcon />
+          {children}
+          {target && <span className="sr-only"> {target}</span>}
+        </AlertDialog.Trigger>
+        <AlertDialogPanel
+          title={confirm}
+          description={consequence}
+          // Cancel first: the safe answer takes the focus, not the delete.
+          initialFocus={cancel}
+          finalFocus={() => (deleted.current ? landing.current : true)}
+        >
+          <ActionForm
+            action={async (previous, formData) => {
+              working.current = true;
+              try {
+                const state = await action(previous, formData);
+                // Noted here, not in onState: when the row leaves with this button, the new state
+                // arrives in the same render that unmounts it, and onState never runs.
+                if (state?.ok) deleted.current = true;
+                return state;
+              } finally {
+                working.current = false;
+              }
+            }}
+            className="mt-6 flex flex-wrap justify-end gap-3 [&>p]:order-first [&>p]:w-full"
+            onState={(state) => state?.ok && setOpen(false)}
+          >
+            <CancelButton ref={cancel} />
+            <SubmitButton variant="danger">
+              <DeleteIcon />
+              {children}
+            </SubmitButton>
+          </ActionForm>
+        </AlertDialogPanel>
+      </AlertDialog.Root>
+    </div>
+  );
+}
+
+// Inert while the form sends: the dialog refuses to close then.
+function CancelButton({ ref }: { ref: Ref<HTMLButtonElement> }) {
+  const { pending } = useFormStatus();
+  return (
+    <AlertDialogCancel ref={ref} busy={pending}>
+      Cancelar
+    </AlertDialogCancel>
   );
 }
 
@@ -309,6 +457,7 @@ export function SubmitButton({
       aria-busy={pending}
       className={cn(buttonVariants({ variant }), className)}
     >
+      {pending && <LoadingIcon className="motion-safe:animate-spin" />}
       {children}
       {pending && "…"}
     </ButtonPrimitive>

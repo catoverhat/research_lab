@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Button } from "@/shared/ui/button";
-import { z } from "zod";
 import { date, label } from "@/shared/format";
+import { isId } from "@/shared/ids";
 import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { PrintButton } from "@/shared/ui/print-button";
@@ -20,10 +20,9 @@ export default async function ComparePage({
 }) {
   const [{ projectId }, { e }] = await Promise.all([params, searchParams]);
   // The URL is outside input: keep only valid ids, and a sane number of them.
-  const selected = [...new Set([e ?? []].flat())]
-    .filter((id) => z.guid().safeParse(id).success)
-    .slice(0, 12);
+  const selected = [...new Set([e ?? []].flat())].filter(isId).slice(0, 12);
   const supabase = await requireUser();
+  if (!isId(projectId)) notFound();
   // Chosen runs come in the order given; an id from another project is simply not found.
   const data = await loadComparison(supabase, projectId, selected);
   if (!data) notFound();

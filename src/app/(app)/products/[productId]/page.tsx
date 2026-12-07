@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import { notFound } from "next/navigation";
 import {
   addPrice,
@@ -26,8 +26,11 @@ import {
   today,
   unitLabel,
 } from "@/shared/format";
+import { isId } from "@/shared/ids";
 import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
+import { isRecorded } from "@/modules/food/experiments/schema";
+import { Badge } from "@/shared/ui/badge";
 import { buttonVariants } from "@/shared/ui/button";
 import { cn } from "@/shared/ui/cn";
 import {
@@ -56,9 +59,16 @@ export default async function ProductPage({
 }) {
   const [{ productId }, { rango }] = await Promise.all([params, searchParams]);
   const supabase = await requireUser();
+  if (!isId(productId)) notFound();
   const data = await loadProduct(supabase, productId);
   if (!data) notFound();
   const { product: p, prices, ingredientNames, supplierNames } = data;
+  // The same rule as the recipe page: a recorded run freezes the composition.
+  const recipes = data.recipes.map((r) => ({
+    ...r,
+    frozen: r.experiments.some((e) => isRecorded(e.status)),
+  }));
+  const frozenCount = recipes.filter((r) => r.frozen).length;
   const latest = prices[0];
   const range = priceRangeParam.parse(rango);
   const day = today();
@@ -79,7 +89,7 @@ export default async function ProductPage({
         {productLabel(p)}
       </Breadcrumb>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1>{productLabel(p)}</h1>
+        <h1 className="wrap-anywhere">{productLabel(p)}</h1>
         <a href="#anadir-precio" className={buttonVariants()}>
           Añadir precio ahora
         </a>
@@ -189,12 +199,13 @@ export default async function ProductPage({
       </section>
 
       <section id="anadir-precio" className="card scroll-mt-4">
-        <h2>Añadir precio</h2>
+        <h2 className="wrap-anywhere">Añadir precio a {productLabel(p)}</h2>
         <p className="muted">
           Los precios no se editan: cada observación es una fila nueva.
         </p>
         <ActionForm
           action={addPrice.bind(null, p.id)}
+          warnUnsaved
           className="form-grid"
           resetOnSuccess
         >
@@ -248,6 +259,7 @@ export default async function ProductPage({
         <summary>Editar producto</summary>
         <ActionForm
           action={updateProduct.bind(null, p.id)}
+          warnUnsaved
           className="form-grid"
         >
           <ProductFields
@@ -260,13 +272,42 @@ export default async function ProductPage({
             <SubmitButton>Guardar</SubmitButton>
           </div>
         </ActionForm>
-        <DeleteButton
-          action={deleteProduct.bind(null, p.id)}
-          className="danger-zone"
-          confirm="¿Borrar este producto? También se borran su historial de precios y su ficha nutricional."
-        >
-          Borrar producto
-        </DeleteButton>
+        {/* The database blocks it too: a product in a recipe stays until it leaves every recipe. */}
+        {recipes.length === 0 ? (
+          <DeleteButton
+            action={deleteProduct.bind(null, p.id)}
+            className="danger-zone"
+            confirm="¿Borrar este producto?"
+            consequence="También se borran su historial de precios y su ficha nutricional."
+          >
+            Borrar producto
+          </DeleteButton>
+        ) : (
+          <div className="danger-zone space-y-2">
+            <p className="muted">
+              No se puede borrar: está en {recipes.length}{" "}
+              {recipes.length === 1 ? "receta" : "recetas"}.{" "}
+              {frozenCount === 0
+                ? `Quítalo de ${recipes.length === 1 ? "ella" : "ellas"} antes.`
+                : `Una receta con experimentos realizados o fallidos ya no cambia: el producto se queda en ${frozenCount === 1 ? "ella" : "ellas"}.${frozenCount < recipes.length ? " Quítalo antes de las demás." : ""}`}
+            </p>
+            <ul className="list-inside list-disc text-sm">
+              {recipes.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/projects/${r.project_id}/formulations/${r.id}`}>
+                    {r.code} v{r.version}
+                  </Link>
+                  {r.frozen && (
+                    <>
+                      {" "}
+                      <Badge>Congelada</Badge>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </details>
     </>
   );

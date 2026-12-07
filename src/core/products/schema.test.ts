@@ -44,7 +44,7 @@ test("a price keeps no source URL: a shop's page changes or disappears", () => {
 test("a product is in use when it has prices or appears in recipes", () => {
   const counts = (prices: number, recipes: number) => ({
     product_prices: [{ count: prices }],
-    formulation_ingredients: [{ count: recipes }],
+    formulation_ingredients: Array.from({ length: recipes }, () => ({})),
   });
   assert.equal(productInUse(counts(0, 0)), false);
   assert.equal(productInUse(counts(2, 0)), true);

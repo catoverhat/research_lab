@@ -3,8 +3,8 @@
 // chosen, and uploaded together on «Guardar captura». Choosing a photo uploads nothing.
 
 import Image from "next/image";
-import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Link } from "@/shared/ui/link";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { finishCapture, startCapture } from "@/core/products/capture-actions";
 import {
   CAPTURE_BUCKET,
@@ -19,6 +19,7 @@ import { createClient } from "@/shared/supabase/browser";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { ActionForm, Field, Input, SubmitButton } from "@/shared/ui/form";
 import { CameraIcon, DeleteIcon, GalleryIcon } from "@/shared/ui/icons";
+import { useUnsavedChanges } from "@/shared/ui/unsaved-changes";
 
 type Slot =
   | { state: "empty" }
@@ -41,6 +42,20 @@ export function CaptureForm({
   const [slots, setSlots] = useState(EMPTY);
   const [saved, setSaved] = useState<string | null>(null);
   const [next, setNext] = useState(nextNumber);
+  // Photos prepared and not saved are lost on leaving: they count as unsaved changes (ActionForm
+  // cannot see them, files are not in its snapshot). Saved, or «Capturar otro», they stop counting.
+  const guard = useUnsavedChanges();
+  const guardId = useId();
+  const photosBox = useRef<HTMLFieldSetElement>(null);
+  const holdsPhotos = saved === null && slots.some((s) => s.state !== "empty");
+  useEffect(() => {
+    guard.setDirty(
+      guardId,
+      holdsPhotos,
+      () => photosBox.current?.querySelector("button") ?? null,
+    );
+    return () => guard.setDirty(guardId, false);
+  }, [guard, guardId, holdsPhotos]);
   // The save runs after a render: it reads the photos from here.
   const current = useRef(slots);
   useEffect(() => {
@@ -200,7 +215,7 @@ export function CaptureForm({
 
   return (
     <ActionForm action={save} className="space-y-6">
-      <fieldset className="space-y-2">
+      <fieldset ref={photosBox} className="space-y-2">
         <legend className="font-semibold">Fotos</legend>
         <p className="muted text-sm">
           De 1 a 3 fotos: el producto, su etiqueta o el precio, lo que tengas.

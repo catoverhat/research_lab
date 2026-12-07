@@ -2,6 +2,7 @@ import { FilterSelect } from "@/shared/ui/filter-select";
 import { Field } from "@/shared/ui/form";
 import { SearchField } from "@/shared/ui/search-field";
 import Form from "next/form";
+import { PendingReporter } from "@/shared/ui/pending-results";
 import {
   priceFilter,
   priceFilters,
@@ -55,6 +56,7 @@ export default function FilterForm({ filtro, orden, found, counts }: Props) {
             </FilterSelect>
           </Field>
         </div>
+        <PendingReporter />
       </Form>
     </search>
   );

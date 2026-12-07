@@ -11,6 +11,7 @@ import {
   FlaskConical,
   FolderOpen,
   Images,
+  LoaderCircle,
   Lock,
   LogOut,
   Menu,
@@ -57,5 +58,7 @@ export const SearchIcon = icon(Search);
 export const ClearIcon = icon(X);
 /** Takes a photo with the camera. */
 export const CameraIcon = icon(Camera);
+/** A submit button is working (give it `motion-safe:animate-spin`). */
+export const LoadingIcon = icon(LoaderCircle);
 /** Picks a photo from the gallery. */
 export const GalleryIcon = icon(Images);

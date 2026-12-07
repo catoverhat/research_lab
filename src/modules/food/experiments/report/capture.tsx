@@ -132,6 +132,7 @@ export function EvaluationForm({
   return (
     <ActionForm
       action={saveEvaluation.bind(null, experimentId)}
+      warnUnsaved
       className="form-grid"
       resetOnSuccess
     >
@@ -203,6 +204,7 @@ export function ConclusionForm({
   return (
     <ActionForm
       action={addFinding.bind(null, projectId, experimentId)}
+      warnUnsaved
       className="form-grid"
       resetOnSuccess
     >
@@ -264,6 +266,7 @@ export function VerdictForm({ r }: { r: ExperimentReport }) {
   return (
     <ActionForm
       action={updateHypothesisStatus.bind(null, r.hypothesis.id)}
+      warnUnsaved
       className="print:hidden flex flex-wrap items-end gap-2"
     >
       <Field label="Cambiar el veredicto de la hipótesis" name="status">

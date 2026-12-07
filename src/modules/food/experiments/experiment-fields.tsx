@@ -83,7 +83,11 @@ export function ExperimentFields({
           </Select>
         </Field>
       )}
-      <Field label="Estado" name="status">
+      <Field
+        label="Estado"
+        name="status"
+        hint="Al marcarlo realizado o fallido, la composición de la receta queda congelada y el estado no vuelve atrás."
+      >
         <Select name="status" defaultValue={experiment?.status ?? "planned"}>
           <Options
             labels={

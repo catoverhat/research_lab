@@ -73,7 +73,7 @@ export async function finishCapture(
     return { error: "No se pudo guardar: la captura no es válida." };
 
   const { newest, stale, error } = await photosOf(supabase, `${owner}/${id}`);
-  if (error) return { error: `No se pudo guardar: ${error.message}` };
+  if (error) return dbError(error);
   if (newest.length === 0)
     return {
       error:
@@ -84,8 +84,7 @@ export async function finishCapture(
     const { error: removeError } = await supabase.storage
       .from(CAPTURE_BUCKET)
       .remove(stale);
-    if (removeError)
-      return { error: `No se pudo guardar: ${removeError.message}` };
+    if (removeError) return dbError(removeError);
   }
 
   const { error: updateError } = await supabase

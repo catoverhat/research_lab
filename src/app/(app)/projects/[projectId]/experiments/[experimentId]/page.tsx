@@ -1,9 +1,10 @@
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import { buttonVariants } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { date, label, missing, money, num, signed } from "@/shared/format";
 import { displayName, sessionClaims } from "@/core/auth/user";
+import { isId } from "@/shared/ids";
 import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { ActionForm, DeleteButton, SubmitButton } from "@/shared/ui/form";
@@ -45,8 +46,9 @@ type Props = { params: Promise<{ projectId: string; experimentId: string }> };
 
 // The tab and the printed/saved PDF are named after the run, so several reports can be told apart.
 export async function generateMetadata({ params }: Props) {
-  const { experimentId } = await params;
+  const { projectId, experimentId } = await params;
   const supabase = await requireUser();
+  if (!isId(projectId) || !isId(experimentId)) return { title: "Experimento" };
   const { data } = await supabase
     .from("experiments")
     .select("performed_on, formulations(code, version)")
@@ -63,6 +65,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function ExperimentPage({ params }: Props) {
   const { projectId, experimentId } = await params;
   const supabase = await requireUser();
+  if (!isId(projectId) || !isId(experimentId)) notFound();
   const [r, claims] = await Promise.all([
     loadExperimentReport(supabase, projectId, experimentId),
     sessionClaims(supabase),
@@ -110,7 +113,7 @@ export default async function ExperimentPage({ params }: Props) {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <p className={labelVariants()}>Informe de experimento</p>
-          <h1>
+          <h1 className="wrap-anywhere">
             {f.code} v{f.version} · {date(e.performed_on, "sin fecha")}{" "}
             <Badge status={e.status} className="align-middle">
               {label(experimentStatus, e.status)}
@@ -165,7 +168,7 @@ export default async function ExperimentPage({ params }: Props) {
         <StatTile
           label="Coste por ración"
           value={money(s.cost_per_serving)}
-          detail={`Precios del ${date(s.performed_on, "día de hoy")}${s.ingredients_without_price ? ` · ${missing(s.ingredients_without_price, "precio")}` : ""}`}
+          detail={`Precios del ${date(s.performed_on, "día de hoy")}${s.ingredients_without_price ? ` · ${missing(s.ingredients_without_price, "precio")} a esa fecha` : ""}`}
           trend={trendOf(
             costDiff?.abs ?? null,
             money(Math.abs(costDiff?.abs ?? 0)),
@@ -176,7 +179,7 @@ export default async function ExperimentPage({ params }: Props) {
         <StatTile
           label="Evaluadores"
           value={evaluators || "—"}
-          detail={`${r.evaluations.length} notas registradas`}
+          detail={`${r.evaluations.length} ${r.evaluations.length === 1 ? "nota registrada" : "notas registradas"}`}
         />
         <StatTile
           label="Referencia"
@@ -225,12 +228,9 @@ export default async function ExperimentPage({ params }: Props) {
         </details>
         <details id="capture-edit" className="card">
           <summary>Editar datos del experimento</summary>
-          <p className="muted">
-            Al marcarlo realizado o fallido, la composición de la receta queda
-            congelada.
-          </p>
           <ActionForm
             action={updateExperiment.bind(null, e.id)}
+            warnUnsaved
             className="form-grid"
           >
             <ExperimentFields
@@ -254,7 +254,8 @@ export default async function ExperimentPage({ params }: Props) {
           <DeleteButton
             action={deleteExperiment.bind(null, e.id, projectId)}
             className="danger-zone"
-            confirm="¿Borrar este experimento? También se borran las notas de sus evaluadores; sus conclusiones se conservan, sin experimento."
+            confirm="¿Borrar este experimento?"
+            consequence="También se borran las notas de sus evaluadores; sus conclusiones se conservan, sin experimento."
           >
             Borrar experimento
           </DeleteButton>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import type { Tables } from "@/shared/database/database.types";
 import { Field, Input, Select, Textarea } from "@/shared/ui/form";
 import { Options } from "@/shared/ui/options";

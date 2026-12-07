@@ -57,14 +57,17 @@ export function parseForm<T extends z.ZodType>(schema: T, formData: FormData) {
   return { data: undefined, state };
 }
 
-/** Turns a PostgREST error into a message for the form. */
-export function dbError(error: {
-  code?: string;
-  message: string;
-}): NonNullable<FormState> {
+/**
+ * Turns a PostgREST error into a message for the form. `duplicate` says what already exists when
+ * the caller knows (a unique constraint with a meaning of its own).
+ */
+export function dbError(
+  error: { code?: string; message: string },
+  duplicate = "Ya existe un registro con esos datos.",
+): NonNullable<FormState> {
   switch (error.code) {
     case "23505":
-      return { error: "Ya existe un registro con esos datos." };
+      return { error: duplicate };
     case "23503":
       return {
         error: error.message.startsWith("update or delete")
@@ -98,10 +101,21 @@ export function dbError(error: {
       if (error.message.includes("experiments_baseline_not_self"))
         return { error: "Un experimento no puede compararse consigo mismo." };
       return { error: "Algún valor no cumple las reglas de la base de datos." };
+    case "42501":
+      return { error: "No tienes permiso para cambiar este registro." };
+    case "22P02":
+      return {
+        error: "Algún dato no tiene el formato esperado. Revisa los campos.",
+      };
     case "PGRST116": // .single() found no row (RLS hides what is not yours)
     case "P0002":
       return { error: "El registro ya no existe o no es tuyo." };
     default:
-      return { error: `No se pudo guardar: ${error.message}` };
+      // Only the code is logged: Postgres messages can carry values of the row.
+      console.error("dbError:", error.code);
+      return {
+        error:
+          "No se pudo guardar. Reintenta; si sigue igual, recarga la página.",
+      };
   }
 }

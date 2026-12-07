@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import Link from "next/link";
+import { Link } from "@/shared/ui/link";
 import type { ReactNode } from "react";
 
 // `ariaLabel` starts with the visible text (WCAG 2.2, SC 2.5.3 Label in Name: it must contain it; starting with it is the W3C's best practice).
