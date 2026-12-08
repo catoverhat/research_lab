@@ -27,8 +27,8 @@ test("a project needs a title and a status; blanks become null", () => {
   const messages = Object.fromEntries(
     rejected.error?.issues.map((i) => [i.path[0], i.message]) ?? [],
   );
-  assert.equal(messages.title, "Obligatorio");
-  assert.equal(messages.status, "Opción no válida");
+  assert.equal(messages.title, "Rellena este campo.");
+  assert.equal(messages.status, "Elige una opción.");
 });
 
 test("the area must be an id when given", () => {

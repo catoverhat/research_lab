@@ -142,3 +142,58 @@ test("a form sent without connection says so and keeps what was typed", async ({
     ...browserErrors.filter((e) => !NETWORK_LOG.test(e)),
   );
 });
+
+test("a form with a field to fix says what to do next to it, sends nothing and takes the focus there", async ({
+  page,
+}) => {
+  const posts: string[] = [];
+  page.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
+  // «Más del doble» has a dialog of its own: an empty price must not reach it.
+  await go(page, "/products");
+  await page.locator("tbody tr a").first().click();
+  await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
+  await page.waitForLoadState("networkidle");
+  const priceForm = page.locator("section form");
+  const price = priceForm.locator('[name="price"]');
+  await priceForm.getByRole("button", { name: "Añadir precio" }).click();
+  await expect(priceForm).toContainText("Escribe un número.");
+  await expect(price).toHaveAttribute("aria-invalid", "true");
+  await expect(price).toHaveAccessibleDescription("Escribe un número.");
+  await expect(price).toBeFocused();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  expect(posts, "nothing was sent").toEqual([]);
+  // Offline too: the field to fix comes before the connection.
+  await page.context().setOffline(true);
+  try {
+    await priceForm.getByRole("button", { name: "Añadir precio" }).click();
+    await expect(priceForm).toContainText("Escribe un número.");
+    await expect(priceForm.getByRole("alert")).toHaveCount(0);
+  } finally {
+    await page.context().setOffline(false);
+  }
+  await shot(page, "form-client-error");
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, "form-client-error-movil");
+  if (desktop) await page.setViewportSize(desktop);
+  await dark(
+    page,
+    async () => {
+      await shot(page, "form-client-error-dark");
+    },
+    { reload: false },
+  );
+  // Typing fixes it: the message goes as the value becomes valid.
+  await price.fill("5");
+  await expect(priceForm).not.toContainText("Escribe un número.");
+  await expect(price).not.toHaveAttribute("aria-invalid", "true");
+
+  // «Greater than 0» is checked before sending too (the database and the server also require it).
+  await go(page, "/products?nuevo=1#nuevo-producto");
+  const form = page.locator("details form");
+  await fill(form, { brand: "Prueba", name: "Sin envase", package_size: "0" });
+  await form.getByRole("button", { name: "Crear producto" }).click();
+  await expect(form).toContainText("Escribe un número mayor que 0.");
+  await expect(form.locator('[name="package_size"]')).toBeFocused();
+  expect(posts, "still nothing sent").toEqual([]);
+});

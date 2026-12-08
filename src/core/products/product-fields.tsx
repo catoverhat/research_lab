@@ -41,13 +41,13 @@ export function ProductFields({
           <Field
             label="Tamaño del envase"
             name="package_size"
+            positive
             hint="En la unidad de abajo. Las recetas usan esta unidad."
           >
             <Input
               name="package_size"
               type="number"
               step="any"
-              min="0"
               required
               defaultValue={product?.package_size}
             />

@@ -2,6 +2,8 @@
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { Field as FieldPrimitive } from "@base-ui/react/field";
+import { Form } from "@base-ui/react/form";
 import { type Button, buttonVariants } from "@/shared/ui/button";
 import { cn } from "@/shared/ui/cn";
 import {
@@ -12,15 +14,18 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/shared/forms";
 import { clock } from "@/shared/format";
 import { isNetworkError, NO_CONNECTION } from "@/shared/network-error";
+import { mustBePositive, nativeMessage } from "./field-messages";
 import { AlertDialogCancel, AlertDialogPanel } from "./alert-dialog";
 import { DeleteIcon, LoadingIcon } from "./icons";
 import { useNotify } from "./toast";
@@ -118,19 +123,47 @@ export function ActionForm({
         () => lastField.current,
       );
     }
-    // After a rejected submit, take the keyboard and screen reader to the first field to fix.
-    if (state?.fieldErrors)
-      ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    // After a rejected submit, take the keyboard and screen reader to the first field to fix. Base UI's
+    // Form does it too, but only for its own fields (not the radios of ChoiceField) and a render later:
+    // the timeout lets this one, which knows them all, have the last word.
+    if (!state?.fieldErrors) return;
+    const timer = setTimeout(() => {
+      const first = ref.current?.querySelector<HTMLElement>(
+        '[aria-invalid="true"]',
+      );
+      first?.focus();
+      // Base UI selected the text: the first key would erase it. Number and date inputs have no selection.
+      if (
+        first instanceof HTMLTextAreaElement ||
+        (first instanceof HTMLInputElement &&
+          first.type !== "number" &&
+          first.type !== "date")
+      )
+        first.setSelectionRange(first.value.length, first.value.length);
+    });
+    return () => clearTimeout(timer);
   }, [state, resetOnSuccess, warnUnsaved, guard, id]);
 
   useEffect(() => {
     if (state) onState?.(state);
   }, [state, onState]);
 
+  // The server's errors, for Base UI's Form to show next to their fields and take the focus to the first.
+  const errors = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(state?.fieldErrors ?? {}).filter(
+          (entry): entry is [string, string[]] => entry[1] !== undefined,
+        ),
+      ),
+    [state],
+  );
+
   return (
-    <form
+    <Form
       ref={ref}
       action={formAction}
+      errors={errors}
       className={className}
       onFocus={
         warnUnsaved
@@ -185,29 +218,38 @@ export function ActionForm({
           Guardado a las {savedAt}
         </p>
       )}
-    </form>
+    </Form>
   );
 }
 
 /**
- * How a field is named: by its visible label or, when the design shows none, by an aria-label
- * (a placeholder is not a name). One of the two, never both (decided by the user, 2026-12-05).
+ * How a field is named: by its visible label (text, with a `sr-only` part if a column header is
+ * missing) or, when the design shows none, by an aria-label (a placeholder is not a name). One of
+ * the two, never both (decided by the user, 2026-12-05).
  */
 export type FieldName =
-  | { label: string; "aria-label"?: never }
+  | { label: ReactNode; "aria-label"?: never }
   | { label?: never; "aria-label": string };
 
-// What a control takes from its Field. Context, not cloneElement: a control that a server component
-// passes in can reach the Field still unresolved, and a clone would then miss it (no id on the server).
+// What a control takes from its Field: its name (when the design shows no label) and a ref, so the
+// Field can read the control's constraints to word the error. Context, not cloneElement: a control
+// that a server component passes in can reach the Field still unresolved, and a clone would miss it.
 const FieldControl = createContext<
-  | {
-      id: string;
-      describedBy?: string;
-      invalid?: true;
-      ariaLabel?: string;
-    }
+  | { control: RefObject<HTMLInputElement | null>; ariaLabel?: string }
   | undefined
 >(undefined);
+
+// What the messages read from the control (a select or textarea has the same `type` and attributes).
+const factsOf = (el: HTMLInputElement | null) =>
+  el && {
+    tagName: el.tagName,
+    type: el.type,
+    min: el.getAttribute("min"),
+    max: el.getAttribute("max"),
+    step: el.getAttribute("step"),
+    minlength: el.getAttribute("minlength"),
+    maxlength: el.getAttribute("maxlength"),
+  };
 
 export function Field({
   label,
@@ -215,80 +257,104 @@ export function Field({
   name,
   hint,
   wide,
+  positive,
+  className,
+  labelClassName,
   children,
 }: FieldName & {
   name: string;
   hint?: ReactNode;
   /** Spans the whole form grid (textareas). */
   wide?: boolean;
+  /** A number that has to be above 0 (`min` only reaches «0 or more»); empty is left to `required`. */
+  positive?: boolean;
+  /** For a field inside a row of controls, whose layout the form grid does not give. */
+  className?: string;
+  labelClassName?: string;
   /** One control: Input, Select or Textarea (below), which takes its id, description and errors from here. */
   children: ReactNode;
 }) {
-  const errors = useContext(FieldErrors)?.[name];
-  const id = useId();
-  // The label names the control; hint and error describe it (outside the label, so they are read once).
-  const describedBy =
-    [hint && `${id}-hint`, errors && `${id}-error`].filter(Boolean).join(" ") ||
-    undefined;
+  const serverErrors = useContext(FieldErrors)?.[name];
+  // Typed as an input because Base UI types every control so; a select or textarea has the same `type` and attributes.
+  const control = useRef<HTMLInputElement>(null);
   return (
-    <div className={wide ? "field sm:col-span-full" : "field"}>
+    <FieldPrimitive.Root
+      name={name}
+      validate={positive ? mustBePositive : undefined}
+      className={cn("field", wide && "sm:col-span-full", className)}
+    >
       {label && (
-        <label htmlFor={id} className="font-semibold">
+        <FieldPrimitive.Label className={cn("font-semibold", labelClassName)}>
           {label}
-        </label>
+        </FieldPrimitive.Label>
       )}
-      <FieldControl
-        value={{
-          id,
-          describedBy,
-          invalid: errors ? true : undefined,
-          ariaLabel,
-        }}
-      >
-        {children}
-      </FieldControl>
+      <FieldControl value={{ control, ariaLabel }}>{children}</FieldControl>
       {hint && (
-        <small id={`${id}-hint`} className="muted">
+        <FieldPrimitive.Description render={<small className="muted" />}>
           {hint}
-        </small>
+        </FieldPrimitive.Description>
       )}
-      {errors && (
-        <small id={`${id}-error`} className="text-error">
-          {errors.join(" ")}
-        </small>
-      )}
-    </div>
+      {/* On submit, and again on each change after that;
+          the server's errors go in the same place. */}
+      <FieldPrimitive.Error render={<small className="text-sm text-error" />}>
+        <FieldPrimitive.Validity>
+          {({ validity, error }) =>
+            nativeMessage(factsOf(control.current), validity, error) ??
+            serverErrors?.join(" ") ??
+            error
+          }
+        </FieldPrimitive.Validity>
+      </FieldPrimitive.Error>
+    </FieldPrimitive.Root>
   );
 }
 
-/** A control's own props plus what its Field gives it; outside a Field, its own props only. */
-function useFieldProps<
-  P extends { "aria-describedby"?: string; "aria-label"?: string },
->(props: P) {
-  const field = useContext(FieldControl);
-  if (!field) return props;
-  return {
-    ...props,
-    // The Field's id wins over the control's own: its label points to it.
-    id: field.id,
-    "aria-describedby":
-      [props["aria-describedby"], field.describedBy]
-        .filter(Boolean)
-        .join(" ") || undefined,
-    "aria-invalid": field.invalid,
-    "aria-label": props["aria-label"] ?? field.ariaLabel,
+// The control's own ref (a caller may focus it) and the Field's, which reads its constraints.
+// Base UI types every control as an input, hence the cast to the caller's element type.
+function joinRefs<T extends HTMLElement>(
+  field: { control: RefObject<HTMLInputElement | null> },
+  own: Ref<T> | undefined,
+) {
+  return (el: HTMLInputElement | null) => {
+    field.control.current = el;
+    if (typeof own === "function") own(el as T | null);
+    else if (own) own.current = el as T | null;
   };
 }
 
-/** The controls a Field holds. */
+/** The controls a Field holds. Outside one, they are the plain element. */
 export function Input(props: ComponentProps<"input">) {
-  return <input {...useFieldProps(props)} />;
+  const field = useContext(FieldControl);
+  if (!field) return <input {...props} />;
+  return (
+    <FieldPrimitive.Control
+      aria-label={field.ariaLabel}
+      {...props}
+      ref={joinRefs(field, props.ref)}
+    />
+  );
 }
 export function Select(props: ComponentProps<"select">) {
-  return <select {...useFieldProps(props)} />;
+  const field = useContext(FieldControl);
+  if (!field) return <select {...props} />;
+  return (
+    <FieldPrimitive.Control
+      aria-label={field.ariaLabel}
+      ref={joinRefs(field, props.ref)}
+      render={<select {...props} />}
+    />
+  );
 }
 export function Textarea(props: ComponentProps<"textarea">) {
-  return <textarea {...useFieldProps(props)} />;
+  const field = useContext(FieldControl);
+  if (!field) return <textarea {...props} />;
+  return (
+    <FieldPrimitive.Control
+      aria-label={field.ariaLabel}
+      ref={joinRefs(field, props.ref)}
+      render={<textarea {...props} />}
+    />
+  );
 }
 
 /**

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { texts } from "@/shared/ui/field-messages";
 
 export type FormState =
   | {
@@ -23,29 +24,27 @@ export type FormState =
   | undefined;
 
 const text = z.string().trim();
-const number = z.number("Número no válido");
+const number = z.number(texts.badNumber);
 
 // Empty input means "unknown": it is stored as null, never as "" or 0.
 const blankToNull = text.transform((v) => v || null);
 export const optionalText = blankToNull;
-export const requiredText = text.min(1, "Obligatorio");
-export const requiredNumber = text.min(1, "Obligatorio").transform(Number);
+export const requiredText = text.min(1, texts.required);
+export const requiredNumber = text.min(1, texts.number).transform(Number);
 export const positiveNumber = requiredNumber.pipe(
-  number.positive("Debe ser mayor que 0"),
+  number.positive(texts.positive),
 );
 export const nonNegativeNumber = requiredNumber.pipe(
-  number.min(0, "No puede ser negativo"),
+  number.min(0, texts.atLeast(0)),
 );
 export const optionalPositiveNumber = text
   .transform((v) => (v === "" ? null : Number(v)))
-  .pipe(number.positive("Debe ser mayor que 0").nullable());
+  .pipe(number.positive(texts.positive).nullable());
 export const optionalDate = blankToNull.pipe(
-  z.iso.date("Fecha no válida").nullable(),
+  z.iso.date(texts.badDate).nullable(),
 );
-export const optionalId = blankToNull.pipe(
-  z.guid("Selección no válida").nullable(),
-);
-export const requiredId = z.guid("Selecciona una opción");
+export const optionalId = blankToNull.pipe(z.guid(texts.option).nullable());
+export const requiredId = z.guid(texts.option);
 export const optionalBoolean = z
   .enum(["", "true", "false"])
   .transform((v) => (v === "" ? null : v === "true"));
@@ -54,7 +53,7 @@ export const optionalBoolean = z
 export const oneOf = <T extends Record<string, string>>(labels: T) =>
   z.enum(
     Object.keys(labels) as [keyof T & string, ...(keyof T & string)[]],
-    "Opción no válida",
+    texts.option,
   );
 
 export function parseForm<T extends z.ZodType>(schema: T, formData: FormData) {

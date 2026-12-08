@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { texts } from "@/shared/ui/field-messages";
 import {
   oneOf,
   optionalDate,
@@ -66,7 +67,7 @@ export const decisionSchema = z
       });
   });
 
-const requiredDate = requiredText.pipe(z.iso.date("Fecha no válida"));
+const requiredDate = requiredText.pipe(z.iso.date(texts.badDate));
 
 export const applicationSchema = z.object({
   applied_in: requiredText,

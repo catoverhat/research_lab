@@ -4,12 +4,13 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { type FormState, parseForm } from "@/shared/forms";
+import { texts } from "@/shared/ui/field-messages";
 import { createClient, requireUser } from "@/shared/supabase/server";
 import { authMessage } from "./messages";
 
 const signInSchema = z.object({
   email: z.email("Email no válido"),
-  password: z.string().min(1, "Obligatorio"),
+  password: z.string().min(1, texts.required),
   // Hidden input that the Turnstile widget adds to the form.
   "cf-turnstile-response": z.string().default(""),
 });

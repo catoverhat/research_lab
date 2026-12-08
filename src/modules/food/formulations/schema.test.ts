@@ -67,9 +67,9 @@ test("servings and serving size must be positive; the unit must be a known one",
       })
       .error?.issues.map((i) => [i.path[0], i.message]) ?? [],
   );
-  assert.equal(messages.status, "Opción no válida");
-  assert.equal(messages.servings, "Debe ser mayor que 0");
-  assert.equal(messages.serving_size, "Debe ser mayor que 0");
+  assert.equal(messages.status, "Elige una opción.");
+  assert.equal(messages.servings, "Escribe un número mayor que 0.");
+  assert.equal(messages.serving_size, "Escribe un número mayor que 0.");
   assert.ok(messages.serving_unit);
 });
 
@@ -99,8 +99,8 @@ test("an ingredient needs a product and a quantity above 0; the update takes no 
       .safeParse({ product_id: "", quantity: "0", notes: "" })
       .error?.issues.map((i) => [i.path[0], i.message]) ?? [],
   );
-  assert.equal(messages.product_id, "Selecciona una opción");
-  assert.equal(messages.quantity, "Debe ser mayor que 0");
+  assert.equal(messages.product_id, "Elige una opción.");
+  assert.equal(messages.quantity, "Escribe un número mayor que 0.");
   assert.deepEqual(
     ingredientUpdateSchema.parse({ product_id: id, quantity: "3", notes: "x" }),
     { quantity: 3, notes: "x" },

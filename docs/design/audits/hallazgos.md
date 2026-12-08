@@ -2,7 +2,7 @@
 
 Cada hallazgo de las auditorías, con un ID que no cambia ni se reutiliza. Cómo se lleva, en el [README](README.md). Gravedad de 0 a 4 de NN/g, la de la última comprobación. Origen: el ID que tuvo en su informe, en [la estática del 07/12/2026](2026-12-07_estatica.md) (U) o en [la de `ux-auditor` del 07/12/2026](2026-12-07_ux-auditor.md) (A).
 
-**Al 08/12/2026:** 9 abiertos, 2 de ellos en parte (gravedad 4: 0; 3: 0; 2: 7; 1: 2). Corregidos: 23. Descartados: 1. Al terminar la auditoría eran 32 abiertos. El estado se comprobó contra el código y el historial de git, no con una auditoría nueva.
+**Al 08/12/2026:** 8 abiertos, 2 de ellos en parte (gravedad 4: 0; 3: 0; 2: 6; 1: 2). Corregidos: 24. Descartados: 1. Al terminar la auditoría eran 32 abiertos. El estado se comprobó contra el código y el historial de git, no con una auditoría nueva.
 
 | ID | Origen | Hallazgo | Dónde | Estándar | Gr. | Estado |
 |---|---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Cada hallazgo de las auditorías, con un ID que no cambia ni se reutiliza. Cómo
 | UX-015 | A3 | «Nuevo producto» y «Nuevo proyecto» bajan al formulario, pero el foco se queda arriba | `src/app/(app)/products/page.tsx:68-73`, `src/app/(app)/page.tsx:79` | H7; SC 2.4.3 | 2 | Corregido (07/12/2026, `f905bce`) |
 | UX-016 | A4 | Un id mal formado da un error de servidor sin la barra de la app; una página vieja se ve entera y al guardar se pierde lo escrito | `src/app/(app)/products/[productId]/page.tsx:57-60` y las demás páginas con id | H9, H4 | 2 | Corregido (07/12/2026, `f905bce`) |
 | UX-017 | A5 | Mensajes que no dicen qué hacer («otros registros dependen de este», «ya existe un registro») o salen en inglés | `src/shared/forms.ts:66-72,105`, `src/core/products/capture-actions.ts:76,88` | H9, H5; SC 3.3.3 | 2 | Abierto en parte (07/12/2026): `f905bce` da en español los errores de permisos, de formato y de las reglas de la base, y deja decir qué está duplicado. Falta: «No se puede borrar: otros registros dependen de este» y el «Ya existe un registro con esos datos» por defecto no dicen qué hacer (`src/shared/forms.ts:80,88`) |
-| UX-018 | A6 | Los obligatorios vacíos muestran la burbuja del navegador; `min="0"` deja pasar un 0; lo opcional casi nunca se marca | `src/core/products/product-fields.tsx:25,51` y los demás `required` | H4, H9; SC 3.3.1 | 2 | Abierto (07/12/2026). Falta decidir: pregunta 4 de CON-1 |
+| UX-018 | A6 | Los obligatorios vacíos muestran la burbuja del navegador; `min="0"` deja pasar un 0; lo opcional casi nunca se marca | `src/core/products/product-fields.tsx:25,51` y los demás `required` | H4, H9; SC 3.3.1 | 2 | Corregido (08/12/2026): los formularios validan al enviar con su propio mensaje en español junto al campo, llevan el foco al primer error y `Field` dice «Escribe un número mayor que 0.» donde `min` no basta (pregunta 4 de CON-1) |
 | UX-019 | A7 | «Nuevo experimento» se ofrece sin recetas, con la lista vacía | `src/modules/food/experiments/experiments-section.tsx:95-109` | H5, H10 | 2 | Corregido (07/12/2026, `f905bce`) |
 | UX-020 | A8 | El alta de un experimento «Realizado» congela la receta sin decirlo | `src/modules/food/experiments/experiment-fields.tsx:86-96` | H5, H10 | 2 | Corregido (07/12/2026, `f905bce`) |
 | UX-021 | A9 | No se puede borrar un proyecto ni corregir un proveedor mal escrito | `src/core/projects/actions.ts`; sin pantalla de proveedores | H3 | 2 | Abierto (07/12/2026). Falta decidir: pregunta 5 de CON-1 |

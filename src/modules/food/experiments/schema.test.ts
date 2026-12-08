@@ -84,8 +84,8 @@ test("a new experiment needs its recipe, a valid date and a known status", () =>
       })
       .error?.issues.map((i) => [i.path[0], i.message]) ?? [],
   );
-  assert.equal(messages.status, "Opción no válida");
-  assert.equal(messages.performed_on, "Fecha no válida");
+  assert.equal(messages.status, "Elige una opción.");
+  assert.equal(messages.performed_on, "Escribe una fecha completa.");
 });
 
 test("only completed and failed count as recorded", () => {

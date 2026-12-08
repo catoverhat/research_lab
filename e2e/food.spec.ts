@@ -5,6 +5,7 @@ import {
   EMAIL,
   expect,
   fill,
+  closeToasts,
   go,
   openDetails,
   openProject,
@@ -77,9 +78,9 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
     ).toHaveCount(0);
     await phone(page, async () => {
       await expect(
-        page.locator(
-          'section:first-of-type tbody tr:first-child label[for^="notes-"]',
-        ),
+        page
+          .locator("section:first-of-type tbody tr:first-child label")
+          .filter({ hasText: "Notas" }),
         "on a phone each ingredient card names its notes field",
       ).toBeVisible();
       await shot(page, "recipe-frozen-movil");
@@ -117,6 +118,34 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
       frozenIngredients,
     );
     await expect(body).not.toContainText(/congelados/);
+
+    // a quantity of 0 is refused before sending, next to its field, in the editable row
+    // Out of the shots (a toast keeps animating, and dark mode waits for the animations to end).
+    await closeToasts(page, /^Cerrar: Versión nueva/);
+    const rowQuantity = page.locator(`${rowForm} [name="quantity"]`);
+    await fill(page.locator(rowForm), { quantity: "0" });
+    await page.locator(`${rowForm} button[type=submit]`).first().click();
+    await expect(page.locator(rowForm)).toContainText(
+      "Escribe un número mayor que 0.",
+    );
+    await expect(rowQuantity).toHaveAttribute("aria-invalid", "true");
+    await expect(rowQuantity).toBeFocused();
+    await shot(page, "recipe-row-error");
+    // Not `dark`: on this page the animations it waits for stand still for a few seconds after the switch.
+    const toggle = page.getByRole("button", {
+      name: "Cambiar entre modo claro y oscuro",
+    });
+    await toggle.click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.waitForTimeout(1000);
+    await shot(page, "recipe-row-error-dark");
+    await toggle.click();
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await page.waitForTimeout(1000);
+    const desktop = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, "recipe-row-error-movil");
+    if (desktop) await page.setViewportSize(desktop);
 
     // change a quantity, add and remove an ingredient
     await fill(page.locator(rowForm), { quantity: "7" });

@@ -222,14 +222,13 @@ export default async function ProjectsPage({
                     action={renameArea.bind(null, a.id)}
                     className="contents"
                   >
-                    <div className="col-span-2 sm:col-span-1">
-                      <input
-                        name="name"
-                        required
-                        aria-label={`Nombre del área ${a.name}`}
-                        defaultValue={a.name}
-                      />
-                    </div>
+                    <Field
+                      aria-label={`Nombre del área ${a.name}`}
+                      name="name"
+                      className="col-span-2 sm:col-span-1"
+                    >
+                      <Input name="name" required defaultValue={a.name} />
+                    </Field>
                     <SubmitButton
                       variant="secondary"
                       className="w-full sm:w-auto"

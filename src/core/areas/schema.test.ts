@@ -9,7 +9,7 @@ test("an area needs a name; the notes are optional and a blank becomes null", ()
   });
   const rejected = areaSchema.safeParse({ name: "   ", notes: "" });
   assert.equal(rejected.success, false);
-  assert.equal(rejected.error?.issues[0]?.message, "Obligatorio");
+  assert.equal(rejected.error?.issues[0]?.message, "Rellena este campo.");
   assert.deepEqual(rejected.error?.issues[0]?.path, ["name"]);
 });
 

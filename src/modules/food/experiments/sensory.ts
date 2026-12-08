@@ -2,6 +2,7 @@
 // (docs/scales.md). The database checks each scale's range; this file says what the points mean.
 
 import { num, signed } from "@/shared/format";
+import { texts } from "@/shared/ui/field-messages";
 
 export type Scale = "hedonic" | "jar";
 
@@ -162,7 +163,7 @@ export function parseEvaluation(
   | { data: undefined; fieldErrors: Record<string, string[]> } {
   const fieldErrors: Record<string, string[]> = {};
   const evaluator = textField(formData, "evaluator").trim();
-  if (!evaluator) fieldErrors.evaluator = ["Obligatorio"];
+  if (!evaluator) fieldErrors.evaluator = [texts.required];
   const comment = textField(formData, "comment").trim() || null;
 
   const scores = new Map<string, { scale: Scale; score: number }>();

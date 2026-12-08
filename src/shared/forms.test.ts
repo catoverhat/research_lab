@@ -194,3 +194,13 @@ test("a duplicate says what the caller knows, and an unknown error says what to 
   assert.match(dbError({ code: "42501", message: "rls" }).error!, /permiso/);
   assert.match(dbError({ code: "22P02", message: "uuid" }).error!, /formato/);
 });
+
+test("the server's messages say what to do, like the browser's", () => {
+  const message = (schema: z.ZodType, value: string) =>
+    schema.safeParse(value).error?.issues[0]?.message;
+  assert.equal(message(positiveNumber, ""), "Escribe un número.");
+  assert.equal(message(positiveNumber, "x"), "Escribe solo un número.");
+  assert.equal(message(positiveNumber, "0"), "Escribe un número mayor que 0.");
+  assert.equal(message(nonNegativeNumber, "-1"), "Escribe 0 o más.");
+  assert.equal(message(optionalId, "x"), "Elige una opción.");
+});

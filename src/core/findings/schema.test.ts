@@ -26,8 +26,8 @@ test("a finding needs a statement and an evidence level; no hypothesis is null",
   const messages = Object.fromEntries(
     rejected.error?.issues.map((i) => [i.path[0], i.message]) ?? [],
   );
-  assert.equal(messages.statement, "Obligatorio");
-  assert.equal(messages.evidence_level, "Opción no válida");
+  assert.equal(messages.statement, "Rellena este campo.");
+  assert.equal(messages.evidence_level, "Elige una opción.");
 });
 
 test("a finding's hypothesis must be an id when given", () => {
@@ -39,7 +39,7 @@ test("a finding's hypothesis must be an id when given", () => {
   assert.equal(
     findingSchema.safeParse({ ...finding, hypothesis_id: "abc" }).error
       ?.issues[0]?.message,
-    "Selección no válida",
+    "Elige una opción.",
   );
 });
 

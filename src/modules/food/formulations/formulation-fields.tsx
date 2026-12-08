@@ -29,21 +29,19 @@ export function FormulationFields({
           <Options labels={formulationStatus} />
         </Select>
       </Field>
-      <Field label="Raciones por lote" name="servings">
+      <Field label="Raciones por lote" name="servings" positive>
         <Input
           name="servings"
           type="number"
           step="any"
-          min="0"
           defaultValue={formulation?.servings ?? ""}
         />
       </Field>
-      <Field label="Tamaño de la ración" name="serving_size">
+      <Field label="Tamaño de la ración" name="serving_size" positive>
         <Input
           name="serving_size"
           type="number"
           step="any"
-          min="0"
           defaultValue={formulation?.serving_size ?? ""}
         />
       </Field>

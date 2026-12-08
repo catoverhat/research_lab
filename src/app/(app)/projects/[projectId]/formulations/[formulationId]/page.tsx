@@ -181,42 +181,46 @@ export default async function FormulationPage({
                             </span>
                           </>
                         ) : (
-                          <>
-                            <label
-                              htmlFor={`quantity-${i.id}`}
-                              className={cn(labelVariants(), rowLabel)}
-                            >
-                              Cantidad
-                              <span className="sr-only"> de {name}</span>
-                            </label>
-                            <input
-                              id={`quantity-${i.id}`}
+                          <Field
+                            label={
+                              <>
+                                Cantidad
+                                <span className="sr-only"> de {name}</span>
+                              </>
+                            }
+                            name="quantity"
+                            positive
+                            className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2 sm:grid-cols-[1fr_auto] [&>small]:col-span-full"
+                            labelClassName={cn(labelVariants(), rowLabel)}
+                          >
+                            <Input
                               name="quantity"
                               type="number"
                               step="any"
-                              min="0"
                               required
                               defaultValue={i.quantity}
                             />
                             <span className="muted">{unit}</span>
-                          </>
+                          </Field>
                         )}
                       </div>
-                      <div className="grid gap-1 sm:min-w-40 sm:flex-1">
-                        <label
-                          htmlFor={`notes-${i.id}`}
-                          className={cn(labelVariants(), rowLabel)}
-                        >
-                          Notas<span className="sr-only"> de {name}</span>
-                        </label>
-                        <textarea
-                          id={`notes-${i.id}`}
+                      <Field
+                        label={
+                          <>
+                            Notas<span className="sr-only"> de {name}</span>
+                          </>
+                        }
+                        name="notes"
+                        className="sm:min-w-40 sm:flex-1"
+                        labelClassName={cn(labelVariants(), rowLabel)}
+                      >
+                        <Textarea
                           name="notes"
                           rows={2}
                           placeholder="Marca, medición, sustituciones…"
                           defaultValue={i.notes ?? ""}
                         />
-                      </div>
+                      </Field>
                       <SubmitButton
                         variant="secondary"
                         className="justify-self-start"
@@ -264,15 +268,10 @@ export default async function FormulationPage({
             <Field
               label="Cantidad"
               name="quantity"
+              positive
               hint="En la unidad del producto (g, ml o ud.)."
             >
-              <Input
-                name="quantity"
-                type="number"
-                step="any"
-                min="0"
-                required
-              />
+              <Input name="quantity" type="number" step="any" required />
             </Field>
             <Field label="Notas" name="notes" wide>
               <Textarea name="notes" rows={1} />

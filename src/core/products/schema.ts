@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { texts } from "@/shared/ui/field-messages";
 import {
   nonNegativeNumber,
   oneOf,
@@ -43,7 +44,7 @@ export const captureSchema = z.object({
 // No source URL: a shop's page changes or disappears, so it adds nothing later (decided 2026-12-06).
 export const priceSchema = z.object({
   price: nonNegativeNumber,
-  observed_on: z.iso.date("Fecha no válida"),
+  observed_on: z.iso.date(texts.badDate),
   // Supplier name; created on the fly when it doesn't exist yet.
   supplier: optionalText,
   in_stock: optionalBoolean,
