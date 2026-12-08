@@ -222,9 +222,9 @@ insert into public.hypotheses (id, project_id, statement)
 values ('70000000-0000-0000-0000-0000000000c1', '20000000-0000-0000-0000-0000000000c1', 'Más cacao, más amargor');
 update public.experiments set hypothesis_id = '70000000-0000-0000-0000-0000000000c1'
 where id = '50000000-0000-0000-0000-0000000000c1';
-select lives_ok(
+select throws_ok(
   $$ delete from public.hypotheses where id = '70000000-0000-0000-0000-0000000000c1' $$,
-  'deleting a hypothesis unlinks its recorded experiment'
+  '23503', null, 'a hypothesis tested by a recorded experiment is not deleted'
 );
 
 insert into public.research_projects (id, title) values ('20000000-0000-0000-0000-0000000000c2', 'Scratch');

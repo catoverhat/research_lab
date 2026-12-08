@@ -125,10 +125,10 @@ isOneToOne: false
       referencedColumns: ["formulation_id"]
     },{
       foreignKeyName: "experiments_hypothesis_id_fkey"
-      columns: ["hypothesis_id"]
+      columns: ["hypothesis_id","owner_id"]
 isOneToOne: false
       referencedRelation: "hypotheses"
-      referencedColumns: ["id"]
+      referencedColumns: ["id","owner_id"]
     }
                   ]
                 },"findings": {
@@ -872,12 +872,6 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "v_sensory_comparison"
       referencedColumns: ["formulation_id"]
-    },{
-      foreignKeyName: "experiments_hypothesis_id_fkey"
-      columns: ["hypothesis_id"]
-isOneToOne: false
-      referencedRelation: "hypotheses"
-      referencedColumns: ["id"]
     },{
       foreignKeyName: "formulations_project_id_fkey"
       columns: ["project_id"]

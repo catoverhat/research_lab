@@ -21,7 +21,7 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Fuente | `sources` | De dónde sale un dato: bibliográfica, comercial (la página de un precio), etiqueta, observación u otra |
 | Ficha nutricional | `product_nutrition` | Los valores de la etiqueta (o de una referencia oficial) por la porción que declara (`basis_quantity`) |
 | Nota de excepción | `notes` | Lo que no siguió el proceso normal. Empieza con una etiqueta: `Referencia:`, `Derivado:`, `Máximo:`, `Confirmado por el usuario:`, `No importado:`, `Observación:` o `Pendiente:` |
-| Hipótesis | `hypotheses` | Lo que se cree y se quiere poner a prueba. Estados: pendiente, en prueba, respaldada, refutada e inconclusa |
+| Hipótesis | `hypotheses` | Lo que se cree y se quiere poner a prueba. Se crea en la app, antes del resultado. Estados: pendiente, en prueba, respaldada, refutada e inconclusa. Su enunciado y su razonamiento se congelan en cuanto un experimento realizado la pone a prueba (el veredicto sí cambia), y solo se borra sin experimentos |
 | Hallazgo | `findings` | Lo que se concluyó, con su nivel de evidencia. Un dato con su base no es un hallazgo: es una comprobación (herramientas) o una afirmación (conocimiento) |
 | Nivel de evidencia | `findings.evidence_level` | Confirmado (comprobado), preliminar (observado o derivado, sin confirmar) y anecdótico (no controlado) |
 | Adjunto | `attachments` | Una foto, etiqueta, factura o documento guardado en Storage |
