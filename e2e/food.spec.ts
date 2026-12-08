@@ -101,6 +101,8 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
 
     // a new version
     await button("Crear versión nueva").click();
+    // The notice's key leaves the URL after mounting: wait for the clean one before reading it.
+    await expect(page).toHaveURL(/\/formulations\/[0-9a-f-]{36}$/);
     await expect(page).not.toHaveURL(frozenUrl);
     newVersionUrl = page.url();
     await expect(body).toContainText("Borrador");
@@ -181,7 +183,8 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
     const newExperiment = page.locator("#experimentos details form");
     await fill(newExperiment, { status: "planned", conditions: "Smoke" });
     await button("Crear experimento").click();
-    await expect(page).toHaveURL(/\/experiments\//);
+    // The notice's key leaves the URL after mounting: wait for the clean one before reading it.
+    await expect(page).toHaveURL(/\/experiments\/[0-9a-f-]{36}$/);
     experimentUrl = page.url();
     const experimentId = experimentUrl.split("/").at(-1);
     await expect(body).toContainText("Registrar datos");
