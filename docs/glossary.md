@@ -7,7 +7,7 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Término | En la base | Significado |
 |---|---|---|
 | Entrar / Salir | Supabase Auth | Iniciar y cerrar sesión, con contraseña o con passkey. La UI usa siempre este par |
-| Proyecto | `research_projects` | Una investigación con objetivo y alcance. Su `module` dice de qué tipo es (`food`, `tools` o `knowledge`). Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo, no borrarlo. Tiene una clave y puede tener un área. Su tipo no cambia |
+| Proyecto | `research_projects` | Una investigación con objetivo y alcance. Su `module` dice de qué tipo es (`food`, `tools` o `knowledge`). Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo; solo se borra uno vacío (sin recetas, hipótesis, hallazgos, informes, fuentes, adjuntos, evaluaciones de herramientas ni preguntas de conocimiento), y su clave no se reutiliza. Tiene una clave y puede tener un área. Su tipo no cambia |
 | Clave | `research_projects.key`, `key_number` | El código corto de un proyecto: `ALI-1`, `HER-1`, `CON-1` (y `COM-` cuando llegue compras). Prefijo del tipo y siguiente número del dueño en ese tipo. La asigna la base al crear el proyecto y no cambia nunca. Se cita en commits, conversaciones y en el contexto para la IA. Ver [nomenclature.md](nomenclature.md) |
 | Área | `areas`, `research_projects.area_id` | El tema con el que la persona usuaria agrupa sus proyectos («Comida y bebida», «Software»). Es un vocabulario propio y distinto del tipo (Módulo). Es opcional («Sin área»), su nombre no se repite (sin distinguir mayúsculas) y un área en uso no se borra. Ver [nomenclature.md](nomenclature.md) |
 | Módulo | `research_projects.module` | Lo propio de un tipo de investigación (alimentos, herramientas y conocimiento ahora, compras en el futuro). El resto es el núcleo común. Ver `architecture.md` |
@@ -15,7 +15,7 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Producto | `products` | Una presentación comercial concreta de un ingrediente: marca, nombre, tamaño del envase y unidad. Munné 5 oz y Munné 16 oz son dos productos |
 | Unidad | `products.unit` | `g`, `ml` o `unit` (en la UI, "ud."). Las cantidades de las recetas van siempre en la unidad del producto |
 | Producto en uso | — | El que tiene precios o aparece en alguna receta. Su tamaño y su unidad ya no cambian: otra presentación es otro producto |
-| Proveedor | `suppliers` | Dónde se compra o se vio el precio: un supermercado, una tienda en línea |
+| Proveedor | `suppliers` | Dónde se compra o se vio el precio: un supermercado, una tienda en línea. Se renombra; uno sin precios se borra; uno con precios se une con el bueno («Unir proveedores»: mueve sus precios al otro y borra el mal escrito) |
 | Precio | `product_prices` | Una observación del precio de un producto en una fecha. Solo se añade; nunca se edita ni se borra: uno equivocado se anula. Por ahora, siempre en DOP |
 | Anulación | `product_prices.voided_on`, `void_reason` | Un precio equivocado se anula con su motivo. Sigue en el historial, marcado, y deja de contar en los costes y en el «último precio». Es definitiva: si se anuló el malo, se añade el bueno otra vez |
 | Fuente | `sources` | De dónde sale un dato: bibliográfica, comercial (la página de un precio), etiqueta, observación u otra |

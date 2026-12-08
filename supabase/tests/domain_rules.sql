@@ -3,7 +3,7 @@
 -- and multi-step operations (new recipe version, price with its source) are one transaction.
 begin;
 
-select plan(34);
+select plan(36);
 
 insert into auth.users (id, raw_app_meta_data, raw_user_meta_data) values
   ('10000000-0000-0000-0000-0000000000c1', '{}', '{}'),
@@ -232,9 +232,17 @@ insert into public.formulations (id, project_id, code)
 values ('40000000-0000-0000-0000-0000000000c3', '20000000-0000-0000-0000-0000000000c2', 'X01');
 insert into public.formulation_ingredients (formulation_id, product_id, quantity)
 values ('40000000-0000-0000-0000-0000000000c3', '30000000-0000-0000-0000-0000000000c1', 10);
+select throws_ok(
+  $$ delete from public.research_projects where id = '20000000-0000-0000-0000-0000000000c2' $$,
+  '23503', null, 'a project with a recipe is not deleted (only an empty one is)'
+);
+select lives_ok(
+  $$ delete from public.formulations where id = '40000000-0000-0000-0000-0000000000c3' $$,
+  'a recipe without experiments can be deleted even if its products are in use'
+);
 select lives_ok(
   $$ delete from public.research_projects where id = '20000000-0000-0000-0000-0000000000c2' $$,
-  'deleting a project without experiments cascades through recipes that use products in use'
+  'once empty, the project is deleted'
 );
 
 -- Deleting a recorded experiment is still the explicit way to undo it.

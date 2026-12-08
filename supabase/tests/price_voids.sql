@@ -206,15 +206,15 @@ select is(
 );
 update public.product_prices set void_reason = 'wrong supplier'
 where id = '60000000-0000-0000-0000-0000000000e5';
-select lives_ok(
+select throws_ok(
   $$ delete from public.suppliers where id = '70000000-0000-0000-0000-0000000000e1' $$,
-  'deleting a supplier is not blocked by a voided price (set null)'
+  '23503', null, 'a supplier with a voided price is not deleted (it is merged)'
 );
 select is(
   (select row(supplier_id, void_reason)::text from public.product_prices
    where id = '60000000-0000-0000-0000-0000000000e5'),
-  '(,"wrong supplier")',
-  'the price loses its supplier and keeps its void'
+  '(70000000-0000-0000-0000-0000000000e1,"wrong supplier")',
+  'the price keeps its supplier and its void'
 );
 
 -- Even the table owner cannot choose the date; the trigger sets it.

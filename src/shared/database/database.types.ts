@@ -515,6 +515,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"project_key_counters": {
+                  Row: {
+                    "last_number": number,"module": string,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_number": number,"module": string,"owner_id"?: string
+                  }
+                  Update: {
+                    "last_number"?: number,"module"?: string,"owner_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"research_projects": {
                   Row: {
                     "area_id": string | null,"created_at": string,"id": string,"key": string,"key_number": number,"module": string,"objective": string | null,"owner_id": string,"scope": string | null,"status": string,"title": string
@@ -1119,6 +1133,9 @@ isOneToOne: false
                            },
 "keepalive":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"merge_suppliers":
+{ Args: { "p_from": string,"p_into": string }; Returns: number
                            },
 "project_key_prefix":
 { Args: { "module": string }; Returns: string

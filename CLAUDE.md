@@ -132,13 +132,13 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 
 - No inventes información experimental, precios ni valores nutricionales. Lo que no se sabe queda `null`.
 - Distingue lo comprobado (`findings.evidence_level = 'confirmed'`), lo preliminar, las hipótesis (`hypotheses`) y lo planificado (`experiments.status = 'planned'`).
-- Un precio nunca se edita ni se borra, ni siquiera con un script: uno mal tecleado se anula con su motivo (`voided_on`, `void_reason`) y se añade el bueno. La anulación es definitiva y el precio anulado sigue en el historial pero no cuenta en ningún coste (decidido por el usuario el 2026-12-08). La base lo impone. Una receta con experimentos realizados no cambia su composición (productos y cantidades): se crea `version + 1` con `parent_id`. Sus notas sí se pueden editar.
+- Un precio nunca se edita ni se borra, ni siquiera con un script: uno mal tecleado se anula con su motivo (`voided_on`, `void_reason`) y se añade el bueno. La anulación es definitiva y el precio anulado sigue en el historial pero no cuenta en ningún coste (decidido por el usuario el 2026-12-08). La base lo impone. La única excepción es unir un proveedor mal escrito con el bueno (`merge_suppliers`): mueve sus precios al bueno, porque la observación es la misma y solo su nombre estaba repetido; un proveedor con precios no se borra, se une. Una receta con experimentos realizados no cambia su composición (productos y cantidades): se crea `version + 1` con `parent_id`. Sus notas sí se pueden editar.
 - Un experimento realizado o fallido no vuelve a planificado ni a cancelado (confirmado por el usuario el 2026-11-27). Si se registró por error, se borra.
 - Una evaluación de herramienta realizada no cambia de herramienta, revisión ni ámbito. Si el repo cambia, se evalúa otra vez y se compara con la anterior.
 - En una comprobación, lo que dice la documentación de la herramienta es `claimed`, no `read`, hasta verlo en su código.
 - Las cantidades de receta van en la unidad del producto (`g`, `ml` o `unit`). Un producto con precios o en recetas no cambia de tamaño ni de unidad: otra presentación es otro producto.
 - Por ahora todos los precios son en DOP: las vistas suman sin separar monedas.
-- Un proyecto no cambia de tipo ni de clave: la clave (`ALI-1`, `HER-1`) la asigna la base y se cita en commits y conversaciones.
+- Un proyecto no cambia de tipo ni de clave: la clave (`ALI-1`, `HER-1`) la asigna la base y se cita en commits y conversaciones. Solo se borra un proyecto vacío, y su clave no se reutiliza nunca (el número sale de un contador que solo sube); para uno que ya no se usa, se archiva (decidido por el usuario el 2026-12-08).
 
 ## Supabase: proyecto propio, mismo flujo que shots-bar
 
@@ -152,6 +152,7 @@ Antes de cambiar algo de Supabase, consulta la documentación oficial: https://s
   - `revoke all ... from anon, authenticated` y después grants explícitos;
   - una política por operación con `(select auth.uid()) = owner_id`, `to authenticated`;
   - índices para `owner_id` y para cada FK.
+  - Excepción: una tabla interna que la API no usa (como `project_key_counters`) lleva RLS activado sin políticas ni grants, y solo la escribe una función `security definer`; su índice de `owner_id` puede ser la clave primaria.
 - Vistas: `with (security_invoker = true)`, `revoke all from anon, authenticated` y `grant select to authenticated`.
 - Funciones: `security invoker` por defecto, con `set search_path = ''`. Si hace falta `security definer`: nombres calificados y `grant execute` explícito.
 - Flujo:

@@ -17,7 +17,7 @@ Formato `PREFIJO-número`, por ejemplo `ALI-1`.
 | `knowledge` | `CON` | Conocimiento (decidido por el usuario el 2026-12-07) |
 | compras | `COM` | Cuando llegue el módulo |
 
-- La asigna la base al crear el proyecto: el prefijo del tipo (función `project_key_prefix`, la única lista de prefijos; un tipo sin prefijo falla) y el siguiente número del dueño en ese tipo.
+- La asigna la base al crear el proyecto: el prefijo del tipo (función `project_key_prefix`, la única lista de prefijos; un tipo sin prefijo falla) y el siguiente número del dueño en ese tipo, de un contador que solo sube.
 - No cambia nunca, ni el tipo del proyecto.
 - Sin ceros a la izquierda: para ordenar se usa el número, no el texto.
 - Se cita en commits, conversaciones y en el contexto para la IA.
@@ -89,4 +89,4 @@ PARA se usa en parte: su «Área».
 ## Atajos conocidos
 
 - `shortcut:` la búsqueda no tiene índice. Con cientos de proyectos basta; con miles, un índice trigram (`pg_trgm`) sobre `search_text`. Ver [database-design.md](database-design.md#atajos-conocidos).
-- `shortcut:` `key_number` es el máximo + 1 del dueño y el tipo. Si se borrara el último proyecto de un tipo, su número se reutilizaría. La app no borra proyectos; si llega a pasar, un contador por tipo.
+- `key_number` sale de un contador por dueño y tipo (`project_key_counters`) que solo sube: borrar un proyecto vacío no libera su clave ([decisión 36](database-design.md)).

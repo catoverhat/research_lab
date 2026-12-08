@@ -24,6 +24,8 @@ select is(
 select is(
   (select count(*) from pg_class
    where relnamespace = 'public'::regnamespace and relkind in ('r', 'v')
+     -- the key counters are internal: the API never touches them (empty_projects_and_supplier_merge.sql)
+     and relname <> 'project_key_counters'
      and not has_table_privilege('authenticated', oid, 'select')),
   0::bigint,
   'authenticated can read every public table and view'
@@ -59,7 +61,7 @@ select is(
 
 select is(
   (select count(*) from pg_tables t
-   where t.schemaname = 'public'
+   where t.schemaname = 'public' and t.tablename <> 'project_key_counters'
      and (select count(*) from pg_policies p
           where p.schemaname = 'public' and p.tablename = t.tablename
             and p.roles = '{authenticated}'
