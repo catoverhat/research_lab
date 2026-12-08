@@ -9,7 +9,7 @@ Plataforma de investigación para decidir con evidencia, con un núcleo común y
 | RF-01 | Registrar proyectos de investigación con objetivo, alcance y estado | `research_projects` |
 | RF-02 | Catálogo de ingredientes genéricos y de productos comerciales (marca y presentación) | `ingredients`, `products` |
 | RF-03 | Información nutricional normalizada por producto: de su etiqueta o, si la etiqueta no tiene tabla, de una base de referencia oficial, con la fuente indicada | `product_nutrition`, `sources` |
-| RF-04 | Historial de precios y disponibilidad por proveedor | `product_prices`, `suppliers`, `v_price_history` |
+| RF-04 | Historial de precios y disponibilidad por proveedor; un precio equivocado se anula con su motivo y no cuenta en los costes | `product_prices`, `suppliers`, `v_price_history` |
 | RF-05 | Formulaciones versionadas, separadas de sus ejecuciones | `formulations`, `formulation_ingredients` |
 | RF-06 | Varias ejecuciones (experimentos) por formulación, planificadas o realizadas | `experiments` |
 | RF-07 | Evaluación sensorial con atributos libres (sabor, intensidad, amargor, dulzor, textura, global) | `sensory_evaluations` |
@@ -31,7 +31,7 @@ Plataforma de investigación para decidir con evidencia, con un núcleo común y
 | RNF-01 | Genérico: estudiar otra receta no requiere cambiar el esquema |
 | RNF-02 | Los datos derivados se calculan en vistas y no se guardan |
 | RNF-03 | Cada usuario solo ve y modifica lo suyo (RLS en todas las tablas) |
-| RNF-04 | La historia es inmutable: los precios solo se añaden y las recetas probadas se congelan |
+| RNF-04 | La historia es inmutable: los precios solo se añaden o se anulan (nunca se editan ni se borran) y las recetas probadas se congelan |
 | RNF-05 | No se inventa información experimental. Lo desconocido queda `null` |
 | RNF-06 | Los cambios de esquema van solo en migraciones SQL versionadas, siempre hacia adelante |
 | RNF-07 | Cabe en el plan Free de Supabase. Un keepalive evita la pausa por inactividad |

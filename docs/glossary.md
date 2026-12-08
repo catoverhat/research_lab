@@ -16,7 +16,8 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Unidad | `products.unit` | `g`, `ml` o `unit` (en la UI, "ud."). Las cantidades de las recetas van siempre en la unidad del producto |
 | Producto en uso | — | El que tiene precios o aparece en alguna receta. Su tamaño y su unidad ya no cambian: otra presentación es otro producto |
 | Proveedor | `suppliers` | Dónde se compra o se vio el precio: un supermercado, una tienda en línea |
-| Precio | `product_prices` | Una observación del precio de un producto en una fecha. Solo se añade; nunca se edita. Por ahora, siempre en DOP |
+| Precio | `product_prices` | Una observación del precio de un producto en una fecha. Solo se añade; nunca se edita ni se borra: uno equivocado se anula. Por ahora, siempre en DOP |
+| Anulación | `product_prices.voided_on`, `void_reason` | Un precio equivocado se anula con su motivo. Sigue en el historial, marcado, y deja de contar en los costes y en el «último precio». Es definitiva: si se anuló el malo, se añade el bueno otra vez |
 | Fuente | `sources` | De dónde sale un dato: bibliográfica, comercial (la página de un precio), etiqueta, observación u otra |
 | Ficha nutricional | `product_nutrition` | Los valores de la etiqueta (o de una referencia oficial) por la porción que declara (`basis_quantity`) |
 | Nota de excepción | `notes` | Lo que no siguió el proceso normal. Empieza con una etiqueta: `Referencia:`, `Derivado:`, `Máximo:`, `Confirmado por el usuario:`, `No importado:`, `Observación:` o `Pendiente:` |

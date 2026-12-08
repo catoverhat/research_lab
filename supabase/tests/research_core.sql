@@ -1,6 +1,6 @@
 begin;
 
-select plan(42);
+select plan(43);
 
 insert into auth.users (id, raw_app_meta_data, raw_user_meta_data) values
   ('10000000-0000-0000-0000-00000000000a', '{}', '{}'),
@@ -272,7 +272,10 @@ select throws_ok(
 );
 
 update public.research_projects set title = 'hacked' where id = '20000000-0000-0000-0000-000000000001';
-delete from public.product_prices;
+update public.product_prices set void_reason = 'hacked';
+
+-- Nobody deletes a price (it is voided instead): the privilege is gone, not just the policy.
+select throws_ok('delete from public.product_prices', '42501', null, 'nobody can delete prices');
 
 -- The Storage API sets this before deleting; with it, only RLS decides.
 select set_config('storage.allow_delete_query', 'true', true);
@@ -316,7 +319,11 @@ select is(
   'another user cannot update projects'
 );
 
-select is((select count(*) from public.product_prices), 3::bigint, 'another user cannot delete prices');
+select is(
+  (select count(*) from public.product_prices where void_reason is null),
+  3::bigint,
+  'another user cannot void prices'
+);
 
 -- Anonymous API key: no table access, only keepalive.
 reset role;

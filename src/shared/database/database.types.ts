@@ -465,14 +465,14 @@ isOneToOne: false
                   ]
                 },"product_prices": {
                   Row: {
-                    "created_at": string,"currency": string,"id": string,"in_stock": boolean | null,"notes": string | null,"observed_on": string,"owner_id": string,"price": number,"product_id": string,"source_id": string | null,"supplier_id": string | null
+                    "created_at": string,"currency": string,"id": string,"in_stock": boolean | null,"notes": string | null,"observed_on": string,"owner_id": string,"price": number,"product_id": string,"source_id": string | null,"supplier_id": string | null,"void_reason": string | null,"voided_on": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"currency"?: string,"id"?: string,"in_stock"?: boolean | null,"notes"?: string | null,"observed_on"?: string,"owner_id"?: string,"price": number,"product_id": string,"source_id"?: string | null,"supplier_id"?: string | null
+                    "created_at"?: string,"currency"?: string,"id"?: string,"in_stock"?: boolean | null,"notes"?: string | null,"observed_on"?: string,"owner_id"?: string,"price": number,"product_id": string,"source_id"?: string | null,"supplier_id"?: string | null,"void_reason"?: string | null,"voided_on"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"currency"?: string,"id"?: string,"in_stock"?: boolean | null,"notes"?: string | null,"observed_on"?: string,"owner_id"?: string,"price"?: number,"product_id"?: string,"source_id"?: string | null,"supplier_id"?: string | null
+                    "created_at"?: string,"currency"?: string,"id"?: string,"in_stock"?: boolean | null,"notes"?: string | null,"observed_on"?: string,"owner_id"?: string,"price"?: number,"product_id"?: string,"source_id"?: string | null,"supplier_id"?: string | null,"void_reason"?: string | null,"voided_on"?: string | null
                   }
                   Relationships: [
                     {
@@ -946,7 +946,7 @@ isOneToOne: false
                   ]
                 },"v_price_history": {
                   Row: {
-                    "brand": string | null,"created_at": string,"currency": string,"in_stock": boolean | null,"observed_on": string,"package_size": number,"price": number,"price_id": string,"product": string,"product_id": string,"supplier": string | null,"unit": string,"unit_cost": number | null
+                    "brand": string | null,"created_at": string,"currency": string,"in_stock": boolean | null,"observed_on": string,"package_size": number,"price": number,"price_id": string,"product": string,"product_id": string,"supplier": string | null,"unit": string,"unit_cost": number | null,"void_reason": string | null,"voided_on": string | null
                   }
                   ComputedFields: never
                   Relationships: [

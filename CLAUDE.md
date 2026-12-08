@@ -132,7 +132,7 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
 
 - No inventes información experimental, precios ni valores nutricionales. Lo que no se sabe queda `null`.
 - Distingue lo comprobado (`findings.evidence_level = 'confirmed'`), lo preliminar, las hipótesis (`hypotheses`) y lo planificado (`experiments.status = 'planned'`).
-- Los precios solo se añaden. Una receta con experimentos realizados no cambia su composición (productos y cantidades): se crea `version + 1` con `parent_id`. Sus notas sí se pueden editar.
+- Un precio nunca se edita ni se borra, ni siquiera con un script: uno mal tecleado se anula con su motivo (`voided_on`, `void_reason`) y se añade el bueno. La anulación es definitiva y el precio anulado sigue en el historial pero no cuenta en ningún coste (decidido por el usuario el 2026-12-08). La base lo impone. Una receta con experimentos realizados no cambia su composición (productos y cantidades): se crea `version + 1` con `parent_id`. Sus notas sí se pueden editar.
 - Un experimento realizado o fallido no vuelve a planificado ni a cancelado (confirmado por el usuario el 2026-11-27). Si se registró por error, se borra.
 - Una evaluación de herramienta realizada no cambia de herramienta, revisión ni ámbito. Si el repo cambia, se evalúa otra vez y se compara con la anterior.
 - En una comprobación, lo que dice la documentación de la herramienta es `claimed`, no `read`, hasta verlo en su código.
