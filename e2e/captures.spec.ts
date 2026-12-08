@@ -146,3 +146,38 @@ test("a capture: photos reduced in the browser, saved, listed, then deleted with
   await confirmDelete(page, trigger, /Captura smoke/);
   await expect(row).toHaveCount(0);
 });
+
+test("a capture sent without connection says so and keeps its photo", async ({
+  page,
+  browserErrors,
+}) => {
+  await go(page, "/products/capture");
+  await page
+    .getByLabel("Galería, foto 1")
+    .setInputFiles(await phonePhoto(page));
+  await expect(page.getByLabel("Cambiar foto 1")).toBeAttached();
+  await expect(page.getByText(/^[\d,.]+ (KB|MB)$/)).toBeVisible();
+  expect(browserErrors).toEqual([]);
+  await page.context().setOffline(true);
+  try {
+    await page.getByRole("button", { name: /^Guardar captura/ }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "no hay conexión" }),
+    ).toContainText("Lo que llenaste sigue aquí");
+    await expect(page).toHaveURL("/products/capture");
+    await expect(page.getByLabel("Cambiar foto 1")).toBeAttached();
+  } finally {
+    await page.context().setOffline(false);
+  }
+  // Nothing was created offline; remove the photo so the leave guard does not ask in the next test.
+  await page.getByRole("button", { name: "Quitar foto 1" }).click();
+  await expect(page.getByLabel("Cámara, foto 1")).toBeAttached();
+  // The failed fetch is logged by the browser.
+  browserErrors.splice(
+    0,
+    browserErrors.length,
+    ...browserErrors.filter(
+      (e) => !/Failed to fetch|ERR_INTERNET_DISCONNECTED/.test(e),
+    ),
+  );
+});

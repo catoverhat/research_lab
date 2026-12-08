@@ -20,6 +20,7 @@ import {
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/shared/forms";
 import { clock } from "@/shared/format";
+import { isNetworkError, NO_CONNECTION } from "@/shared/network-error";
 import { AlertDialogCancel, AlertDialogPanel } from "./alert-dialog";
 import { DeleteIcon, LoadingIcon } from "./icons";
 import { useNotify } from "./toast";
@@ -64,10 +65,18 @@ export function ActionForm({
   // «Guardado a las 14:32», for a save the page shows nowhere else (`stamp` in the action's answer):
   // it stays until the next send, when the toast has long gone and the fields look the same.
   const [savedAt, setSavedAt] = useState<string | null>(null);
-  const [state, formAction] = useActionState(
+  const [state, formAction, pending] = useActionState(
     async (previous: FormState, formData: FormData) => {
       setSavedAt(null);
-      const next = await action(previous, formData);
+      let next: FormState;
+      try {
+        next = await action(previous, formData);
+      } catch (error) {
+        // shortcut: a send whose answer was lost after the server saved is retried by hand and saves twice; give writes an idempotency key if that happens.
+        // Offline: say so next to the button. Rethrowing would unmount the form and lose what was typed.
+        if (!isNetworkError(error)) throw error;
+        return { error: NO_CONNECTION };
+      }
       // Here, not in an effect: a row that leaves with its form would unmount it before an effect ran.
       if (next?.ok) {
         if (next.message) notify(next.message);
@@ -145,7 +154,8 @@ export function ActionForm({
       }}
     >
       <FieldErrors value={state?.fieldErrors}>{children}</FieldErrors>
-      {state?.error && (
+      {/* Not while pending: a new failure mounts the alert again, so it is read out again (SC 4.1.3). */}
+      {state?.error && !pending && (
         <p role="alert" className="text-sm text-error sm:col-span-full">
           {state.error}
         </p>

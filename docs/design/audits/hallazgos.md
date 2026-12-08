@@ -2,7 +2,7 @@
 
 Cada hallazgo de las auditorías, con un ID que no cambia ni se reutiliza. Cómo se lleva, en el [README](README.md). Gravedad de 0 a 4 de NN/g, la de la última comprobación. Origen: el ID que tuvo en su informe, en [la estática del 07/12/2026](2026-12-07_estatica.md) (U) o en [la de `ux-auditor` del 07/12/2026](2026-12-07_ux-auditor.md) (A).
 
-**Al 07/12/2026:** 11 abiertos, 2 de ellos en parte (gravedad 4: 1; 3: 1; 2: 7; 1: 2). Corregidos: 21. Descartados: 1. Al terminar la auditoría eran 32 abiertos. El estado se comprobó contra el código y el historial de git, no con una auditoría nueva.
+**Al 08/12/2026:** 10 abiertos, 2 de ellos en parte (gravedad 4: 0; 3: 1; 2: 7; 1: 2). Corregidos: 22. Descartados: 1. Al terminar la auditoría eran 32 abiertos. El estado se comprobó contra el código y el historial de git, no con una auditoría nueva.
 
 | ID | Origen | Hallazgo | Dónde | Estándar | Gr. | Estado |
 |---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@ Cada hallazgo de las auditorías, con un ID que no cambia ni se reutiliza. Cómo
 | UX-010 | U10 | Tras borrar una fila de una lista, el foco cae en `<body>` (verificado) | Los `DeleteButton` de listas: `src/app/(app)/page.tsx:253`, `src/app/(app)/products/captures/page.tsx:132`, `src/app/(app)/projects/[projectId]/formulations/[formulationId]/page.tsx:221`, `src/modules/food/experiments/report/capture.tsx:88` | SC 2.4.3 | 2 | Corregido (07/12/2026, `f905bce`) |
 | UX-011 | U11 | La subida de fotos tarda unos 10 s sin progreso | `src/core/products/capture-form.tsx:142` | Límite de 10 s; H1 | 2 | Abierto (07/12/2026). Falta: el progreso por foto; supabase-js no lo da en `upload`, la subida reanudable (TUS) sí |
 | UX-012 | U12 | Nada avisa si se pierde la conexión | Sin `useOffline` ni `navigator.onLine` | H1; H9 | 4 | Descartado (07/12/2026): duplicado de UX-013, que incluye el aviso |
-| UX-013 | A1 | Sin conexión, guardar una captura o un precio tumba la página (la de Next, en inglés) y se pierden las fotos y lo escrito | `src/core/products/capture-form.tsx:107-115`, `src/shared/ui/form.tsx:65-70` | H9, H1; SC 3.3.3; guía de Next (*offline support*) | 4 | Abierto (07/12/2026). Falta decidir: pregunta 2 de CON-1 |
+| UX-013 | A1 | Sin conexión, guardar una captura o un precio tumba la página (la de Next, en inglés) y se pierden las fotos y lo escrito | `src/core/products/capture-form.tsx:107-115`, `src/shared/ui/form.tsx:65-70` | H9, H1; SC 3.3.3; guía de Next (*offline support*) | 4 | Corregido (08/12/2026): `ActionForm` atrapa el fallo de red, lo dice junto al botón y conserva lo escrito y las fotos (pregunta 2 de CON-1) |
 | UX-014 | A2 | Un precio mal tecleado no se corrige ni se borra y nada avisa antes; la base sí deja borrarlo (la regla vive solo en la app) | `src/core/products/actions.ts:74`, `supabase/migrations/20261127015450_research_core.sql:253` | H3, H5; SC 3.3.4 | 3 | Abierto (07/12/2026). Falta decidir: pregunta 3 de CON-1 |
 | UX-015 | A3 | «Nuevo producto» y «Nuevo proyecto» bajan al formulario, pero el foco se queda arriba | `src/app/(app)/products/page.tsx:68-73`, `src/app/(app)/page.tsx:79` | H7; SC 2.4.3 | 2 | Corregido (07/12/2026, `f905bce`) |
 | UX-016 | A4 | Un id mal formado da un error de servidor sin la barra de la app; una página vieja se ve entera y al guardar se pierde lo escrito | `src/app/(app)/products/[productId]/page.tsx:57-60` y las demás páginas con id | H9, H4 | 2 | Corregido (07/12/2026, `f905bce`) |

@@ -106,7 +106,7 @@ Cada acción y cada pantalla pasa por estos estados. La columna «Hoy» resume l
 | 10 | Buscar o filtrar | H1 | La lista anterior sigue sin ninguna señal | La lista se atenúa y lleva `aria-busy` mientras llegan los resultados. Por investigar: cómo saber el estado pendiente con `next/form` y si `loading.tsx` reemplaza la página al cambiar `?q=` (se perdería el foco del buscador) |
 | 11 | Confirmar un borrado | H3; H5; APG `alertdialog` | `window.confirm`, con los botones y el idioma del navegador | `AlertDialog` de Base UI con «Borrar» y «Cancelar». Deshacer no: exigiría borrado lógico en la base |
 | 12 | Salir con cambios sin guardar | H5; Vercel | Nada | Aviso `beforeunload` en los formularios largos |
-| 13 | Sin conexión | H1; H9 | Nada | `useOffline` (experimental en Next 16.5) para un aviso. Pesa en la captura, que se hace en la tienda, donde puede no haber cobertura |
+| 13 | Sin conexión | H1; H9 | ✅ `ActionForm` atrapa el fallo de red y lo dice junto al botón; lo escrito y las fotos se quedan | Decidido (08/12/2026, pregunta 2 de CON-1) y aplicado: no se activa `useOffline` (experimental en Next 16.5). Reintenta la persona, a mano. Pesa en la captura, que se hace en la tienda, donde puede no haber cobertura |
 | 14 | Espera larga (subir fotos) | Límite de 10 s; H1 | «…» en el botón | Progreso por foto. supabase-js no informa del progreso en `upload`; la subida reanudable (TUS) sí |
 | 15 | Foco tras borrar una fila | SC 2.4.3 | Probablemente cae en `<body>`, porque la fila desaparece con su botón | Llevar el foco al encabezado de la sección o a la fila siguiente |
 
@@ -128,7 +128,7 @@ Sus propuestas sobre la rúbrica (R1 a R9) ya están aplicadas: R1 a R8 en [ux-r
 Desde el 07/12/2026 cada punto es una pregunta de CON-1, con sus afirmaciones, sus opciones y la recomendación; el número entre paréntesis es el de la pregunta. Allí se registran la decisión, la aplicación y el resultado.
 
 1. **Corregir un precio (UX-014, pregunta 3):** anularlo con motivo, borrarlo, o solo avisar si se aleja del último. Sea cual sea, la regla va a la base, como pide CLAUDE.md.
-2. **Sin red (UX-013, pregunta 2):** atrapar el error junto al formulario, o activar `experimental.useOffline` con un aviso de «Esperando conexión».
+2. ✅ **Sin red (UX-013, pregunta 2):** decidido (08/12/2026) y aplicado: `ActionForm` atrapa el error de red, lo dice junto al botón y conserva lo escrito y las fotos. No se activa `experimental.useOffline`.
 3. ✅ **Cómo se confirma un éxito** (decisión 6, pregunta 1): decidido y aplicado; falta su resultado. Casi todos los éxitos redirigen (crear y borrar), y ahí encaja el aviso en la página de GOV.UK. Los que no redirigen (precio, notas, evaluación) piden algo visible junto a su botón.
 4. **Validación del navegador o propia (UX-018, pregunta 4):** GOV.UK la apaga; DESIGN.md no dice nada.
 5. **Borrar proyectos y proveedores (UX-021, pregunta 5):** ¿archivar basta? ¿Cómo se corrige un proveedor?
@@ -147,7 +147,7 @@ Desde el 07/12/2026 cada punto es una pregunta de CON-1, con sus afirmaciones, s
 4. Decidir, una a una en CON-1, los puntos de «Para decidir» y las decisiones 4, 5 y 7. La 6 ya está decidida y aplicada (pregunta 1).
 5. DESIGN.md: la sección «Estados y respuesta». Si el toast o el esqueleto necesitan un aspecto propio, una ronda de Stitch antes del código.
 6. Construir, cada paso en su commit y con su e2e y sus capturas:
-   1. no perder trabajo sin red (UX-013, gravedad 4), según se decida (pregunta 2), y `error.tsx` (UX-002): `error.tsx` ✅ en `f905bce`;
+   1. no perder trabajo sin red (UX-013, gravedad 4; ✅ 08/12/2026, pregunta 2) y `error.tsx` (UX-002): `error.tsx` ✅ en `f905bce`;
    2. ✅ `loading.tsx` y `not-found.tsx`, con los ids validados (UX-001, UX-003 y UX-016), en `f905bce`;
    3. ✅ avisos de éxito, también tras redirigir, y `SubmitButton` con icono (UX-004, UX-006 y UX-007), en `f905bce` y `0311255`;
    4. la regla de los precios en la base y cómo corregir uno (UX-014), según se decida (pregunta 3);

@@ -1,5 +1,7 @@
-import { expect, go, shot, test } from "./fixtures";
+import { dark, expect, fill, go, shot, test } from "./fixtures";
 
+// What the browser logs for a request made offline.
+const NETWORK_LOG = /Failed to fetch|ERR_INTERNET_DISCONNECTED/;
 const NOT_FOUND = "Esto no existe o ya no está";
 
 // The browser logs each expected 404.
@@ -87,4 +89,51 @@ test("a slow navigation shows the loading skeleton, then the page", async ({
   await expect(page).toHaveURL("/products");
   await expect(status).toHaveCount(0);
   await expect(page.locator("tbody tr").first()).toBeVisible();
+});
+
+test("a form sent without connection says so and keeps what was typed", async ({
+  page,
+  browserErrors,
+}) => {
+  await go(page, "/products");
+  await page.locator("tbody tr a").first().click();
+  await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
+  await page.waitForLoadState("networkidle");
+  const title = await page.getByRole("heading", { level: 1 }).innerText();
+  const priceForm = page.locator("section form");
+  await fill(priceForm, { price: "77.70", supplier: "Super Offline" });
+  expect(browserErrors).toEqual([]);
+  await page.context().setOffline(true);
+  try {
+    await priceForm.getByRole("button", { name: "Añadir precio" }).click();
+    const alert = priceForm.getByRole("alert");
+    await expect(alert).toContainText("no hay conexión");
+    await expect(alert).toContainText("Lo que llenaste sigue aquí");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(priceForm.locator('[name="price"]')).toHaveValue("77.70");
+    await expect(priceForm.locator('[name="supplier"]')).toHaveValue(
+      "Super Offline",
+    );
+    await shot(page, "states-offline");
+    // Not `phone`: it reloads the page, and offline the reload would lose the form.
+    const desktop = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, "states-offline-movil");
+    if (desktop) await page.setViewportSize(desktop);
+    await dark(
+      page,
+      async () => {
+        await shot(page, "states-offline-dark");
+      },
+      { reload: false },
+    );
+  } finally {
+    await page.context().setOffline(false);
+  }
+  // The failed fetch is logged by the browser.
+  browserErrors.splice(
+    0,
+    browserErrors.length,
+    ...browserErrors.filter((e) => !NETWORK_LOG.test(e)),
+  );
 });
