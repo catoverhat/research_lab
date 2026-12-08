@@ -110,6 +110,7 @@ export async function ExperimentsSection({
             className="form-grid pt-3"
           >
             <ExperimentFields
+              projectId={projectId}
               formulations={recipes}
               hypotheses={must(hypotheses)}
             />

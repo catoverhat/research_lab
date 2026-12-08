@@ -147,6 +147,30 @@ test("database errors map to form messages", () => {
   );
   assert.match(
     dbError({
+      code: "23503",
+      message:
+        'update or delete on table "hypotheses" violates foreign key constraint "experiments_hypothesis_id_fkey" on table "experiments"',
+    }).error!,
+    /la pone a prueba un experimento/,
+  );
+  assert.match(
+    dbError({
+      code: "23514",
+      message:
+        "hypothesis already tested by a recorded experiment: its statement and rationale cannot change",
+    }).error!,
+    /ya se puso a prueba/,
+  );
+  assert.match(
+    dbError({
+      code: "23514",
+      message:
+        "experiment already recorded: the hypothesis it tested cannot change",
+    }).error!,
+    /la hipótesis que puso a prueba no cambia/,
+  );
+  assert.match(
+    dbError({
       code: "23514",
       message: "a supplier cannot be merged into itself",
     }).error!,

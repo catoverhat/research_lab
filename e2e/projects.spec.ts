@@ -1,4 +1,5 @@
 import {
+  closeToasts,
   confirmDelete,
   dark,
   expect,
@@ -11,6 +12,7 @@ import {
   post,
   shot,
   test,
+  toastShown,
   transitionsEnded,
 } from "./fixtures";
 import type { Page } from "@playwright/test";
@@ -368,6 +370,195 @@ test("a project with data cannot be deleted; an empty one can, and its key is no
         await leftover.click();
         await remove();
       }
+    }
+  }
+});
+
+const hypothesesTitle = "Proyecto hipótesis e2e";
+const firstHypothesis = "Prueba e2e: más cacao espesa más.";
+const editedHypothesis =
+  "Prueba e2e: más cacao espesa más, con la misma leche.";
+const secondHypothesis = "Prueba e2e: la canela no cambia el sabor.";
+
+// A hypothesis is written in the app, edited while nobody tests it and frozen once a performed
+// experiment does. It needs its own project, recipe and experiment, all removed in `finally`.
+test("hypotheses: create, edit, delete; one tested by a performed experiment is frozen", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const body = page.locator("body");
+  const section = page.locator("#hipotesis");
+  const item = (text: string) => section.locator("li", { hasText: text });
+  let projectUrl = "";
+  let recipeUrl = "";
+  let experimentUrl = "";
+  try {
+    await go(page, "/?nuevo=1#nuevo-proyecto");
+    await fill(page.locator("#nuevo-proyecto form"), {
+      title: hypothesesTitle,
+      module: "food",
+    });
+    await page.getByRole("button", { name: "Crear proyecto" }).click();
+    await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
+    projectUrl = page.url();
+
+    // Empty: it says how they are added.
+    await expect(section).toContainText("Una hipótesis es lo que esperas");
+
+    // A project with no hypotheses: the new experiment form links to the section instead of a select.
+    await openDetails(page, "Nueva receta");
+    await fill(page.locator("#recetas details form"), { code: "HIP-E2E" });
+    await page.getByRole("button", { name: "Crear receta" }).click();
+    await page.waitForURL(/\/formulations\/[0-9a-f-]{36}$/);
+    recipeUrl = page.url();
+    await go(page, projectUrl);
+    await openDetails(page, "Nuevo experimento");
+    const newExperiment = page.locator("#experimentos details form");
+    await expect(newExperiment).toContainText(
+      "Este proyecto aún no tiene hipótesis.",
+    );
+    await expect(newExperiment.locator("[name=hypothesis_id]")).toHaveCount(0);
+    const toSection = newExperiment.getByRole("link", {
+      name: /Hipótesis y conclusiones/,
+    });
+    await expect(toSection).toBeVisible();
+    await expect(toSection).toHaveAttribute("href", /#hipotesis$/);
+
+    // Create two.
+    await openDetails(page, "Nueva hipótesis");
+    const form = section.locator("details", {
+      has: page.getByText("Añadir hipótesis"),
+    });
+    await fill(form, {
+      statement: firstHypothesis,
+      rationale: "La mezcla se asienta menos.",
+    });
+    await post(page, () =>
+      form.getByRole("button", { name: "Añadir hipótesis" }).click(),
+    );
+    await toastShown(page, "Hipótesis añadida.");
+    await expect(item(firstHypothesis)).toContainText(
+      "La mezcla se asienta menos.",
+    );
+    await openDetails(page, "Nueva hipótesis");
+    await fill(form, { statement: secondHypothesis });
+    await post(page, () =>
+      form.getByRole("button", { name: "Añadir hipótesis" }).click(),
+    );
+    await expect(item(secondHypothesis)).toBeVisible();
+
+    // Edit the first one.
+    await item(firstHypothesis).getByText("Editar").click();
+    await fill(item(firstHypothesis), { statement: editedHypothesis });
+    await post(page, () =>
+      item(firstHypothesis).getByRole("button", { name: "Guardar" }).click(),
+    );
+    await expect(item(editedHypothesis)).toBeVisible();
+    // Out of the shots: a toast keeps animating.
+    await closeToasts(page, /^Cerrar: Hipótesis/);
+    await openDetails(page, "Nueva hipótesis");
+    await shot(page, "hypotheses");
+    await phone(page, () => shot(page, "hypotheses-movil"));
+    await dark(page, () => shot(page, "hypotheses-dark"));
+
+    // Without experiments it is deleted.
+    await confirmDelete(
+      page,
+      item(secondHypothesis).getByRole("button", { name: /^Borrar/ }),
+      `¿Borrar la hipótesis «${secondHypothesis}»?`,
+    );
+    await expect(item(secondHypothesis)).toHaveCount(0);
+
+    // A planned experiment tests it: still editable, no longer deletable.
+    await openDetails(page, "Nuevo experimento");
+    await fill(newExperiment, { hypothesis_id: "", status: "planned" });
+    await newExperiment.locator("[name=formulation_id]").selectOption({
+      index: 1,
+    });
+    await newExperiment.locator("[name=hypothesis_id]").selectOption({
+      index: 1,
+    });
+    await newExperiment
+      .getByRole("button", { name: "Crear experimento" })
+      .click();
+    await page.waitForURL(/\/experiments\/[0-9a-f-]{36}$/);
+    experimentUrl = page.url();
+    await go(page, projectUrl);
+    await expect(item(editedHypothesis)).toContainText("no se borra");
+    await expect(
+      item(editedHypothesis).getByRole("button", { name: /^Borrar/ }),
+    ).toHaveCount(0);
+    await expect(item(editedHypothesis).getByText("Editar")).toBeVisible();
+
+    // Performed: frozen, here and in the experiment.
+    await go(page, experimentUrl);
+    await openDetails(page, "Editar datos del experimento");
+    const editForm = page.locator("#capture-edit form");
+    await fill(editForm, { status: "completed", performed_on: "2026-12-01" });
+    await post(page, () =>
+      editForm.locator("button[type=submit]").first().click(),
+    );
+    await expect(editForm).toContainText("Ya realizado: la hipótesis");
+    await expect(editForm.locator("select[name=hypothesis_id]")).toHaveCount(0);
+    await go(page, projectUrl);
+    await expect(item(editedHypothesis)).toContainText(
+      "Un experimento realizado la puso a prueba: su enunciado y su razonamiento ya no cambian",
+    );
+    await expect(item(editedHypothesis).getByText("Editar")).toHaveCount(0);
+    await expect(body).not.toContainText("Se edita, pero no se borra");
+    await shot(page, "hypotheses-frozen");
+    await phone(page, () => shot(page, "hypotheses-frozen-movil"));
+    await dark(page, () => shot(page, "hypotheses-frozen-dark"));
+  } finally {
+    // Each step on its own: one that fails must neither stop the next nor hide the error of the test.
+    const step = async (fn: () => Promise<unknown>) => {
+      try {
+        await fn();
+      } catch (error) {
+        console.warn("hypotheses cleanup step failed:", error);
+      }
+    };
+    if (experimentUrl)
+      await step(async () => {
+        await go(page, experimentUrl);
+        await openDetails(page, "Editar datos del experimento");
+        await confirmDelete(
+          page,
+          page.getByRole("button", { name: "Borrar experimento" }),
+          /^¿Borrar este experimento/,
+        );
+        await page.waitForURL(/\/projects\/[0-9a-f-]{36}/);
+      });
+    if (recipeUrl)
+      await step(async () => {
+        await go(page, recipeUrl);
+        await openDetails(page, "Editar receta");
+        await confirmDelete(
+          page,
+          page.getByRole("button", { name: "Borrar versión" }),
+          /^¿Borrar esta versión/,
+        );
+        await page.waitForURL(/\/projects\/[0-9a-f-]{36}/);
+      });
+    if (projectUrl) {
+      await step(async () => {
+        await go(page, projectUrl);
+        const remove = section.getByRole("button", { name: /^Borrar/ });
+        while (await remove.count()) {
+          const left = await remove.count();
+          await confirmDelete(page, remove.first(), /^¿Borrar la hipótesis/);
+          await expect(remove).toHaveCount(left - 1);
+        }
+      });
+      await step(async () => {
+        await go(page, projectUrl);
+        await openDetails(page, "Editar proyecto");
+        await confirmDelete(
+          page,
+          page.getByRole("button", { name: "Borrar proyecto" }),
+          /^¿Borrar el proyecto/,
+        );
+      });
     }
   }
 });

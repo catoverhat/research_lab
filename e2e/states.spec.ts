@@ -96,7 +96,11 @@ test("a form sent without connection says so and keeps what was typed", async ({
   browserErrors,
 }) => {
   await go(page, "/products");
-  await page.locator("tbody tr a").first().click();
+  // A product of the local dataset that no test creates or deletes (not «the first one»: another file adds and removes products).
+  await page
+    .getByRole("link", { name: /^Maicena Duryea/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
   await page.waitForLoadState("networkidle");
   const title = await page.getByRole("heading", { level: 1 }).innerText();
@@ -150,7 +154,11 @@ test("a form with a field to fix says what to do next to it, sends nothing and t
   page.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
   // «Más del doble» has a dialog of its own: an empty price must not reach it.
   await go(page, "/products");
-  await page.locator("tbody tr a").first().click();
+  // A product of the local dataset that no test creates or deletes (not «the first one»: another file adds and removes products).
+  await page
+    .getByRole("link", { name: /^Maicena Duryea/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
   await page.waitForLoadState("networkidle");
   const priceForm = page.locator("section form");

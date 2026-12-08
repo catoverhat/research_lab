@@ -1,5 +1,7 @@
 import type { Tables } from "@/shared/database/database.types";
 import { Field, Input, Select, Textarea } from "@/shared/ui/form";
+import { labelVariants } from "@/shared/ui/label";
+import { Link } from "@/shared/ui/link";
 import { Options } from "@/shared/ui/options";
 import { experimentStatus, isRecorded, recordedStatus } from "./schema";
 
@@ -16,12 +18,14 @@ type Hypothesis = { id: string; statement: string };
  * `references` (edit only) are the runs it can be compared with; `suggestion` is a hint, never preselected.
  */
 export function ExperimentFields({
+  projectId,
   experiment,
   formulations,
   hypotheses,
   references,
   suggestion,
 }: {
+  projectId: string;
   experiment?: Tables<"experiments">;
   formulations?: Formulation[];
   hypotheses: Hypothesis[];
@@ -45,21 +49,51 @@ export function ExperimentFields({
           </Select>
         </Field>
       )}
-      <Field label="Hipótesis que pone a prueba" name="hypothesis_id">
-        <Select
-          name="hypothesis_id"
-          defaultValue={experiment?.hypothesis_id ?? ""}
-        >
-          <option value="">Ninguna</option>
-          {hypotheses.map((h) => (
-            <option key={h.id} value={h.id}>
-              {h.statement.length > 90
-                ? `${h.statement.slice(0, 90)}…`
-                : h.statement}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      {experiment?.hypothesis_id && isRecorded(experiment.status) ? (
+        // The database does not let a performed experiment change its hypothesis.
+        <div className="field">
+          <input
+            type="hidden"
+            name="hypothesis_id"
+            value={experiment.hypothesis_id}
+          />
+          <dl>
+            <dt className={labelVariants()}>Hipótesis que pone a prueba</dt>
+            <dd>
+              {hypotheses.find((h) => h.id === experiment.hypothesis_id)
+                ?.statement ?? "—"}
+            </dd>
+          </dl>
+          <p className="muted">
+            Ya realizado: la hipótesis que puso a prueba no cambia.
+          </p>
+        </div>
+      ) : hypotheses.length === 0 ? (
+        <p className="muted">
+          Este proyecto aún no tiene hipótesis. Escríbela antes de realizar el
+          experimento, en{" "}
+          <Link href={`/projects/${projectId}#hipotesis`}>
+            «Hipótesis y conclusiones»
+          </Link>
+          .
+        </p>
+      ) : (
+        <Field label="Hipótesis que pone a prueba" name="hypothesis_id">
+          <Select
+            name="hypothesis_id"
+            defaultValue={experiment?.hypothesis_id ?? ""}
+          >
+            <option value="">Ninguna</option>
+            {hypotheses.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.statement.length > 90
+                  ? `${h.statement.slice(0, 90)}…`
+                  : h.statement}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
       {references && (
         <Field
           label="Comparar con (referencia)"

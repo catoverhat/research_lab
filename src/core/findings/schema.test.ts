@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findingSchema, hypothesisStatusSchema } from "./schema.ts";
+import {
+  findingSchema,
+  hypothesisSchema,
+  hypothesisStatusSchema,
+} from "./schema.ts";
 
 const id = "11111111-1111-4111-8111-111111111111";
 
@@ -54,6 +58,17 @@ test("a hypothesis status is one of the five", () => {
     assert.equal(hypothesisStatusSchema.parse({ status }).status, status);
   assert.equal(
     hypothesisStatusSchema.safeParse({ status: "done" }).success,
+    false,
+  );
+});
+
+test("a hypothesis needs a statement; the rationale is optional", () => {
+  assert.deepEqual(
+    hypothesisSchema.parse({ statement: " Más cacao ", rationale: "" }),
+    { statement: "Más cacao", rationale: null },
+  );
+  assert.equal(
+    hypothesisSchema.safeParse({ statement: "", rationale: "x" }).success,
     false,
   );
 });

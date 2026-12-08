@@ -2,7 +2,7 @@
 
 Cada hallazgo de las auditorías, con un ID que no cambia ni se reutiliza. Cómo se lleva, en el [README](README.md). Gravedad de 0 a 4 de NN/g, la de la última comprobación. Origen: el ID que tuvo en su informe, en [la estática del 07/12/2026](2026-12-07_estatica.md) (U) o en [la de `ux-auditor` del 07/12/2026](2026-12-07_ux-auditor.md) (A).
 
-**Al 08/12/2026:** 7 abiertos, 2 de ellos en parte (gravedad 4: 0; 3: 0; 2: 5; 1: 2). Corregidos: 25. Descartados: 1. Al terminar la auditoría eran 32 abiertos. El estado se comprobó contra el código y el historial de git, no con una auditoría nueva.
+**Al 08/12/2026:** 6 abiertos, 2 de ellos en parte (gravedad 4: 0; 3: 0; 2: 4; 1: 2). Corregidos: 26. Descartados: 1. Al terminar la auditoría eran 32 abiertos. El estado se comprobó contra el código y el historial de git, no con una auditoría nueva.
 
 | ID | Origen | Hallazgo | Dónde | Estándar | Gr. | Estado |
 |---|---|---|---|---|---|---|
@@ -28,7 +28,7 @@ Cada hallazgo de las auditorías, con un ID que no cambia ni se reutiliza. Cómo
 | UX-020 | A8 | El alta de un experimento «Realizado» congela la receta sin decirlo | `src/modules/food/experiments/experiment-fields.tsx:86-96` | H5, H10 | 2 | Corregido (07/12/2026, `f905bce`) |
 | UX-021 | A9 | No se puede borrar un proyecto ni corregir un proveedor mal escrito | `src/core/projects/actions.ts`; sin pantalla de proveedores | H3 | 2 | Corregido (08/12/2026): solo se borra un proyecto vacío, sin liberar su clave, y la pantalla «Proveedores» renombra, borra los que no tienen precios y une uno mal escrito con el bueno (pregunta 5 de CON-1) |
 | UX-022 | A10 | En HER-1, la tabla de evaluaciones empieza a 1865 px y no tiene filtro «Sin decidir» | `src/app/(app)/projects/[projectId]/page.tsx:99-111`, `src/modules/tools/evaluations-section.tsx:40-131` | H6, H8 | 2 | Abierto (07/12/2026). Falta: el filtro «Sin decidir»; el ancho de la tabla no se volvió a medir |
-| UX-023 | A11 | Se pide una hipótesis, pero la app no deja crearlas ni dice cómo se añaden | `src/core/findings/evidence-section.tsx:46-48` | H10, H6 | 2 | Abierto (07/12/2026). Falta decidir: pregunta 6 de CON-1 |
+| UX-023 | A11 | Se pide una hipótesis, pero la app no deja crearlas ni dice cómo se añaden | `src/core/findings/evidence-section.tsx:46-48` | H10, H6 | 2 | Corregido (08/12/2026): las hipótesis se crean desde «Hipótesis y conclusiones» (enunciado y razonamiento), se editan y se borran mientras ningún experimento realizado las pone a prueba; la base congela su enunciado en cuanto lo hace, y el alta de experimento enlaza al formulario si el proyecto no tiene ninguna (pregunta 6 de CON-1) |
 | UX-024 | A12 | Capturas sin miniaturas | `src/app/(app)/products/captures/page.tsx:91-105` | H6 | 2 | Abierto (07/12/2026). Falta: las miniaturas |
 | UX-025 | A13 | Un nombre largo sin espacios desborda el `h1` en el móvil | `src/app/(app)/projects/[projectId]/formulations/[formulationId]/page.tsx:89`, `src/app/(app)/products/[productId]/page.tsx:82` | H8; SC 1.4.10 | 1 | Corregido (07/12/2026, `f905bce`) |
 | UX-026 | A14 | «Decisión» sale tres veces seguidas y el formulario va antes de las comprobaciones | `src/app/(app)/projects/[projectId]/evaluations/[evaluationId]/page.tsx:150-164,234-284` | H8, H2 | 1 | Abierto (07/12/2026). Falta decidir: pregunta 7 de CON-1 |

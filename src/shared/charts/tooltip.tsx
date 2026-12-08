@@ -24,7 +24,11 @@ export function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm shadow-sm">
+    // A floating box over the chart, not a card nested in a card.
+    <div
+      data-impeccable-ignore="nested-cards"
+      className="rounded border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm shadow-sm"
+    >
       {title && <p className="mb-1 text-on-surface-variant">{title}</p>}
       {payload.map((p) => (
         <p

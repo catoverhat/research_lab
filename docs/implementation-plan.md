@@ -36,4 +36,4 @@ Publicado el 2026-11-27 (ver "Entornos" en `architecture.md`):
 
 Pendiente:
 - Que el usuario entre por primera vez en producción con su contraseña y registre su passkey (no se puede automatizar: Turnstile bloquea navegadores automatizados).
-- Fuera de esta fase: evaluaciones sensoriales, hipótesis y hallazgos, fuentes, adjuntos y la ficha nutricional en la UI. Siguen cargándose por scripts.
+- Fuera de esta fase: fuentes, adjuntos y la ficha nutricional en la UI, que siguen cargándose por scripts. Las evaluaciones sensoriales y los hallazgos (conclusiones) ya se registran en la app; las hipótesis, desde la decisión de CON-1 pregunta 6, se crearán en ella (la base ya congela el enunciado de una hipótesis probada).

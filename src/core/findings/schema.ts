@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { oneOf, optionalId, requiredText } from "@/shared/forms";
+import { oneOf, optionalId, optionalText, requiredText } from "@/shared/forms";
 
 // Glossary: "Nivel de evidencia".
 export const evidenceLevel = {
@@ -25,4 +25,9 @@ export const findingSchema = z.object({
 
 export const hypothesisStatusSchema = z.object({
   status: oneOf(hypothesisStatus),
+});
+
+export const hypothesisSchema = z.object({
+  statement: requiredText,
+  rationale: optionalText,
 });

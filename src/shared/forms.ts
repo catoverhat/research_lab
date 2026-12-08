@@ -95,6 +95,11 @@ export function dbError(
           error:
             "Este proveedor tiene precios: únelo con el bueno en vez de borrarlo.",
         };
+      // Deleting a hypothesis tested by an experiment (supabase/migrations/20261208214836_freeze_tested_hypotheses.sql).
+      if (error.message.includes('update or delete on table "hypotheses"'))
+        return {
+          error: "Esta hipótesis la pone a prueba un experimento: no se borra.",
+        };
       return {
         error: error.message.startsWith("update or delete")
           ? "No se puede borrar: otros registros dependen de este."
@@ -102,6 +107,18 @@ export function dbError(
       };
     // Check violations raised by the domain triggers and constraints (supabase/tests/domain_rules.sql).
     case "23514":
+      // Checked first: it also says "recorded experiment" (supabase/migrations/20261208214836_freeze_tested_hypotheses.sql).
+      if (error.message.includes("hypothesis already tested"))
+        return {
+          error:
+            "Esta hipótesis ya se puso a prueba en un experimento realizado: su enunciado y su razonamiento no cambian. Si hay que reformularla, crea otra.",
+        };
+      // Also from supabase/migrations/20261208215250_keep_tested_hypothesis_link.sql.
+      if (error.message.includes("experiment already recorded"))
+        return {
+          error:
+            "Este experimento ya se realizó: la hipótesis que puso a prueba no cambia.",
+        };
       if (error.message.includes("recorded experiments"))
         return {
           error:

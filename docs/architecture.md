@@ -68,7 +68,7 @@ La plataforma no es solo para alimentos. Cualquier investigación para decidir c
 
 | | Qué incluye | Estado |
 |---|---|---|
-| Núcleo común | Proyectos (con clave y áreas), productos, proveedores, historial de precios, fuentes, hipótesis, hallazgos, adjuntos, informes, exportación para IA y notas de excepción | Hecho |
+| Núcleo común | Proyectos (con clave y áreas), productos, proveedores, historial de precios, fuentes, hipótesis (se crean y editan desde la app, y se congelan al probarlas), hallazgos, adjuntos, informes, exportación para IA y notas de excepción | Hecho |
 | Alimentos | Nutrición, formulaciones versionadas, experimentos sobre recetas, evaluación sensorial | Hecho (caso: chocolate) |
 | Herramientas | Validar cualquier dependencia (repos, paquetes, librerías, apps, servicios, skills, plugins, servidores MCP, agentes, acciones de GitHub) frente a lo que ya se usa: catálogo, repositorios propios, evaluaciones con comprobaciones (criterio, resultado, base y evidencia), recomendación y decisión, adopciones e inventario | Base de datos y pantallas hechas (caso: `elementalsouls/Claude-BugHunter`). Crear o editar herramientas, comprobaciones y adopciones: por scripts, no desde la app |
 | Conocimiento | Investigar para decidir a partir de teoría, pruebas y experiencia: preguntas con afirmaciones (base, fuente y fecha), opciones, recomendación, decisión, aplicación y resultado. Clave `CON` | En construcción (caso: UX de Research Lab) |

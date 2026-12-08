@@ -234,6 +234,7 @@ export default async function ExperimentPage({ params }: Props) {
             className="form-grid"
           >
             <ExperimentFields
+              projectId={projectId}
               experiment={e}
               hypotheses={r.hypotheses}
               references={r.otherRuns.flatMap((run) =>
