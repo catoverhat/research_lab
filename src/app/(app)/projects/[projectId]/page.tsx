@@ -2,15 +2,16 @@ import { Badge } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { EvidenceSection } from "@/core/findings/evidence-section";
 import { listAreas } from "@/core/areas/data";
-import { updateProject } from "@/core/projects/actions";
+import { deleteProject, updateProject } from "@/core/projects/actions";
+import { loadProject, loadProjectTitle } from "@/core/projects/data";
 import { ProjectFields } from "@/core/projects/project-fields";
 import { projectModule, projectStatus } from "@/core/projects/schema";
 import { label } from "@/shared/format";
 import { isId } from "@/shared/ids";
-import { must, requireUser } from "@/shared/supabase/server";
+import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { Fact } from "@/shared/ui/fact";
-import { ActionForm, SubmitButton } from "@/shared/ui/form";
+import { ActionForm, DeleteButton, SubmitButton } from "@/shared/ui/form";
 import { ExperimentsSection } from "@/modules/food/experiments/experiments-section";
 import { FormulationsSection } from "@/modules/food/formulations/formulations-section";
 import { QuestionsSection } from "@/modules/knowledge/questions-section";
@@ -26,13 +27,7 @@ export async function generateMetadata({
   const { projectId } = await params;
   const supabase = await requireUser();
   if (!isId(projectId)) return { title: "Proyecto" };
-  const project = must(
-    await supabase
-      .from("research_projects")
-      .select("key, title")
-      .eq("id", projectId)
-      .maybeSingle(),
-  );
+  const project = await loadProjectTitle(supabase, projectId);
   return { title: project ? `${project.key} · ${project.title}` : "Proyecto" };
 }
 
@@ -46,16 +41,12 @@ export default async function ProjectPage({
   const { projectId } = await params;
   const supabase = await requireUser();
   if (!isId(projectId)) notFound();
-  const [project, areas] = await Promise.all([
-    supabase
-      .from("research_projects")
-      .select("*")
-      .eq("id", projectId)
-      .maybeSingle()
-      .then(must),
+  const [loaded, areas] = await Promise.all([
+    loadProject(supabase, projectId),
     listAreas(supabase),
   ]);
-  if (!project) notFound();
+  if (!loaded) notFound();
+  const { project, empty } = loaded;
   const { estado } = questionFilters.parse(await searchParams);
   const area = areas.find((a) => a.id === project.area_id);
 
@@ -99,6 +90,23 @@ export default async function ProjectPage({
             <SubmitButton>Guardar</SubmitButton>
           </div>
         </ActionForm>
+        {/* The database blocks it too: a project with data is archived, not deleted. */}
+        {empty ? (
+          <DeleteButton
+            action={deleteProject.bind(null, project.id)}
+            className="danger-zone"
+            confirm={`¿Borrar el proyecto «${project.key} ${project.title}»?`}
+            consequence={`Está vacío, así que no se pierde nada. Se borra para siempre y su clave ${project.key} no se vuelve a usar. Si solo quieres dejar de usarlo, archívalo.`}
+          >
+            Borrar proyecto
+          </DeleteButton>
+        ) : (
+          <p className="danger-zone muted">
+            Tiene datos (recetas, hipótesis, conclusiones…), por eso no se puede
+            borrar. Para dejar de usarlo, abre «Editar proyecto» y cambia el
+            estado a «Archivado».
+          </p>
+        )}
       </details>
       <EvidenceSection supabase={supabase} projectId={project.id} />
       {/* Each research type shows its own sections here: knowledge (questions), tools (evaluations, inventory) or food (recipes, experiments). */}

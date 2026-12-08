@@ -16,6 +16,7 @@ import {
   Lock,
   LogOut,
   Menu,
+  Merge,
   Package,
   Printer,
   Save,
@@ -65,3 +66,5 @@ export const LoadingIcon = icon(LoaderCircle);
 export const GalleryIcon = icon(Images);
 /** Voids a price: it stays in the history, marked, and stops counting. */
 export const VoidIcon = icon(Ban);
+/** Merges a supplier into the right one: its prices move and it disappears. */
+export const MergeIcon = icon(Merge);

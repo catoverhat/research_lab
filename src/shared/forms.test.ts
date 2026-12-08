@@ -130,6 +130,29 @@ test("database errors map to form messages", () => {
     /no puede nacer anulado/,
   );
   assert.match(
+    dbError({
+      code: "23503",
+      message:
+        'update or delete on table "research_projects" violates foreign key constraint "formulations_project_id_fkey" on table "formulations"',
+    }).error!,
+    /Solo se puede borrar un proyecto vacío/,
+  );
+  assert.match(
+    dbError({
+      code: "23503",
+      message:
+        'update or delete on table "suppliers" violates foreign key constraint "product_prices_supplier_id_fkey" on table "product_prices"',
+    }).error!,
+    /únelo con el bueno/,
+  );
+  assert.match(
+    dbError({
+      code: "23514",
+      message: "a supplier cannot be merged into itself",
+    }).error!,
+    /otro proveedor/,
+  );
+  assert.match(
     dbError({ code: "P0002", message: "formulation not found" }).error!,
     /ya no existe/,
   );

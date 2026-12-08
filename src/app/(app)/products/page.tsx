@@ -67,6 +67,12 @@ export default async function ProductsPage({
         <h1>Productos</h1>
         <div className="flex flex-wrap gap-3">
           <Link
+            href="/products/suppliers"
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            Proveedores
+          </Link>
+          <Link
             href="/products/capture"
             className={buttonVariants({ variant: "secondary" })}
           >

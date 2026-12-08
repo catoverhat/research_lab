@@ -43,3 +43,16 @@ export async function updateProject(
   refresh();
   return { ok: true, message: "Proyecto guardado.", stamp: true };
 }
+
+// Only an empty project: the database refuses one with data, and its key is never reused.
+export async function deleteProject(id: string): Promise<FormState> {
+  const supabase = await requireUser();
+  const { error } = await supabase
+    .from("research_projects")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .single();
+  if (error) return dbError(error);
+  redirect(`/${noticeQuery("proyecto-borrado")}`);
+}

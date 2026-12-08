@@ -49,3 +49,50 @@ export async function loadProjects(
     if (p.area_id) inUse.set(p.area_id, (inUse.get(p.area_id) ?? 0) + 1);
   return { projects, total, inUse };
 }
+
+/** The key and title for the tab name; null when the project does not exist. */
+export async function loadProjectTitle(supabase: Client, projectId: string) {
+  return must(
+    await supabase
+      .from("research_projects")
+      .select("key, title")
+      .eq("id", projectId)
+      .maybeSingle(),
+  );
+}
+
+// What a project holds; with any of it the database refuses to delete the project.
+const contents = [
+  "formulations",
+  "hypotheses",
+  "findings",
+  "research_reports",
+  "sources",
+  "attachments",
+  "tool_evaluations",
+  "knowledge_questions",
+] as const;
+
+/** One project and whether it is empty (the only kind that can be deleted); null when it does not exist. */
+export async function loadProject(supabase: Client, projectId: string) {
+  const [project, ...counts] = await Promise.all([
+    supabase
+      .from("research_projects")
+      .select("*")
+      .eq("id", projectId)
+      .maybeSingle()
+      .then(must),
+    ...contents.map((table) =>
+      supabase
+        .from(table)
+        .select("id", { count: "exact", head: true })
+        .eq("project_id", projectId)
+        .then((r) => {
+          must(r);
+          return r.count ?? 0;
+        }),
+    ),
+  ]);
+  if (!project) return null;
+  return { project, empty: counts.every((n) => n === 0) };
+}

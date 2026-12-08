@@ -297,3 +297,77 @@ test("the project header names the key, the type and the area", async ({
   await phone(page, () => shot(page, "project-header-movil"));
   await dark(page, () => shot(page, "project-header-dark"));
 });
+
+// The test projects are created and deleted; the list is left as it was (another test counts it).
+test("a project with data cannot be deleted; an empty one can, and its key is not reused", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const title = "Proyecto smoke e2e";
+  const button = page.getByRole("button", { name: "Borrar proyecto" });
+  const keyOf = async () =>
+    (await page.locator("main p.font-mono").first().innerText()).trim();
+  let created = false;
+  const create = async () => {
+    await go(page, "/?nuevo=1#nuevo-proyecto");
+    await fill(page.locator("#nuevo-proyecto form"), {
+      title,
+      module: "food",
+    });
+    await page.getByRole("button", { name: "Crear proyecto" }).click();
+    await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+    // Known to the cleanup from here on.
+    created = true;
+    return keyOf();
+  };
+  const remove = async () => {
+    await openDetails(page, "Editar proyecto");
+    await confirmDelete(page, button, /^¿Borrar el proyecto/);
+    created = false;
+    await expect(page).toHaveURL(/\/\?aviso=proyecto-borrado$|\/$/);
+  };
+  const number = (key: string) => Number(key.split("-")[1]);
+
+  // ALI-1 has recipes: no button, and the text says to archive it.
+  await go(page, "/");
+  await openProject(page, "Alimentos");
+  expect(await keyOf()).toBe("ALI-1");
+  await openDetails(page, "Editar proyecto");
+  await expect(button, "a project with data offers no delete").toHaveCount(0);
+  await expect(page.locator("main")).toContainText(
+    "Tiene datos (recetas, hipótesis, conclusiones…), por eso no se puede borrar. Para dejar de usarlo, abre «Editar proyecto» y cambia el estado a «Archivado».",
+  );
+
+  try {
+    const first = await create();
+    await openDetails(page, "Editar proyecto");
+    await button.click();
+    await expect(page.getByRole("alertdialog")).toContainText(
+      `su clave ${first} no se vuelve a usar`,
+    );
+    await page.mouse.move(0, 0);
+    await transitionsEnded(page);
+    await shot(page, "project-delete-dialog");
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await remove();
+    await expect(page.getByText("Proyecto borrado.")).toBeVisible();
+
+    const second = await create();
+    expect(number(second), "the key did not go back").toBeGreaterThan(
+      number(first),
+    );
+    await remove();
+  } finally {
+    if (created) {
+      await go(page, "/");
+      const leftover = page
+        .getByRole("link", { name: new RegExp(`^${title}`) })
+        .first();
+      if (await leftover.count()) {
+        await leftover.click();
+        await remove();
+      }
+    }
+  }
+});

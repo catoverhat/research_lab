@@ -2,7 +2,7 @@
 
 Cada hallazgo de las auditorías, con un ID que no cambia ni se reutiliza. Cómo se lleva, en el [README](README.md). Gravedad de 0 a 4 de NN/g, la de la última comprobación. Origen: el ID que tuvo en su informe, en [la estática del 07/12/2026](2026-12-07_estatica.md) (U) o en [la de `ux-auditor` del 07/12/2026](2026-12-07_ux-auditor.md) (A).
 
-**Al 08/12/2026:** 8 abiertos, 2 de ellos en parte (gravedad 4: 0; 3: 0; 2: 6; 1: 2). Corregidos: 24. Descartados: 1. Al terminar la auditoría eran 32 abiertos. El estado se comprobó contra el código y el historial de git, no con una auditoría nueva.
+**Al 08/12/2026:** 7 abiertos, 2 de ellos en parte (gravedad 4: 0; 3: 0; 2: 5; 1: 2). Corregidos: 25. Descartados: 1. Al terminar la auditoría eran 32 abiertos. El estado se comprobó contra el código y el historial de git, no con una auditoría nueva.
 
 | ID | Origen | Hallazgo | Dónde | Estándar | Gr. | Estado |
 |---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Cada hallazgo de las auditorías, con un ID que no cambia ni se reutiliza. Cómo
 | UX-018 | A6 | Los obligatorios vacíos muestran la burbuja del navegador; `min="0"` deja pasar un 0; lo opcional casi nunca se marca | `src/core/products/product-fields.tsx:25,51` y los demás `required` | H4, H9; SC 3.3.1 | 2 | Corregido (08/12/2026): los formularios validan al enviar con su propio mensaje en español junto al campo, llevan el foco al primer error y `Field` dice «Escribe un número mayor que 0.» donde `min` no basta (pregunta 4 de CON-1) |
 | UX-019 | A7 | «Nuevo experimento» se ofrece sin recetas, con la lista vacía | `src/modules/food/experiments/experiments-section.tsx:95-109` | H5, H10 | 2 | Corregido (07/12/2026, `f905bce`) |
 | UX-020 | A8 | El alta de un experimento «Realizado» congela la receta sin decirlo | `src/modules/food/experiments/experiment-fields.tsx:86-96` | H5, H10 | 2 | Corregido (07/12/2026, `f905bce`) |
-| UX-021 | A9 | No se puede borrar un proyecto ni corregir un proveedor mal escrito | `src/core/projects/actions.ts`; sin pantalla de proveedores | H3 | 2 | Abierto (07/12/2026). Falta decidir: pregunta 5 de CON-1 |
+| UX-021 | A9 | No se puede borrar un proyecto ni corregir un proveedor mal escrito | `src/core/projects/actions.ts`; sin pantalla de proveedores | H3 | 2 | Corregido (08/12/2026): solo se borra un proyecto vacío, sin liberar su clave, y la pantalla «Proveedores» renombra, borra los que no tienen precios y une uno mal escrito con el bueno (pregunta 5 de CON-1) |
 | UX-022 | A10 | En HER-1, la tabla de evaluaciones empieza a 1865 px y no tiene filtro «Sin decidir» | `src/app/(app)/projects/[projectId]/page.tsx:99-111`, `src/modules/tools/evaluations-section.tsx:40-131` | H6, H8 | 2 | Abierto (07/12/2026). Falta: el filtro «Sin decidir»; el ancho de la tabla no se volvió a medir |
 | UX-023 | A11 | Se pide una hipótesis, pero la app no deja crearlas ni dice cómo se añaden | `src/core/findings/evidence-section.tsx:46-48` | H10, H6 | 2 | Abierto (07/12/2026). Falta decidir: pregunta 6 de CON-1 |
 | UX-024 | A12 | Capturas sin miniaturas | `src/app/(app)/products/captures/page.tsx:91-105` | H6 | 2 | Abierto (07/12/2026). Falta: las miniaturas |

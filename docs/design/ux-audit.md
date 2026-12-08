@@ -131,7 +131,7 @@ Desde el 07/12/2026 cada punto es una pregunta de CON-1, con sus afirmaciones, s
 2. ✅ **Sin red (UX-013, pregunta 2):** decidido (08/12/2026) y aplicado: `ActionForm` atrapa el error de red, lo dice junto al botón y conserva lo escrito y las fotos. No se activa `experimental.useOffline`.
 3. ✅ **Cómo se confirma un éxito** (decisión 6, pregunta 1): decidido y aplicado; falta su resultado. Casi todos los éxitos redirigen (crear y borrar), y ahí encaja el aviso en la página de GOV.UK. Los que no redirigen (precio, notas, evaluación) piden algo visible junto a su botón.
 4. ✅ **Validación del navegador o propia (UX-018, pregunta 4):** decidido (08/12/2026) y aplicado: los formularios usan `Form` y `Field` de Base UI, que apagan la burbuja del navegador, comprueban las restricciones al enviar, llevan el foco al primer error y muestran un mensaje propio en español junto al campo; los errores del servidor salen en el mismo sitio. Lo que debe ser mayor que 0 lo dice antes de enviar (`positive`).
-5. **Borrar proyectos y proveedores (UX-021, pregunta 5):** ¿archivar basta? ¿Cómo se corrige un proveedor?
+5. ✅ **Borrar proyectos y proveedores (UX-021, pregunta 5):** decidido (08/12/2026) y aplicado: solo se borra un proyecto vacío, sin liberar su clave (la base impide borrar uno con datos y el número de clave no retrocede); archivar sigue siendo lo normal para uno que ya no se usa. La pantalla «Proveedores» renombra, borra los que no tienen precios y une uno mal escrito con el bueno, con lo que sus precios pasan al bueno.
 6. **Hipótesis (UX-023, pregunta 6):** crearlas desde la app o explicar que se cargan por script.
 7. **Evaluación de herramienta (pregunta 7):**
    - ¿la decisión va antes o después de las comprobaciones (UX-026)?

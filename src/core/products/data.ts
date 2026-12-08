@@ -124,3 +124,17 @@ export async function loadCaptureNotice(supabase: Client) {
       .in("status", ["uploading", "pending", "needs_review"]),
   );
 }
+
+/** Every supplier with how many prices it has, voided ones included (with any, it cannot be deleted: it is merged). */
+export async function loadSuppliers(supabase: Client) {
+  const rows = must(
+    await supabase
+      .from("suppliers")
+      .select("id, name, product_prices(count)")
+      .order("name"),
+  );
+  return rows.map(({ product_prices, ...s }) => ({
+    ...s,
+    prices: product_prices[0]?.count ?? 0,
+  }));
+}

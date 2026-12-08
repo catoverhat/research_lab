@@ -82,6 +82,19 @@ export function dbError(
     case "23505":
       return { error: duplicate };
     case "23503":
+      // Deleting a project or a supplier (supabase/migrations/20261208210119_delete_empty_projects_merge_suppliers.sql).
+      if (
+        error.message.includes('update or delete on table "research_projects"')
+      )
+        return {
+          error:
+            "Solo se puede borrar un proyecto vacío. Para dejar de usarlo, cambia su estado a «Archivado» en «Editar proyecto».",
+        };
+      if (error.message.includes('update or delete on table "suppliers"'))
+        return {
+          error:
+            "Este proveedor tiene precios: únelo con el bueno en vez de borrarlo.",
+        };
       return {
         error: error.message.startsWith("update or delete")
           ? "No se puede borrar: otros registros dependen de este."
@@ -119,6 +132,10 @@ export function dbError(
         };
       if (error.message.includes("a new price cannot be voided"))
         return { error: "Un precio nuevo no puede nacer anulado." };
+      if (error.message.includes("cannot be merged into itself"))
+        return {
+          error: "Elige otro proveedor: no se puede unir uno consigo mismo.",
+        };
       if (error.message.includes("sensory evaluations need"))
         return {
           error:

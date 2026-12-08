@@ -6,6 +6,7 @@ import {
   optionalBoolean,
   optionalText,
   positiveNumber,
+  requiredId,
   requiredText,
 } from "@/shared/forms";
 
@@ -53,3 +54,7 @@ export const priceSchema = z.object({
 
 // A wrong price is voided with its reason; the database sets the date (trigger guard_price_void).
 export const voidPriceSchema = z.object({ void_reason: requiredText });
+
+export const renameSupplierSchema = z.object({ name: requiredText });
+// The supplier to keep; the one that goes is bound in the action.
+export const mergeSuppliersSchema = z.object({ into: requiredId });

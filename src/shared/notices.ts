@@ -4,6 +4,7 @@ export const NOTICES = {
   "producto-creado": "Producto creado.",
   "producto-borrado": "Producto borrado.",
   "proyecto-creado": "Proyecto creado.",
+  "proyecto-borrado": "Proyecto borrado.",
   "experimento-creado": "Experimento creado.",
   "experimento-borrado": "Experimento borrado.",
   "receta-creada": "Receta creada.",

@@ -6,7 +6,13 @@ import { noticeQuery } from "@/shared/notices";
 import { money } from "@/shared/format";
 import { dbError, type FormState, parseForm } from "@/shared/forms";
 import { type Client, requireUser } from "@/shared/supabase/server";
-import { priceSchema, productSchema, voidPriceSchema } from "./schema";
+import {
+  mergeSuppliersSchema,
+  priceSchema,
+  productSchema,
+  renameSupplierSchema,
+  voidPriceSchema,
+} from "./schema";
 
 /**
  * Id of the ingredient with that name, creating it if needed (names are unique per owner).
@@ -117,4 +123,69 @@ export async function voidPrice(
   if (error) return dbError(error);
   refresh();
   return { ok: true, message: "Precio anulado." };
+}
+
+export async function renameSupplier(
+  id: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const supabase = await requireUser();
+  const { data, state } = parseForm(renameSupplierSchema, formData);
+  if (state) return state;
+
+  const { error } = await supabase
+    .from("suppliers")
+    .update(data)
+    .eq("id", id)
+    .select("id")
+    .single();
+  if (error)
+    return dbError(
+      error,
+      "Ya existe un proveedor con ese nombre: únelo con él.",
+    );
+  refresh();
+  return { ok: true, message: "Proveedor renombrado.", stamp: true };
+}
+
+/** The database refuses to delete a supplier that has prices (voided ones too). */
+export async function deleteSupplier(id: string): Promise<FormState> {
+  const supabase = await requireUser();
+  const { error } = await supabase
+    .from("suppliers")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .single();
+  if (error) return dbError(error);
+  refresh();
+  return { ok: true, message: "Proveedor borrado." };
+}
+
+// merge_suppliers moves every price of `fromId` and deletes it in one transaction.
+export async function mergeSuppliers(
+  fromId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const supabase = await requireUser();
+  const { data, state } = parseForm(mergeSuppliersSchema, formData);
+  if (state) return state;
+
+  const { data: moved, error } = await supabase.rpc("merge_suppliers", {
+    p_from: fromId,
+    p_into: data.into,
+  });
+  if (error) return dbError(error);
+  const { data: good } = await supabase
+    .from("suppliers")
+    .select("name")
+    .eq("id", data.into)
+    .single();
+  refresh();
+  return {
+    ok: true,
+    message: `Unidos: ${moved} ${moved === 1 ? "precio pasó" : "precios pasaron"} a «${good?.name ?? "el proveedor elegido"}».`,
+  };
 }
