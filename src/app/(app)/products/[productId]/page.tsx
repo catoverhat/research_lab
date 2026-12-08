@@ -4,6 +4,7 @@ import {
   addPrice,
   deleteProduct,
   updateProduct,
+  voidPrice,
 } from "@/core/products/actions";
 import { loadProduct } from "@/core/products/data";
 import { oldPrice } from "@/core/products/list";
@@ -16,7 +17,9 @@ import {
   priceSeries,
 } from "@/core/products/price-series";
 import { TimeLine } from "@/shared/charts/time-line";
+import { PriceForm } from "@/core/products/price-form";
 import { productInUse } from "@/core/products/schema";
+import { VoidPriceButton } from "@/core/products/void-price-button";
 import {
   dash,
   date,
@@ -33,15 +36,7 @@ import { isRecorded } from "@/modules/food/experiments/schema";
 import { Badge } from "@/shared/ui/badge";
 import { buttonVariants } from "@/shared/ui/button";
 import { cn } from "@/shared/ui/cn";
-import {
-  ActionForm,
-  DeleteButton,
-  Field,
-  Input,
-  Select,
-  SubmitButton,
-  Textarea,
-} from "@/shared/ui/form";
+import { ActionForm, DeleteButton, SubmitButton } from "@/shared/ui/form";
 import { StatTile } from "@/shared/ui/stat-tile";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 
@@ -69,12 +64,14 @@ export default async function ProductPage({
     frozen: r.experiments.some((e) => isRecorded(e.status)),
   }));
   const frozenCount = recipes.filter((r) => r.frozen).length;
-  const latest = prices[0];
+  // A voided price stays in the table but never counts: not as the latest, not in the chart.
+  const valid = prices.filter((h) => h.voided_on === null);
+  const latest = valid[0];
   const range = priceRangeParam.parse(rango);
   const day = today();
   // The range scopes the chart and the table below it alike.
   const shown = inRange(prices, range, day);
-  const series = priceSeries(shown);
+  const series = priceSeries(inRange(valid, range, day));
   const old = oldPrice(latest?.observed_on, day);
 
   const latestPrice = latest ? (
@@ -118,7 +115,7 @@ export default async function ProductPage({
       </div>
 
       <section className="card">
-        <h2>Precios</h2>
+        <h2 tabIndex={-1}>Precios</h2>
 
         {prices.length > 0 && (
           <nav
@@ -173,27 +170,61 @@ export default async function ProductPage({
                 <th>Proveedor</th>
                 <th>Disponible</th>
                 <th>Notas</th>
+                <th>
+                  <span className="sr-only">Acciones</span>
+                </th>
               </>
             }
           >
-            {shown.map((h) => (
-              <Row key={h.price_id}>
-                <RowTitle className="sm:whitespace-nowrap">
-                  {date(h.observed_on)}
-                </RowTitle>
-                <Cell label="Precio">
-                  {money(h.price, h.currency ?? undefined)}
-                </Cell>
-                <Cell label={`Por ${unitLabel(p.unit)}`}>
-                  {money(h.unit_cost, h.currency ?? undefined, 4)}
-                </Cell>
-                <Cell label="Proveedor">{text(h.supplier)}</Cell>
-                <Cell label="Disponible">{stock(h.in_stock)}</Cell>
-                <Cell label="Notas" className="whitespace-pre-line">
-                  {text(h.notes)}
-                </Cell>
-              </Row>
-            ))}
+            {shown.map((h) => {
+              const voided = h.voided_on !== null;
+              const struck = voided && "line-through text-on-surface-variant";
+              return (
+                <Row key={h.price_id}>
+                  <RowTitle className="sm:whitespace-nowrap">
+                    {date(h.observed_on)}
+                  </RowTitle>
+                  <Cell label="Precio">
+                    <span className={cn(struck)}>
+                      {money(h.price, h.currency ?? undefined)}
+                    </span>
+                    {voided && (
+                      <>
+                        {" "}
+                        <Badge>Anulado</Badge>
+                      </>
+                    )}
+                  </Cell>
+                  <Cell label={`Por ${unitLabel(p.unit)}`}>
+                    <span className={cn(struck)}>
+                      {money(h.unit_cost, h.currency ?? undefined, 4)}
+                    </span>
+                  </Cell>
+                  <Cell label="Proveedor">{text(h.supplier)}</Cell>
+                  <Cell label="Disponible">{stock(h.in_stock)}</Cell>
+                  <Cell
+                    label="Notas"
+                    className="whitespace-pre-line wrap-anywhere"
+                  >
+                    {/* A voided row with no notes shows only its void line. */}
+                    {(!voided || h.notes) && text(h.notes)}
+                    {voided && (
+                      <span className="block">
+                        Anulado el {date(h.voided_on)}: {h.void_reason}
+                      </span>
+                    )}
+                  </Cell>
+                  <Cell>
+                    {!voided && (
+                      <VoidPriceButton
+                        action={voidPrice.bind(null, h.price_id)}
+                        target={`el precio de ${money(h.price, h.currency ?? undefined)} del ${date(h.observed_on)}`}
+                      />
+                    )}
+                  </Cell>
+                </Row>
+              );
+            })}
           </Table>
         )}
       </section>
@@ -201,58 +232,20 @@ export default async function ProductPage({
       <section id="anadir-precio" className="card scroll-mt-4">
         <h2 className="wrap-anywhere">Añadir precio a {productLabel(p)}</h2>
         <p className="muted">
-          Los precios no se editan: cada observación es una fila nueva.
+          Los precios no se editan: cada observación es una fila nueva. Un
+          precio equivocado se anula con su motivo y se añade el bueno.
         </p>
-        <ActionForm
+        <PriceForm
           action={addPrice.bind(null, p.id)}
-          warnUnsaved
-          className="form-grid"
-          resetOnSuccess
-        >
-          <Field label="Precio (RD$)" name="price">
-            <Input name="price" type="number" step="0.01" min="0" required />
-          </Field>
-          <Field label="Fecha" name="observed_on">
-            <Input
-              name="observed_on"
-              type="date"
-              required
-              defaultValue={today()}
-            />
-          </Field>
-          <Field label="Proveedor" name="supplier">
-            <Input
-              name="supplier"
-              list="supplier-names"
-              autoComplete="off"
-              defaultValue={latest?.supplier ?? ""}
-            />
-          </Field>
-          <datalist id="supplier-names">
-            {supplierNames.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-          <Field label="Disponible" name="in_stock">
-            <Select name="in_stock" defaultValue="">
-              <option value="">No consta</option>
-              <option value="true">Sí</option>
-              <option value="false">No</option>
-            </Select>
-          </Field>
-
-          <Field
-            label="Notas"
-            name="notes"
-            wide
-            hint="Por ejemplo: Precio especial RD$ 200 (habitual arriba)."
-          >
-            <Textarea name="notes" rows={2} />
-          </Field>
-          <div>
-            <SubmitButton>Añadir precio</SubmitButton>
-          </div>
-        </ActionForm>
+          last={
+            latest
+              ? { price: latest.price, observed_on: latest.observed_on }
+              : null
+          }
+          today={day}
+          defaultSupplier={latest?.supplier ?? ""}
+          supplierNames={supplierNames}
+        />
       </section>
 
       <details className="card">

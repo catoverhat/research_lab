@@ -29,7 +29,7 @@ export async function loadProducts(supabase: Client) {
 }
 
 /**
- * One product with its prices (newest first, each with its notes) and the names its forms offer;
+ * One product with its prices (newest first, each with its notes; the voided ones included, marked) and the names its forms offer;
  * null when it does not exist.
  */
 export async function loadProduct(supabase: Client, productId: string) {
@@ -44,7 +44,7 @@ export async function loadProduct(supabase: Client, productId: string) {
     supabase
       .from("v_price_history")
       .select(
-        "price_id, price, currency, observed_on, supplier, in_stock, unit_cost",
+        "price_id, price, currency, observed_on, supplier, in_stock, unit_cost, voided_on, void_reason",
       )
       .eq("product_id", productId)
       .order("observed_on", { ascending: false })

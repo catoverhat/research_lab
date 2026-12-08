@@ -4,6 +4,7 @@
 import { cn } from "@/shared/ui/cn";
 import {
   ArrowRightLeft,
+  Ban,
   Camera,
   Contrast,
   CopyPlus,
@@ -62,3 +63,5 @@ export const CameraIcon = icon(Camera);
 export const LoadingIcon = icon(LoaderCircle);
 /** Picks a photo from the gallery. */
 export const GalleryIcon = icon(Images);
+/** Voids a price: it stays in the history, marked, and stops counting. */
+export const VoidIcon = icon(Ban);

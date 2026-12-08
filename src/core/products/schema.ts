@@ -49,3 +49,6 @@ export const priceSchema = z.object({
   in_stock: optionalBoolean,
   notes: optionalText,
 });
+
+// A wrong price is voided with its reason; the database sets the date (trigger guard_price_void).
+export const voidPriceSchema = z.object({ void_reason: requiredText });

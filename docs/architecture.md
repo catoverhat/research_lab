@@ -59,7 +59,7 @@ Nadie importa de `app/`. Entre carpetas se importa con el alias `@/`, no con `..
 - Cada página y cada Server Action llama a `requireUser()`. El proxy no basta como control, y el RLS hace el resto.
 - Los datos van por Server Actions con el cliente del usuario, así que nunca se usa la clave secreta. Solo las passkeys usan el cliente del navegador, porque necesitan `navigator.credentials`.
 - Un campo vacío se guarda como `null`, nunca como `""` ni `0` (`src/shared/forms.ts`).
-- Los precios solo tienen acción de añadir. Una receta con experimentos realizados muestra la composición congelada y ofrece "Crear versión nueva", que copia la receta y sus ingredientes a `version + 1`.
+- Un precio solo se añade o se anula con su motivo (`addPrice`, `voidPrice`): no hay acción de editar ni de borrar, y la base tampoco las deja. Antes de guardar uno que es más del doble o menos de la mitad del último válido, la pantalla pregunta. Una receta con experimentos realizados muestra la composición congelada y ofrece "Crear versión nueva", que copia la receta y sus ingredientes a `version + 1`.
 
 ## Módulos
 

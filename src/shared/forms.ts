@@ -107,6 +107,19 @@ export function dbError(
         };
       if (error.message.includes("product_prices_currency_dop"))
         return { error: "Por ahora los precios solo se registran en DOP." };
+      // Prices (supabase/migrations/20261208154447_void_product_prices.sql): voided, never edited.
+      if (error.message.includes("a voided price is final"))
+        return {
+          error:
+            "Este precio ya está anulado: la anulación es definitiva. Si hace falta, añade el precio otra vez.",
+        };
+      if (error.message.includes("only voiding"))
+        return {
+          error:
+            "Un precio no se cambia: se anula con su motivo y se añade el bueno.",
+        };
+      if (error.message.includes("a new price cannot be voided"))
+        return { error: "Un precio nuevo no puede nacer anulado." };
       if (error.message.includes("sensory evaluations need"))
         return {
           error:

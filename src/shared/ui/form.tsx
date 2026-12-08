@@ -45,6 +45,7 @@ export function ActionForm({
   resetOnSuccess,
   warnUnsaved,
   onState,
+  beforeSend,
 }: {
   action: Action;
   children: ReactNode;
@@ -60,6 +61,11 @@ export function ActionForm({
    */
   warnUnsaved?: boolean;
   onState?: (state: FormState) => void;
+  /**
+   * Asks before sending (a dialog): nothing is sent unless it answers true. It runs in the submit
+   * event, not in the action, so what it shows is not held back by the pending send.
+   */
+  beforeSend?: (formData: FormData) => boolean | Promise<boolean>;
 }) {
   const notify = useNotify();
   // «Guardado a las 14:32», for a save the page shows nowhere else (`stamp` in the action's answer):
@@ -148,9 +154,20 @@ export function ActionForm({
       // (React resets uncontrolled fields after a plain form action).
       onSubmit={(event) => {
         event.preventDefault();
+        // Enter in a field while it sends would ask again, or send twice.
+        if (pending) return;
         const formData = new FormData(event.currentTarget);
-        sent.current = snapshotOfData(formData);
-        startTransition(() => formAction(formData));
+        const send = () => {
+          sent.current = snapshotOfData(formData);
+          startTransition(() => formAction(formData));
+        };
+        // Without a question the send is immediate: a promise would delay it, and a double click would send twice.
+        const ok = beforeSend ? beforeSend(formData) : true;
+        if (typeof ok === "boolean") {
+          if (ok) send();
+          return;
+        }
+        void ok.then((yes) => yes && send());
       }}
     >
       <FieldErrors value={state?.fieldErrors}>{children}</FieldErrors>
@@ -456,7 +473,7 @@ export function DeleteButton({
 }
 
 // Inert while the form sends: the dialog refuses to close then.
-function CancelButton({ ref }: { ref: Ref<HTMLButtonElement> }) {
+export function CancelButton({ ref }: { ref: Ref<HTMLButtonElement> }) {
   const { pending } = useFormStatus();
   return (
     <AlertDialogCancel ref={ref} busy={pending}>

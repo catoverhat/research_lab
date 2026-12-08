@@ -101,7 +101,12 @@ test("a form sent without connection says so and keeps what was typed", async ({
   await page.waitForLoadState("networkidle");
   const title = await page.getByRole("heading", { level: 1 }).innerText();
   const priceForm = page.locator("section form");
-  await fill(priceForm, { price: "77.70", supplier: "Super Offline" });
+  // The product's current price, so the form does not stop to ask about a jump (double or half).
+  const current = (await page.locator("main").innerText()).match(
+    /Último precio\s*RD\$\s?([\d,]+(?:\.\d+)?)/,
+  );
+  const price = current?.[1]?.replaceAll(",", "") ?? "77.70";
+  await fill(priceForm, { price, supplier: "Super Offline" });
   expect(browserErrors).toEqual([]);
   await page.context().setOffline(true);
   try {
@@ -110,7 +115,7 @@ test("a form sent without connection says so and keeps what was typed", async ({
     await expect(alert).toContainText("no hay conexión");
     await expect(alert).toContainText("Lo que llenaste sigue aquí");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-    await expect(priceForm.locator('[name="price"]')).toHaveValue("77.70");
+    await expect(priceForm.locator('[name="price"]')).toHaveValue(price);
     await expect(priceForm.locator('[name="supplier"]')).toHaveValue(
       "Super Offline",
     );

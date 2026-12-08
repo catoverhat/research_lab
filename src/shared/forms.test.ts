@@ -106,6 +106,29 @@ test("database errors map to form messages", () => {
     }).error!,
     /solo .* DOP/,
   );
+  // The prices' void rules (supabase/tests/price_voids.sql).
+  assert.match(
+    dbError({
+      code: "23514",
+      message: "a voided price is final; add a new price instead",
+    }).error!,
+    /anulación es definitiva/,
+  );
+  assert.match(
+    dbError({
+      code: "23514",
+      message:
+        "only voiding is allowed on a price; add a new price to correct it",
+    }).error!,
+    /se anula con su motivo/,
+  );
+  assert.match(
+    dbError({
+      code: "23514",
+      message: "a new price cannot be voided; void it after it exists",
+    }).error!,
+    /no puede nacer anulado/,
+  );
   assert.match(
     dbError({ code: "P0002", message: "formulation not found" }).error!,
     /ya no existe/,

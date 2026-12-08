@@ -302,6 +302,109 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
       /Último precio\s*RD\$\s?99[.,]00/,
     );
 
+    // a price that is more than double the last one asks first (a typo is likelier)
+    await fill(priceForm, { price: "990" });
+    await button("Añadir precio").click();
+    const jump = page.getByRole("alertdialog");
+    await expect(jump).toHaveAccessibleName("¿Guardar RD$990.00?");
+    await expect(jump).toContainText(
+      /Es más del doble del último precio válido \(RD\$99\.00, del \d{2}\/\d{2}\/\d{4}\)/,
+    );
+    await expect(
+      jump.getByRole("button", { name: "Revisar el precio" }),
+      "the safe answer has the focus",
+    ).toBeFocused();
+    await settled(page);
+    await shot(page, "price-jump-dialog");
+    await phone(page, async () => {
+      await fill(priceForm, { price: "990" });
+      await button("Añadir precio").click();
+      await expect(jump).toBeVisible();
+      await settled(page);
+      await shot(page, "price-jump-dialog-movil");
+      await jump.getByRole("button", { name: "Revisar el precio" }).click();
+    });
+    await dark(page, async () => {
+      await fill(priceForm, { price: "990" });
+      await button("Añadir precio").click();
+      await expect(jump).toBeVisible();
+      await settled(page);
+      await shot(page, "price-jump-dialog-dark");
+      await jump.getByRole("button", { name: "Revisar el precio" }).click();
+    });
+    await fill(priceForm, { price: "990" });
+    await button("Añadir precio").click();
+    await jump.getByRole("button", { name: "Revisar el precio" }).click();
+    await expect(jump).toHaveCount(0);
+    await expect(
+      priceForm.locator('[name="price"]').first(),
+      "«Revisar el precio» gives the focus back to the price",
+    ).toBeFocused();
+    await expect(priceRows, "nothing was sent").toHaveCount(rowsBefore + 1);
+    await button("Añadir precio").click();
+    await jump.getByRole("button", { name: "Guardar igual" }).click();
+    // Enter in the price while it sends neither asks again nor sends twice.
+    await priceForm.locator('[name="price"]').first().press("Enter");
+    await toastShown(page, "Precio añadido: RD$990.00");
+    await closeToasts(page, /^Cerrar: Precio añadido/);
+    await expect(priceRows).toHaveCount(rowsBefore + 2);
+
+    // a wrong price is voided with a reason: it stays in the history and stops counting
+    await expect(page.locator("main")).toContainText(
+      /Último precio\s*RD\$\s?990[.,]00/,
+    );
+    const wrong = priceRows.filter({ hasText: /990[.,]00/ });
+    await wrong.getByRole("button", { name: /^Anular/ }).click();
+    const voiding = page.getByRole("alertdialog");
+    await expect(voiding).toHaveAccessibleName(
+      /^¿Anular el precio de RD\$990\.00 del \d{2}\/\d{2}\/\d{4}\?$/,
+    );
+    await expect(voiding).toContainText("No se puede deshacer.");
+    await settled(page);
+    await shot(page, "void-price-dialog");
+    await phone(page, async () => {
+      await priceRows
+        .filter({ hasText: /990[.,]00/ })
+        .getByRole("button", { name: /^Anular/ })
+        .click();
+      await expect(voiding).toBeVisible();
+      await settled(page);
+      await shot(page, "void-price-dialog-movil");
+      await voiding.getByRole("button", { name: "Cancelar" }).click();
+    });
+    await dark(page, async () => {
+      await priceRows
+        .filter({ hasText: /990[.,]00/ })
+        .getByRole("button", { name: /^Anular/ })
+        .click();
+      await expect(voiding).toBeVisible();
+      await settled(page);
+      await shot(page, "void-price-dialog-dark");
+      await voiding.getByRole("button", { name: "Cancelar" }).click();
+    });
+    await wrong.getByRole("button", { name: /^Anular/ }).click();
+    await voiding.getByRole("button", { name: "Cancelar" }).click();
+    await wrong.getByRole("button", { name: /^Anular/ }).click();
+    await voiding.getByLabel("Motivo").fill("Error de dedo: eran 99");
+    await voiding.getByRole("button", { name: "Anular precio" }).click();
+    await toastShown(page, "Precio anulado.");
+    await closeToasts(page, /^Cerrar: Precio anulado/);
+    await expect(wrong).toContainText("Anulado");
+    await expect(wrong).toContainText(/Anulado el .*: Error de dedo: eran 99/);
+    await expect(
+      wrong.getByRole("button", { name: /^Anular/ }),
+      "a voided price cannot be voided again",
+    ).toHaveCount(0);
+    await expect(priceRows, "it stays in the history").toHaveCount(
+      rowsBefore + 2,
+    );
+    await expect(page.locator("main")).toContainText(
+      /Último precio\s*RD\$\s?99[.,]00/,
+    );
+    await shot(page, "product-price-voided");
+    await phone(page, () => shot(page, "product-price-voided-movil"));
+    await dark(page, () => shot(page, "product-price-voided-dark"));
+
     // the whole history by default; a range scopes the chart and the table
     const ranges = page.getByRole("navigation", { name: "Rango de fechas" });
     await expect(ranges.locator("[aria-current=true]")).toHaveText("Todo");

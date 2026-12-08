@@ -127,7 +127,7 @@ Sus propuestas sobre la rúbrica (R1 a R9) ya están aplicadas: R1 a R8 en [ux-r
 
 Desde el 07/12/2026 cada punto es una pregunta de CON-1, con sus afirmaciones, sus opciones y la recomendación; el número entre paréntesis es el de la pregunta. Allí se registran la decisión, la aplicación y el resultado.
 
-1. **Corregir un precio (UX-014, pregunta 3):** anularlo con motivo, borrarlo, o solo avisar si se aleja del último. Sea cual sea, la regla va a la base, como pide CLAUDE.md.
+1. ✅ **Corregir un precio (UX-014, pregunta 3):** decidido (08/12/2026) y aplicado: se anula con su motivo, queda en el historial como anulado y deja de contar; la anulación es definitiva y la base impone que un precio no se edita ni se borra. Antes de guardar uno que es más del doble o menos de la mitad del último válido, la pantalla pregunta.
 2. ✅ **Sin red (UX-013, pregunta 2):** decidido (08/12/2026) y aplicado: `ActionForm` atrapa el error de red, lo dice junto al botón y conserva lo escrito y las fotos. No se activa `experimental.useOffline`.
 3. ✅ **Cómo se confirma un éxito** (decisión 6, pregunta 1): decidido y aplicado; falta su resultado. Casi todos los éxitos redirigen (crear y borrar), y ahí encaja el aviso en la página de GOV.UK. Los que no redirigen (precio, notas, evaluación) piden algo visible junto a su botón.
 4. **Validación del navegador o propia (UX-018, pregunta 4):** GOV.UK la apaga; DESIGN.md no dice nada.
@@ -150,7 +150,7 @@ Desde el 07/12/2026 cada punto es una pregunta de CON-1, con sus afirmaciones, s
    1. no perder trabajo sin red (UX-013, gravedad 4; ✅ 08/12/2026, pregunta 2) y `error.tsx` (UX-002): `error.tsx` ✅ en `f905bce`;
    2. ✅ `loading.tsx` y `not-found.tsx`, con los ids validados (UX-001, UX-003 y UX-016), en `f905bce`;
    3. ✅ avisos de éxito, también tras redirigir, y `SubmitButton` con icono (UX-004, UX-006 y UX-007), en `f905bce` y `0311255`;
-   4. la regla de los precios en la base y cómo corregir uno (UX-014), según se decida (pregunta 3);
+   4. ✅ la regla de los precios en la base y cómo corregir uno (UX-014; 08/12/2026, pregunta 3);
    5. ✅ el diálogo de borrado, el foco tras borrar y al abrir un formulario (UX-008, UX-010 y UX-015), en `f905bce`;
    6. ✅ búsqueda pendiente y cambios sin guardar (UX-005 y UX-009), en `f905bce`;
    7. los hallazgos de gravedad 1 y 2 que queden (UX-017 a UX-033) y el progreso de las fotos (UX-011): en parte en `f905bce`; el progreso de las fotos, sin hacer.

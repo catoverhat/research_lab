@@ -6,7 +6,7 @@ import { noticeQuery } from "@/shared/notices";
 import { money } from "@/shared/format";
 import { dbError, type FormState, parseForm } from "@/shared/forms";
 import { type Client, requireUser } from "@/shared/supabase/server";
-import { priceSchema, productSchema } from "./schema";
+import { priceSchema, productSchema, voidPriceSchema } from "./schema";
 
 /**
  * Id of the ingredient with that name, creating it if needed (names are unique per owner).
@@ -73,8 +73,8 @@ export async function deleteProduct(id: string): Promise<FormState> {
   redirect(`/products${noticeQuery("producto-borrado")}`);
 }
 
-// Prices are append-only: there is no update or delete action on purpose.
-// add_product_price stores the price and its supplier in one transaction.
+// A price is never edited or deleted (the database refuses both): a wrong one is voided with its
+// reason (voidPrice) and the right one is added. add_product_price stores the price and its supplier in one transaction.
 export async function addPrice(
   productId: string,
   _: FormState,
@@ -96,4 +96,25 @@ export async function addPrice(
   if (error) return dbError(error);
   refresh();
   return { ok: true, message: `Precio añadido: ${money(data.price)}` };
+}
+
+// The database sets the date and keeps the void final (trigger guard_price_void); RLS hides a price that is not yours.
+export async function voidPrice(
+  priceId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const supabase = await requireUser();
+  const { data, state } = parseForm(voidPriceSchema, formData);
+  if (state) return state;
+
+  const { error } = await supabase
+    .from("product_prices")
+    .update({ void_reason: data.void_reason })
+    .eq("id", priceId)
+    .select("id")
+    .single();
+  if (error) return dbError(error);
+  refresh();
+  return { ok: true, message: "Precio anulado." };
 }
