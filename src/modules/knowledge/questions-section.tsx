@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { date, text, today } from "@/shared/format";
+import { text } from "@/shared/format";
 import type { Client } from "@/shared/supabase/server";
 import { Badge } from "@/shared/ui/badge";
 import { FilterSelect } from "@/shared/ui/filter-select";
@@ -13,7 +13,7 @@ import {
 } from "@/shared/ui/pending-results";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { loadQuestions } from "./data";
-import { listQuestions, overdue } from "./list";
+import { listQuestions } from "./list";
 import { outcome, outcomeTone, questionStatus } from "./schema";
 
 export async function QuestionsSection({
@@ -80,7 +80,6 @@ export async function QuestionsSection({
                     <th>Estado</th>
                     <th>Decisión</th>
                     <th>Resultado</th>
-                    <th>Revisar</th>
                   </>
                 }
               >
@@ -115,14 +114,6 @@ export async function QuestionsSection({
                         </Badge>
                       ) : (
                         "—"
-                      )}
-                    </Cell>
-                    <Cell label="Revisar" className="sm:whitespace-nowrap">
-                      {date(q.review_on)}
-                      {overdue(q.review_on, today()) && (
-                        <span className="block text-xs font-semibold text-warning">
-                          Vencida
-                        </span>
                       )}
                     </Cell>
                   </Row>

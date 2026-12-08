@@ -1,4 +1,3 @@
-import { date } from "@/shared/format";
 import { questionStatus } from "./schema.ts";
 
 /** The questions with the chosen status (all if none), and how many there are in each status. */
@@ -27,8 +26,8 @@ export function neighbours<
   };
 }
 
-/** What to do next with a question, by status; null when nothing is left (a review date is the only thing left). */
-export function nextStep(status: string | null, reviewOn: string | null) {
+/** What to do next with a question, by status; null when nothing is left. */
+export function nextStep(status: string | null) {
   switch (status) {
     case "open":
       return "Siguiente paso: registra la decisión.";
@@ -37,10 +36,6 @@ export function nextStep(status: string | null, reviewOn: string | null) {
     case "applied":
       return "Siguiente paso: comprueba el resultado.";
     default:
-      return reviewOn ? `Siguiente paso: revisar el ${date(reviewOn)}.` : null;
+      return null;
   }
 }
-
-/** A review date that has passed (ISO dates compare as text). */
-export const overdue = (reviewOn: string | null, today: string) =>
-  reviewOn !== null && reviewOn < today;

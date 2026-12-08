@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { listQuestions, neighbours, nextStep, overdue } from "./list.ts";
+import { listQuestions, neighbours, nextStep } from "./list.ts";
 
 const rows = [
   { status: "open" },
@@ -33,19 +33,9 @@ test("the neighbours are the previous question and the next open one", () => {
   assert.equal(neighbours(all, 4).nextOpen, undefined);
 });
 
-test("the next step follows the status; a checked question only has its review", () => {
-  assert.match(nextStep("open", null) ?? "", /decisión/);
-  assert.match(nextStep("decided", null) ?? "", /aplicó/);
-  assert.match(nextStep("applied", null) ?? "", /resultado/);
-  assert.equal(nextStep("checked", null), null);
-  assert.match(
-    nextStep("checked", "2027-01-05") ?? "",
-    /revisar el 05\/01\/2027/,
-  );
-});
-
-test("a review date is overdue only once it has passed", () => {
-  assert.equal(overdue("2026-12-06", "2026-12-07"), true);
-  assert.equal(overdue("2026-12-07", "2026-12-07"), false);
-  assert.equal(overdue(null, "2026-12-07"), false);
+test("the next step follows the status; a checked question has none", () => {
+  assert.match(nextStep("open") ?? "", /decisión/);
+  assert.match(nextStep("decided") ?? "", /aplicó/);
+  assert.match(nextStep("applied") ?? "", /resultado/);
+  assert.equal(nextStep("checked"), null);
 });

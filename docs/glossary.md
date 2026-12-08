@@ -99,4 +99,3 @@ Investigar para decidir a partir de teoría, pruebas y experiencia, no de códig
 | Recomendación / Decisión | `knowledge_questions.recommendation` / `decision`, `decided_on`, `chosen_option_id` | La recomendación es del agente; la decisión, de la persona usuaria, con su fecha y, si la hay, la opción elegida. Pueden no coincidir |
 | Aplicación | `applied_in`, `applied_on` | Dónde y cuándo se llevó a la práctica la decisión: un commit, una pantalla, un documento |
 | Resultado | `outcome`, `outcome_notes`, `checked_on` | Qué pasó al aplicarla: Funcionó (`worked`), En parte (`partial`) o No funcionó (`failed`), y cuándo se comprobó |
-| Revisar | `review_on` | Cuándo volver a mirar la pregunta, porque sus fuentes pueden dejar de valer |

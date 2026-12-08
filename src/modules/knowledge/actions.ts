@@ -9,7 +9,6 @@ type Changes = {
   chosen_option_id?: string | null;
   decision?: string | null;
   decided_on?: string | null;
-  review_on?: string | null;
   applied_in?: string | null;
   applied_on?: string | null;
   outcome?: string | null;
@@ -36,7 +35,7 @@ async function update(
   return { ok: true, message, stamp };
 }
 
-/** The user's decision. No decision means no option and no date; the review date is independent. */
+/** The user's decision. No decision means no option and no date. */
 export async function saveDecision(
   id: string,
   _: FormState,
@@ -52,7 +51,6 @@ export async function saveDecision(
       decision: data.decision,
       decided_on: data.decision ? data.decided_on : null,
       chosen_option_id: data.decision ? data.chosen_option_id : null,
-      review_on: data.review_on,
     },
     "Decisión guardada.",
     true,

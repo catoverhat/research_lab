@@ -15,13 +15,11 @@ test("no decision is null; a decision needs its date", () => {
       chosen_option_id: "",
       decision: "",
       decided_on: "",
-      review_on: "",
     }),
     {
       chosen_option_id: null,
       decision: null,
       decided_on: null,
-      review_on: null,
     },
   );
   assert.equal(
@@ -29,7 +27,6 @@ test("no decision is null; a decision needs its date", () => {
       chosen_option_id: "",
       decision: "Usar dos botones",
       decided_on: "",
-      review_on: "",
     }).success,
     false,
   );
@@ -41,7 +38,6 @@ test("an option without a decision is accepted: the action drops it", () => {
       chosen_option_id: none,
       decision: "",
       decided_on: "",
-      review_on: "",
     }).success,
     true,
   );

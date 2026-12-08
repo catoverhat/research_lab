@@ -13,36 +13,36 @@ insert into public.research_projects (title, objective, scope, status, module) v
 );
 get diagnostics n = row_count; if n <> 1 then raise exception 'project: % rows', n; end if;
 
--- Questions: position, question, context, review date.
-insert into public.knowledge_questions (project_id, position, question, context, review_on)
+-- Questions: position, question, context.
+insert into public.knowledge_questions (project_id, position, question, context)
 select (select id from public.research_projects where module = 'knowledge' and title = 'UX de Research Lab'),
-       v.position, v.question, v.context, v.review_on::date
+       v.position, v.question, v.context
 from (values
   (1, '¿Cómo se confirma un éxito: un aviso emergente (toast), un aviso en la página o los dos?',
-   'Hoy guardar sin cambiar de página deja «Guardado.» al final del formulario, igual para todo y sin irse; crear y borrar redirigen sin decir nada (UX-004, UX-006). Casi todos los éxitos redirigen; los que no (precio, notas, evaluación) necesitan algo junto a su botón. Falta investigar si un aviso que se cierra solo cumple los SC 2.2.1 y 4.1.3.', null),
+   'Hoy guardar sin cambiar de página deja «Guardado.» al final del formulario, igual para todo y sin irse; crear y borrar redirigen sin decir nada (UX-004, UX-006). Casi todos los éxitos redirigen; los que no (precio, notas, evaluación) necesitan algo junto a su botón. Falta investigar si un aviso que se cierra solo cumple los SC 2.2.1 y 4.1.3.'),
   (2, 'Sin conexión, ¿qué pasa con lo que se está enviando?',
-   'Con la red cortada, guardar una captura o un precio tumba la página y se pierden las fotos y lo escrito (UX-013, gravedad 4). La captura se hace en la tienda, donde puede no haber cobertura.', null),
+   'Con la red cortada, guardar una captura o un precio tumba la página y se pierden las fotos y lo escrito (UX-013, gravedad 4). La captura se hace en la tienda, donde puede no haber cobertura.'),
   (3, '¿Cómo se corrige un precio mal tecleado?',
-   'Un precio no se edita ni se borra desde la app, entra en los costes de recetas y experimentos, y nada avisa antes de guardarlo (UX-014). La regla «los precios solo se añaden» vive en la app, no en la base.', null),
+   'Un precio no se edita ni se borra desde la app, entra en los costes de recetas y experimentos, y nada avisa antes de guardarlo (UX-014). La regla «los precios solo se añaden» vive en la app, no en la base.'),
   (4, '¿Se valida con el navegador o con mensajes propios?',
-   'Un obligatorio vacío muestra la burbuja del navegador, en su idioma y efímera, mientras lo demás sale junto al campo con el estilo de la app; min="0" deja pasar un 0 que rechaza el servidor (UX-018). DESIGN.md no dice nada.', null),
+   'Un obligatorio vacío muestra la burbuja del navegador, en su idioma y efímera, mientras lo demás sale junto al campo con el estilo de la app; min="0" deja pasar un 0 que rechaza el servidor (UX-018). DESIGN.md no dice nada.'),
   (5, '¿Se pueden borrar proyectos y corregir proveedores?',
-   'Un proyecto no se puede borrar: uno creado por error queda para siempre y gasta su clave. Un proveedor mal escrito queda como sugerencia en todos los formularios, y no hay pantalla de proveedores (UX-021). En la auditoría hubo que borrarlos por SQL.', null),
+   'Un proyecto no se puede borrar: uno creado por error queda para siempre y gasta su clave. Un proveedor mal escrito queda como sugerencia en todos los formularios, y no hay pantalla de proveedores (UX-021). En la auditoría hubo que borrarlos por SQL.'),
   (6, '¿Las hipótesis se crean desde la app?',
-   'El alta de experimento pide «Hipótesis que pone a prueba», pero la app no deja crear hipótesis ni dice cómo se añaden (UX-023).', null),
+   'El alta de experimento pide «Hipótesis que pone a prueba», pero la app no deja crear hipótesis ni dice cómo se añaden (UX-023).'),
   (7, 'En una evaluación de herramienta, ¿la decisión va antes o después de las comprobaciones, y se guarda un motivo?',
-   '«Decisión» sale tres veces seguidas y el formulario va antes de las comprobaciones en las que se basa (UX-026). En HER-1 la tabla de evaluaciones empieza muy abajo y no hay filtro «Sin decidir» (UX-022). Cuando la decisión no coincide con la recomendación, no hay dónde escribir por qué.', null),
+   '«Decisión» sale tres veces seguidas y el formulario va antes de las comprobaciones en las que se basa (UX-026). En HER-1 la tabla de evaluaciones empieza muy abajo y no hay filtro «Sin decidir» (UX-022). Cuando la decisión no coincide con la recomendación, no hay dónde escribir por qué.'),
   (8, '¿Cómo se evita que quien prueba vea las notas de los demás en una cata?',
-   'El formulario de evaluación sensorial va después de la tabla «Notas por evaluador», con las notas y comentarios de los demás. Si el móvil pasa de mano en mano, quien prueba después ve lo que puntuaron los anteriores.', null),
+   'El formulario de evaluación sensorial va después de la tabla «Notas por evaluador», con las notas y comentarios de los demás. Si el móvil pasa de mano en mano, quien prueba después ve lo que puntuaron los anteriores.'),
   (9, '¿La escala de agrado se muestra de 9 a 1 o de 1 a 9?',
-   'Hoy va de 9 a 1, lo mejor primero, así que con las flechas del teclado «abajo» es «peor». Es coherente, pero no se ha confirmado que sea lo que se espera.', null),
+   'Hoy va de 9 a 1, lo mejor primero, así que con las flechas del teclado «abajo» es «peor». Es coherente, pero no se ha confirmado que sea lo que se espera.'),
   (10, '¿Qué escala de gravedad usan los revisores de UX?',
-   'ux-auditor usa la de NN/g (0 a 4 por problema) y ui-ux-reviewer la suya (bloquea, confunde, pulido). Se dejó así «por ahora» el 07/12/2026, a falta de la decisión del usuario.', null),
+   'ux-auditor usa la de NN/g (0 a 4 por problema) y ui-ux-reviewer la suya (bloquea, confunde, pulido). Se dejó así «por ahora» el 07/12/2026, a falta de la decisión del usuario.'),
   (11, '¿Cómo deja una web elegir entre la cámara y la galería al subir una foto en el móvil?',
-   'La página «Capturar producto» tenía un solo <input type="file" accept="image/*"> por hueco, sin capture. En el Android del usuario, con Chrome, abría directamente la galería y no ofrecía la cámara.', '2027-12-06'),
+   'La página «Capturar producto» tenía un solo <input type="file" accept="image/*"> por hueco, sin capture. En el Android del usuario, con Chrome, abría directamente la galería y no ofrecía la cámara.'),
   (12, '¿Contra qué estándares se revisa la UX de la app, y con qué agentes?',
-   'La app no mostraba nada mientras cargaba y no confirmaba lo que hacía, y ningún revisor lo señaló: comprobaban reglas sobre lo que existía, en el diff, y no buscaban lo que faltaba.', '2027-12-07')
-) as v(position, question, context, review_on);
+   'La app no mostraba nada mientras cargaba y no confirmaba lo que hacía, y ningún revisor lo señaló: comprobaban reglas sobre lo que existía, en el diff, y no buscaban lo que faltaba.')
+) as v(position, question, context);
 get diagnostics n = row_count; if n <> 12 then raise exception 'questions: % rows', n; end if;
 
 -- Options: question position, option position, label, how, pros, cons.

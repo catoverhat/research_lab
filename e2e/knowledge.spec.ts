@@ -12,7 +12,7 @@ import {
   toastShown,
 } from "./fixtures";
 
-// The data is CON-1 «UX de Research Lab» (research/knowledge-cases/2026-12-07_con-1-ux.sql): 12 questions.
+// The data is CON-1 «UX de apps web» (research/knowledge-cases/2026-12-07_con-1-ux.sql): 12 questions.
 // They are real and the user decides them as time goes by, so the tests do not count on how many are
 // open: they read it from the list. The 11th (applied, no outcome) and the 12th (checked) are the fixed
 // ones. The tests leave everything as they found it.
@@ -144,7 +144,6 @@ test("knowledge project: the questions, their status filter and a question with 
     await fill(decisionForm, {
       chosen_option_id: "",
       decision: "",
-      review_on: "",
     });
     await saveDecision();
     await expect(status).toHaveText("Abierta");
@@ -159,7 +158,6 @@ test("knowledge project: the questions, their status filter and a question with 
         .selectOption({ index: 1 });
     await fill(decisionForm, {
       decision: "Prueba de e2e.",
-      review_on: "2027-06-01",
     });
     await saveDecision();
     await expect(status).toHaveText("Decidida");

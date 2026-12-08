@@ -2,7 +2,7 @@
 -- The order (decision, application, outcome) lives in checks, owners only see their rows.
 begin;
 
-select plan(49);
+select plan(51);
 
 insert into auth.users (id, raw_app_meta_data, raw_user_meta_data) values
   ('10000000-0000-0000-0000-0000000000f1', '{}', '{}'),
@@ -293,6 +293,8 @@ select is(
   (select project_key from public.v_knowledge_questions where question_id = 'b0000000-0000-0000-0000-0000000000f1'),
   'CON-1', 'the view carries the project key'
 );
+select hasnt_column('public', 'knowledge_questions', 'review_on', 'questions have no review date: checked_on says when the result was checked');
+select hasnt_column('public', 'v_knowledge_questions', 'review_on', 'the view has no review date');
 
 -- 41-42: deleting a question deletes its statements and options (even a chosen one)
 select lives_ok(

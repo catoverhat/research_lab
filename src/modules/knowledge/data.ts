@@ -5,9 +5,7 @@ export async function loadQuestions(supabase: Client, projectId: string) {
   return must(
     await supabase
       .from("v_knowledge_questions")
-      .select(
-        "question_id, position, question, status, decision, outcome, review_on",
-      )
+      .select("question_id, position, question, status, decision, outcome")
       .eq("project_id", projectId)
       .order("position"),
   );

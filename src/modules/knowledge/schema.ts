@@ -56,7 +56,6 @@ export const decisionSchema = z
     chosen_option_id: optionalId,
     decision: optionalText,
     decided_on: optionalDate,
-    review_on: optionalDate,
   })
   .superRefine((v, ctx) => {
     if (v.decision && !v.decided_on)

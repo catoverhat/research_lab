@@ -28,7 +28,7 @@ import {
   saveOutcome,
 } from "@/modules/knowledge/actions";
 import { loadQuestion, loadQuestionTitle } from "@/modules/knowledge/data";
-import { neighbours, nextStep, overdue } from "@/modules/knowledge/list";
+import { neighbours, nextStep } from "@/modules/knowledge/list";
 import {
   basisMeaning,
   outcome,
@@ -60,7 +60,7 @@ export default async function QuestionPage({ params }: Props) {
   const recommended = options.find((o) => o.id === q.recommended_option_id);
   const chosen = options.find((o) => o.id === q.chosen_option_id);
   const { previous, nextOpen } = neighbours(r.siblings, q.position);
-  const step = nextStep(r.status, q.review_on);
+  const step = nextStep(r.status);
   const questionHref = (id: string) =>
     `/projects/${projectId}/questions/${id}` as const;
 
@@ -158,14 +158,6 @@ export default async function QuestionPage({ params }: Props) {
               </>
             ) : (
               "—"
-            )}
-          </Fact>
-          <Fact name="Revisar">
-            {date(q.review_on)}
-            {overdue(q.review_on, today()) && (
-              <span className="ml-2 text-sm font-semibold text-warning">
-                Vencida
-              </span>
             )}
           </Fact>
         </dl>
@@ -341,17 +333,6 @@ export default async function QuestionPage({ params }: Props) {
               type="date"
               name="decided_on"
               defaultValue={q.decided_on ?? today()}
-            />
-          </Field>
-          <Field
-            label="Revisar"
-            name="review_on"
-            hint="Cuándo volver a mirarla, porque sus fuentes pueden dejar de valer. Opcional."
-          >
-            <Input
-              type="date"
-              name="review_on"
-              defaultValue={q.review_on ?? ""}
             />
           </Field>
           <div className="sm:col-span-full">
