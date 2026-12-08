@@ -9,16 +9,22 @@ import {
   post,
   shot,
   test,
+  toastShown,
 } from "./fixtures";
 
-// The data is CON-1 «UX de Research Lab» (research/knowledge-cases/2026-12-07_con-1-ux.sql): 12 questions,
-// ten open, the 11th applied without an outcome and the 12th checked. The tests leave it as they found it.
+// The data is CON-1 «UX de Research Lab» (research/knowledge-cases/2026-12-07_con-1-ux.sql): 12 questions.
+// They are real and the user decides them as time goes by, so the tests do not count on how many are
+// open: they read it from the list. The 11th (applied, no outcome) and the 12th (checked) are the fixed
+// ones. The tests leave everything as they found it.
 test("knowledge project: the questions, their status filter and a question with its steps", async ({
   page,
 }) => {
   const rows = page.locator("#preguntas tbody tr");
   const row = (text: string) => rows.filter({ hasText: text });
   const status = page.locator("h1 [data-slot=badge]");
+  const openRows = rows.filter({
+    has: page.locator("[data-slot=badge]", { hasText: /^Abierta$/ }),
+  });
 
   await go(page, "/");
   await openProject(page, "Conocimiento");
@@ -27,6 +33,8 @@ test("knowledge project: the questions, their status filter and a question with 
     "a knowledge project has no recipes or evaluations",
   ).toHaveCount(0);
   await expect(rows, "the project lists its 12 questions").toHaveCount(12);
+  const openCount = await openRows.count();
+  expect(openCount, "there is at least one open question").toBeGreaterThan(0);
   await shot(page, "knowledge-project");
   await phone(page, () => shot(page, "knowledge-project-movil"));
   await dark(page, () => shot(page, "knowledge-project-dark"));
@@ -35,8 +43,13 @@ test("knowledge project: the questions, their status filter and a question with 
   await expect(page).toHaveURL(/estado=open/);
   await expect(
     rows,
-    "the filter «Abierta» leaves the ten open ones",
-  ).toHaveCount(10);
+    "the filter «Abierta» leaves the open ones of the full list",
+  ).toHaveCount(openCount);
+  await expect(openRows, "all of them say «Abierta»").toHaveCount(openCount);
+  await expect(
+    page.locator("#preguntas").getByText(/^\d+ de \d+ preguntas$/),
+    "the count says how many",
+  ).toHaveText(new RegExp(`^${openCount} de 12 preguntas$`));
   const projectUrl = page.url().replace(/\?.*$/, "");
 
   // The 12th: checked, with its outcome.
@@ -98,7 +111,7 @@ test("knowledge project: the questions, their status filter and a question with 
     await post(page, () =>
       page.getByRole("button", { name: "Guardar resultado" }).click(),
     );
-    await expect(outcomeForm).toContainText("Guardado.");
+    await toastShown(page, "Resultado guardado.");
     await page.reload({ waitUntil: "networkidle" });
     await expect(status).toHaveText("Comprobada");
     await removeOutcome();
@@ -111,9 +124,9 @@ test("knowledge project: the questions, their status filter and a question with 
     if ((await status.innerText()) === "Comprobada") await removeOutcome();
   }
 
-  // An open one (the 9th): a decision makes it «Decidida»; emptying it leaves it «Abierta».
+  // An open one (the first of the list): a decision makes it «Decidida»; emptying it leaves it «Abierta».
   await go(page, projectUrl);
-  await row("¿La escala de agrado").locator("a").first().click();
+  await openRows.first().locator("a").first().click();
   await expect(status).toHaveText("Abierta");
   await expect(
     page.locator("section[aria-labelledby=aplicacion]"),
@@ -124,7 +137,7 @@ test("knowledge project: the questions, their status filter and a question with 
     await post(page, () =>
       page.getByRole("button", { name: "Guardar decisión" }).click(),
     );
-    await expect(decisionForm).toContainText("Guardado.");
+    await toastShown(page, "Decisión guardada.");
     await page.reload({ waitUntil: "networkidle" });
   };
   const clearDecision = async () => {
@@ -138,18 +151,22 @@ test("knowledge project: the questions, their status filter and a question with 
   };
   const decisionUrl = page.url();
   try {
-    await decisionForm
-      .locator("[name=chosen_option_id]")
-      .selectOption({ index: 1 });
+    const options = decisionForm.locator("[name=chosen_option_id] option");
+    const withOption = (await options.count()) > 1;
+    if (withOption)
+      await decisionForm
+        .locator("[name=chosen_option_id]")
+        .selectOption({ index: 1 });
     await fill(decisionForm, {
       decision: "Prueba de e2e.",
       review_on: "2027-06-01",
     });
     await saveDecision();
     await expect(status).toHaveText("Decidida");
-    await expect(
-      page.locator("section[aria-labelledby=opciones]").getByText("Elegida"),
-    ).toBeVisible();
+    if (withOption)
+      await expect(
+        page.locator("section[aria-labelledby=opciones]").getByText("Elegida"),
+      ).toBeVisible();
     await expect(
       page.locator("section[aria-labelledby=aplicacion] form"),
     ).toBeVisible();

@@ -19,8 +19,10 @@ import {
 } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/shared/forms";
+import { clock } from "@/shared/format";
 import { AlertDialogCancel, AlertDialogPanel } from "./alert-dialog";
 import { DeleteIcon, LoadingIcon } from "./icons";
+import { useNotify } from "./toast";
 import { useUnsavedChanges } from "./unsaved-changes";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
@@ -58,7 +60,23 @@ export function ActionForm({
   warnUnsaved?: boolean;
   onState?: (state: FormState) => void;
 }) {
-  const [state, formAction] = useActionState(action, undefined);
+  const notify = useNotify();
+  // «Guardado a las 14:32», for a save the page shows nowhere else (`stamp` in the action's answer):
+  // it stays until the next send, when the toast has long gone and the fields look the same.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [state, formAction] = useActionState(
+    async (previous: FormState, formData: FormData) => {
+      setSavedAt(null);
+      const next = await action(previous, formData);
+      // Here, not in an effect: a row that leaves with its form would unmount it before an effect ran.
+      if (next?.ok) {
+        if (next.message) notify(next.message);
+        if (next.stamp) setSavedAt(clock(new Date()));
+      }
+      return next;
+    },
+    undefined,
+  );
   const ref = useRef<HTMLFormElement>(null);
   const guard = useUnsavedChanges();
   const id = useId();
@@ -132,9 +150,12 @@ export function ActionForm({
           {state.error}
         </p>
       )}
-      {state?.ok && (
-        <p role="status" className="text-sm text-success sm:col-span-full">
-          Guardado.
+      {savedAt && (
+        <p
+          aria-live="polite"
+          className="col-span-full text-sm text-on-surface-variant"
+        >
+          Guardado a las {savedAt}
         </p>
       )}
     </form>

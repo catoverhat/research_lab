@@ -21,7 +21,7 @@ export async function addFinding(
     .insert({ ...data, project_id: projectId, experiment_id: experimentId });
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Conclusión añadida." };
 }
 
 export async function deleteFinding(id: string): Promise<FormState> {
@@ -29,7 +29,7 @@ export async function deleteFinding(id: string): Promise<FormState> {
   const { error } = await supabase.from("findings").delete().eq("id", id);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Conclusión borrada." };
 }
 
 /** The verdict on a hypothesis (supported, refuted, inconclusive...). */
@@ -45,5 +45,5 @@ export async function updateHypothesisStatus(
   const { error } = await supabase.from("hypotheses").update(data).eq("id", id);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Veredicto guardado.", stamp: true };
 }

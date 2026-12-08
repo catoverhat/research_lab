@@ -58,7 +58,7 @@ export async function updateName(
   refresh();
   if (refreshed.error)
     return { error: "Se guardó el nombre, pero aparecerá al volver a entrar." };
-  return { ok: true };
+  return { ok: true, message: "Nombre guardado.", stamp: true };
 }
 
 export async function signOut() {

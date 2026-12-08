@@ -2,6 +2,8 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { noticeQuery } from "@/shared/notices";
+import { money } from "@/shared/format";
 import { dbError, type FormState, parseForm } from "@/shared/forms";
 import { type Client, requireUser } from "@/shared/supabase/server";
 import { priceSchema, productSchema } from "./schema";
@@ -38,7 +40,7 @@ export async function createProduct(
     .select("id")
     .single();
   if (error) return dbError(error);
-  redirect(`/products/${row.id}`);
+  redirect(`/products/${row.id}${noticeQuery("producto-creado")}`);
 }
 
 // The database keeps the size and unit of a product in use (trigger lock_used_product_presentation).
@@ -61,14 +63,14 @@ export async function updateProduct(
     .eq("id", id);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Producto guardado.", stamp: true };
 }
 
 export async function deleteProduct(id: string): Promise<FormState> {
   const supabase = await requireUser();
   const { error } = await supabase.from("products").delete().eq("id", id);
   if (error) return dbError(error);
-  redirect("/products");
+  redirect(`/products${noticeQuery("producto-borrado")}`);
 }
 
 // Prices are append-only: there is no update or delete action on purpose.
@@ -93,5 +95,5 @@ export async function addPrice(
   });
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: `Precio añadido: ${money(data.price)}` };
 }

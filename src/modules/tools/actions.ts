@@ -26,5 +26,5 @@ export async function updateDecision(
     .single();
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Decisión guardada.", stamp: true };
 }

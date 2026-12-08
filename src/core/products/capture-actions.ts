@@ -92,7 +92,7 @@ export async function finishCapture(
     .update({ status: "pending", photo_count: newest.length })
     .eq("id", id);
   if (updateError) return dbError(updateError);
-  return { ok: true };
+  return { ok: true, message: "" };
 }
 
 /**
@@ -130,5 +130,5 @@ export async function deleteCapture(id: string): Promise<FormState> {
       error:
         "La captura se borró, pero sus fotos no: siguen en el bucket y el agente las verá como una carpeta sin captura.",
     };
-  return { ok: true };
+  return { ok: true, message: "Captura borrada." };
 }

@@ -52,6 +52,12 @@
   :root.dark {
     color-scheme: dark;
   }
+  /* Keeps what takes the focus above the toasts at the bottom of the screen (WCAG 2.4.11). */
+  @media (width >= 40rem) {
+    html {
+      scroll-padding-bottom: 8rem;
+    }
+  }
   body {
     @apply bg-surface font-sans text-on-surface antialiased;
   }

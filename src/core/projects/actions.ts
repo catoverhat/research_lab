@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { noticeQuery } from "@/shared/notices";
 import { dbError, type FormState, parseForm } from "@/shared/forms";
 import { requireUser } from "@/shared/supabase/server";
 import { newProjectSchema, projectSchema } from "./schema";
@@ -20,7 +21,7 @@ export async function createProject(
     .select("id")
     .single();
   if (error) return dbError(error);
-  redirect(`/projects/${row.id}`);
+  redirect(`/projects/${row.id}${noticeQuery("proyecto-creado")}`);
 }
 
 export async function updateProject(
@@ -40,5 +41,5 @@ export async function updateProject(
     .single();
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Proyecto guardado.", stamp: true };
 }

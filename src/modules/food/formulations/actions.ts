@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { noticeQuery } from "@/shared/notices";
 import { dbError, type FormState, parseForm } from "@/shared/forms";
 import { requireUser } from "@/shared/supabase/server";
 import {
@@ -26,7 +27,9 @@ export async function createFormulation(
     .select("id")
     .single();
   if (error) return dbError(error);
-  redirect(`/projects/${projectId}/formulations/${row.id}`);
+  redirect(
+    `/projects/${projectId}/formulations/${row.id}${noticeQuery("receta-creada")}`,
+  );
 }
 
 export async function updateFormulation(
@@ -44,7 +47,7 @@ export async function updateFormulation(
     .eq("id", id);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Receta guardada.", stamp: true };
 }
 
 export async function deleteFormulation(
@@ -54,7 +57,7 @@ export async function deleteFormulation(
   const supabase = await requireUser();
   const { error } = await supabase.from("formulations").delete().eq("id", id);
   if (error) return dbError(error);
-  redirect(`/projects/${projectId}`);
+  redirect(`/projects/${projectId}${noticeQuery("version-borrada")}`);
 }
 
 /**
@@ -71,7 +74,9 @@ export async function createVersion(
     { source_formulation_id: id },
   );
   if (error) return dbError(error);
-  redirect(`/projects/${projectId}/formulations/${newId}`);
+  redirect(
+    `/projects/${projectId}/formulations/${newId}${noticeQuery("version-creada")}`,
+  );
 }
 
 export async function addIngredient(
@@ -88,7 +93,7 @@ export async function addIngredient(
     .insert({ ...data, formulation_id: formulationId });
   if (error) return dbError(error, "Ese producto ya está en la receta.");
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Ingrediente añadido." };
 }
 
 // A frozen recipe still accepts this when only the notes change (the trigger compares the composition).
@@ -107,7 +112,7 @@ export async function updateIngredient(
     .eq("id", id);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Ingrediente guardado.", stamp: true };
 }
 
 export async function removeIngredient(id: string): Promise<FormState> {
@@ -118,5 +123,5 @@ export async function removeIngredient(id: string): Promise<FormState> {
     .eq("id", id);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Ingrediente quitado." };
 }

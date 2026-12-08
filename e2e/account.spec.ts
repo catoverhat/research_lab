@@ -1,6 +1,15 @@
 import { execSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
-import { expect, fill, go, login, phone, post, test } from "./fixtures";
+import {
+  expect,
+  fill,
+  go,
+  login,
+  phone,
+  post,
+  test,
+  toastShown,
+} from "./fixtures";
 
 // Its own user: signing out revokes every session of a user, and the name and the passkeys
 // would otherwise change the user that the other files run with, in parallel.
@@ -99,7 +108,7 @@ test("a name in Cuenta is saved; blank clears it", async ({ page }) => {
     await post(page, () =>
       page.getByRole("button", { name: "Guardar nombre" }).click(),
     );
-    await expect(page.locator("body")).toContainText("Guardado.");
+    await toastShown(page, "Nombre guardado.");
     await page.reload({ waitUntil: "networkidle" });
     await expect(
       page.locator('form [name="name"]'),

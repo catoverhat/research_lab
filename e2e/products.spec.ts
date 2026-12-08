@@ -1,4 +1,5 @@
 import {
+  closeToasts,
   confirmDelete,
   dark,
   expect,
@@ -10,6 +11,7 @@ import {
   post,
   shot,
   test,
+  toastShown,
   transitionsEnded,
 } from "./fixtures";
 import type { Page } from "@playwright/test";
@@ -94,10 +96,19 @@ test("the field's button or Enter searches; a filter applies when chosen", async
 });
 
 // The dialog fades in: axe would measure the contrast of a half-transparent button.
-const settled = (page: Page) =>
-  page
-    .getByRole("alertdialog")
-    .evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)));
+const settled = async (page: Page) => {
+  // The pointer stays where the click was, maybe over a button of the dialog: take it away and let
+  // its hover transition start before waiting for the animations to end.
+  await page.mouse.move(0, 0);
+  await page.getByRole("alertdialog").evaluate(async (d) => {
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    await Promise.all(
+      d.getAnimations({ subtree: true }).map((a) => a.finished),
+    );
+  });
+};
 
 test("the list is dimmed and busy while a filter loads, and the search keeps its focus", async ({
   page,
@@ -154,7 +165,7 @@ test("«Limpiar» also says it is searching while the list loads", async ({
 test("a product: create, reject a duplicate, find, price, edit, delete", async ({
   page,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const body = page.locator("body");
   const rows = page.locator("tbody tr");
   const button = (name: string | RegExp) => page.getByRole("button", { name });
@@ -184,7 +195,31 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
       ingredient: "Azúcar smoke",
     });
     await button("Crear producto").click();
+    // The action redirected with a key; the page says it and takes the key out of the URL.
     await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
+    const created = page.getByText("Producto creado.");
+    await expect(created).toBeVisible();
+    await expect(created.locator("..")).toHaveAttribute("aria-live", "polite");
+    await shot(page, "notice-created");
+    // It belongs to the page it arrived on: leaving and coming back does not show it again.
+    await page
+      .getByRole("link", { name: "Productos", exact: true })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/products$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
+    await expect(created, "not again on coming back").toHaveCount(0);
+    const here = page.url();
+    const showNotice = async (name: string) => {
+      await go(page, `${here}?aviso=producto-creado`);
+      await expect(created).toBeVisible();
+      await shot(page, name);
+    };
+    await phone(page, () => showNotice("notice-created-movil"));
+    await dark(page, () => showNotice("notice-created-dark"));
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(created, "reloading does not repeat it").toHaveCount(0);
     await expect(body).toContainText(/Prueba Azúcar smoke 1,000\sg/);
 
     // a duplicate is rejected with a message
@@ -242,6 +277,14 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
     const rowsBefore = await priceRows.count();
     await fill(priceForm, { price: "99" });
     await button("Añadir precio").dblclick();
+    // The toast carries the figure; the double click may send twice, so there may be two toasts.
+    await toastShown(page, "Precio añadido: RD$99.00");
+    await shot(page, "toast-price");
+    await closeToasts(page, /^Cerrar: Precio añadido/);
+    await expect(
+      page.getByRole("dialog", { name: /^Precio añadido/ }),
+      "«Cerrar» hides them",
+    ).toHaveCount(0);
     await expect(priceRows).toHaveCount(rowsBefore + 1);
     // A second price would arrive after the first: let the requests end before counting again.
     await page.waitForLoadState("networkidle");
@@ -289,7 +332,33 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
     await expect(body).toContainText(/No se cambia porque ya tiene precios/);
     await fill(form, { notes: "Pendiente: smoke" });
     await post(page, () => button(/^Guardar/).click());
-    await expect(body).toContainText("Guardado.");
+    await toastShown(page, "Producto guardado.");
+    await shot(page, "toast-saved");
+    // A second save in a row is a second toast (each one is announced and seen)...
+    const savedToasts = page.getByRole("dialog", {
+      name: "Producto guardado.",
+    });
+    await post(page, () => button(/^Guardar/).click());
+    await expect(savedToasts).toHaveCount(2);
+    await closeToasts(page, /^Cerrar: Producto guardado/);
+    await expect(savedToasts).toHaveCount(0);
+    // ...and «Guardado a las…» stays by the button after they are gone: the fields look the same.
+    const savedAt = page.getByText(/^Guardado a las \d{2}:\d{2}$/);
+    await expect(savedAt).toBeVisible();
+    await shot(page, "saved-at");
+    const again = async (name: string) => {
+      await post(page, () => button(/^Guardar/).click());
+      await toastShown(page, "Producto guardado.");
+      await shot(page, name);
+    };
+    await phone(page, async () => {
+      await openDetails(page, "Editar producto");
+      await again("toast-saved-movil");
+    });
+    await dark(page, async () => {
+      await openDetails(page, "Editar producto");
+      await again("toast-saved-dark");
+    });
     // Saved: reloading is not warned about any more.
     const asked: string[] = [];
     page.on("dialog", (d) => asked.push(d.type()));

@@ -16,7 +16,7 @@ export async function createArea(
   const { error } = await supabase.from("areas").insert(data);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Área creada." };
 }
 
 export async function renameArea(
@@ -37,7 +37,7 @@ export async function renameArea(
     .single();
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Área renombrada.", stamp: true };
 }
 
 /** The database refuses to delete an area that still has projects. */
@@ -51,5 +51,5 @@ export async function deleteArea(id: string): Promise<FormState> {
     .single();
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Área borrada." };
 }

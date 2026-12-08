@@ -2,9 +2,23 @@ import { z } from "zod";
 
 export type FormState =
   | {
-      ok?: boolean;
+      ok: true;
+      /** What the toast says; "" for none (the page says it itself). Always given: there is no default. */
+      message: string;
+      /**
+       * Also leaves «Guardado a las 14:32» next to the button, until the next send: for a save whose
+       * result the page shows nowhere else (the fields already held what was typed).
+       */
+      stamp?: boolean;
+      error?: undefined;
+      fieldErrors?: undefined;
+    }
+  | {
+      ok?: false;
       error?: string;
       fieldErrors?: Record<string, string[] | undefined>;
+      message?: undefined;
+      stamp?: undefined;
     }
   | undefined;
 

@@ -173,7 +173,8 @@ export function CaptureForm({
     started.current = null;
     setNext(capture.number + 1);
     setSaved(captureName(capture));
-    return { ok: true };
+    // The page says «Guardado como …» itself: no toast on top.
+    return { ok: true, message: "" };
   }
 
   if (saved !== null)

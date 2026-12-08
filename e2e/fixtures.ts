@@ -31,7 +31,7 @@ const DESKTOP = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 // What Cloudflare's widget logs in an automated browser: not a fault of the app.
 const EXPECTED_ERRORS =
-  /turnstile|challenges\.cloudflare|Private Access Token|status of 401/i;
+  /turnstile|challenges\.cloudflare|Private Access Token|status of 401|\(http\S*\/favicon\.ico\)/i;
 // Impeccable's design detector (pinned in package.json) reads the page through a DevTools port:
 // one per worker, so parallel workers never share a browser.
 const IMPECCABLE = fileURLToPath(
@@ -60,7 +60,9 @@ export const test = base.extend<Fixtures>({
       const errors: string[] = [];
       page.on(
         "console",
-        (m) => m.type() === "error" && errors.push(`console: ${m.text()}`),
+        (m) =>
+          m.type() === "error" &&
+          errors.push(`console: ${m.text()} (${m.location().url})`),
       );
       page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
       await use(errors);
@@ -132,6 +134,26 @@ export async function confirmDelete(
   const dialog = page.getByRole("alertdialog");
   await expect(dialog, "deleting asks first").toHaveAccessibleName(question);
   await dialog.getByRole("button", { name: /^(Borrar|Quitar)/ }).click();
+}
+
+// A success toast, found by its title. Hovering pauses its timer (Base UI), so a capture can take its
+// time, and it waits for the fade-in to end before axe measures its colors.
+export async function toastShown(page: Page, text: string) {
+  const toast = page.getByRole("dialog", { name: text }).first();
+  await expect(toast).toBeVisible();
+  await toast.hover();
+  await expect(toast).toHaveCSS("opacity", "1");
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  return toast;
+}
+
+// Closes, one by one with «Cerrar», the toasts whose button has this name (each leaves before the next).
+export async function closeToasts(page: Page, name: RegExp) {
+  const closers = page.getByRole("button", { name });
+  for (let left = await closers.count(); left > 0; left--) {
+    await closers.first().click();
+    await expect(closers).toHaveCount(left - 1);
+  }
 }
 
 // Fills the fields found by name inside `scope`: a select picks its option, a radio group its value.

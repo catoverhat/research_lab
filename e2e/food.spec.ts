@@ -1,5 +1,6 @@
 import {
   confirmDelete,
+  toastShown,
   dark,
   EMAIL,
   expect,
@@ -135,6 +136,7 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
       /^¿Quitar .+ de la receta\?$/,
     );
     await expect(firstRows).toHaveCount(frozenIngredients);
+    await toastShown(page, "Ingrediente quitado.");
     // The row left with its button: the keyboard goes to the heading of its section.
     await expect(
       page.getByRole("heading", { name: "Ingredientes" }),
@@ -475,6 +477,10 @@ test("a recipe version, an experiment and its report, then the comparator", asyn
         /^¿Borrar este experimento\?/,
       );
       await expect(page).not.toHaveURL(experimentUrl);
+      await expect(
+        page.getByText("Experimento borrado."),
+        "the project page says it",
+      ).toBeVisible();
     }
     if (newVersionUrl) {
       await go(page, newVersionUrl);

@@ -8,12 +8,12 @@ import {
   post,
   shot,
   test,
+  toastShown,
 } from "./fixtures";
 
 test("tools project: evaluations, inventory, the 8 criteria and the decision", async ({
   page,
 }) => {
-  const body = page.locator("body");
   const decision = page.locator('[name="decision"]');
   const decidedOn = page.locator('[name="decided_on"]');
   const summary = page.locator('[aria-label="Resumen de la evaluación"] > div');
@@ -69,7 +69,7 @@ test("tools project: evaluations, inventory, the 8 criteria and the decision", a
     await post(page, () =>
       page.getByRole("button", { name: "Guardar decisión" }).click(),
     );
-    await expect(body).toContainText("Guardado.");
+    await toastShown(page, "Decisión guardada.");
     await page.reload({ waitUntil: "networkidle" });
   };
   // The data is real: put the decision back as it was (blank also clears the date).

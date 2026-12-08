@@ -22,6 +22,8 @@ async function update(
   supabase: Client,
   id: string,
   changes: Changes,
+  message: string,
+  stamp = false,
 ): Promise<FormState> {
   const { error } = await supabase
     .from("knowledge_questions")
@@ -31,7 +33,7 @@ async function update(
     .single();
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message, stamp };
 }
 
 /** The user's decision. No decision means no option and no date; the review date is independent. */
@@ -43,12 +45,18 @@ export async function saveDecision(
   const supabase = await requireUser();
   const { data, state } = parseForm(decisionSchema, formData);
   if (state) return state;
-  return update(supabase, id, {
-    decision: data.decision,
-    decided_on: data.decision ? data.decided_on : null,
-    chosen_option_id: data.decision ? data.chosen_option_id : null,
-    review_on: data.review_on,
-  });
+  return update(
+    supabase,
+    id,
+    {
+      decision: data.decision,
+      decided_on: data.decision ? data.decided_on : null,
+      chosen_option_id: data.decision ? data.chosen_option_id : null,
+      review_on: data.review_on,
+    },
+    "Decisión guardada.",
+    true,
+  );
 }
 
 export async function saveApplication(
@@ -59,14 +67,19 @@ export async function saveApplication(
   const supabase = await requireUser();
   const { data, state } = parseForm(applicationSchema, formData);
   if (state) return state;
-  return update(supabase, id, data);
+  return update(supabase, id, data, "Aplicación guardada.", true);
 }
 
 export async function removeApplication(id: string): Promise<FormState> {
-  return update(await requireUser(), id, {
-    applied_in: null,
-    applied_on: null,
-  });
+  return update(
+    await requireUser(),
+    id,
+    {
+      applied_in: null,
+      applied_on: null,
+    },
+    "Aplicación quitada.",
+  );
 }
 
 export async function saveOutcome(
@@ -77,13 +90,18 @@ export async function saveOutcome(
   const supabase = await requireUser();
   const { data, state } = parseForm(outcomeSchema, formData);
   if (state) return state;
-  return update(supabase, id, data);
+  return update(supabase, id, data, "Resultado guardado.", true);
 }
 
 export async function removeOutcome(id: string): Promise<FormState> {
-  return update(await requireUser(), id, {
-    outcome: null,
-    outcome_notes: null,
-    checked_on: null,
-  });
+  return update(
+    await requireUser(),
+    id,
+    {
+      outcome: null,
+      outcome_notes: null,
+      checked_on: null,
+    },
+    "Resultado quitado.",
+  );
 }

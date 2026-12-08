@@ -69,6 +69,15 @@ const localDayFormat = new Intl.DateTimeFormat("es-DO", {
 export const localDate = (value: string | null | undefined) =>
   value ? localDayFormat.format(new Date(value)) : dash;
 
+const clockFormat = new Intl.DateTimeFormat("es-DO", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** A moment's hour on the clock of whoever looks at it: "14:32". */
+export const clock = (value: Date) => clockFormat.format(value);
+
 /** A file's weight: "342 KB", or "1.2 MB" from a megabyte up (1 KB at least). */
 export const fileSize = (bytes: number) =>
   bytes < 1024 * 1024

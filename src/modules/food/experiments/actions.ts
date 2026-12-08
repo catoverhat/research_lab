@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { noticeQuery } from "@/shared/notices";
 import { dbError, type FormState, parseForm } from "@/shared/forms";
 import { requireUser } from "@/shared/supabase/server";
 import { experimentSchema, newExperimentSchema } from "./schema";
@@ -24,7 +25,7 @@ export async function createExperiment(
   if (error) return dbError(error);
   // The recipe decides the project (the form could send a recipe from another one).
   redirect(
-    `/projects/${row.formulations?.project_id ?? projectId}/experiments/${row.id}`,
+    `/projects/${row.formulations?.project_id ?? projectId}/experiments/${row.id}${noticeQuery("experimento-creado")}`,
   );
 }
 
@@ -45,7 +46,7 @@ export async function updateExperiment(
     .eq("id", id);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Experimento guardado.", stamp: true };
 }
 
 // One evaluator's evaluation. Sending the same evaluator again replaces it: the scores sent are
@@ -93,7 +94,7 @@ export async function saveEvaluation(
       error:
         "Se guardaron las notas nuevas, pero no se pudieron quitar las que ya no están. Vuelve a guardar.",
     };
-  return { ok: true };
+  return { ok: true, message: "Evaluación guardada." };
 }
 
 export async function deleteEvaluation(
@@ -108,7 +109,7 @@ export async function deleteEvaluation(
     .eq("evaluator", evaluator);
   if (error) return dbError(error);
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Notas del evaluador borradas." };
 }
 
 export async function deleteExperiment(
@@ -118,5 +119,5 @@ export async function deleteExperiment(
   const supabase = await requireUser();
   const { error } = await supabase.from("experiments").delete().eq("id", id);
   if (error) return dbError(error);
-  redirect(`/projects/${projectId}`);
+  redirect(`/projects/${projectId}${noticeQuery("experimento-borrado")}`);
 }
