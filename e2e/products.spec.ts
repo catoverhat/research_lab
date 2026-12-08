@@ -507,6 +507,22 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
         await expect(page).toHaveURL("/products");
       }
     }
+    // The supplier typed above stays without prices once its product is gone: delete it too.
+    try {
+      await go(page, "/products/suppliers");
+      const supplier = page
+        .locator("tbody tr")
+        .filter({
+          has: page.locator('input[name="name"][value="Super Smoke"]'),
+        })
+        .getByRole("button", { name: /^Borrar/ });
+      if (await supplier.count())
+        await post(page, () =>
+          confirmDelete(page, supplier, /^¿Borrar el proveedor/),
+        );
+    } catch (error) {
+      console.error("e2e cleanup failed:", error);
+    }
   }
 });
 
