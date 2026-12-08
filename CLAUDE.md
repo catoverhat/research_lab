@@ -2,7 +2,7 @@
 
 ## Proyecto
 
-Research Lab es una plataforma para investigar y decidir con evidencia: productos, precios, fuentes, hipótesis, experimentos y hallazgos, con un módulo por tipo de investigación (alimentos y herramientas ahora; compras en el futuro, ver [docs/architecture.md](docs/architecture.md)). El primer caso es el chocolate caliente estilo español. Supabase es la fuente central de datos.
+Research Lab es una plataforma para investigar y decidir con evidencia: productos, precios, fuentes, hipótesis, experimentos y hallazgos, con un módulo por tipo de investigación (alimentos, herramientas y conocimiento ahora; compras en el futuro, ver [docs/architecture.md](docs/architecture.md)). El primer caso es el chocolate caliente estilo español. Supabase es la fuente central de datos.
 
 Lee antes de trabajar:
 - [docs/vision.md](docs/vision.md): para qué es el proyecto y cómo ha cambiado. Si cambia el rumbo, añade una fila a su "Evolución".

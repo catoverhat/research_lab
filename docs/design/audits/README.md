@@ -47,5 +47,5 @@ El usuario lo pensará más adelante (07/12/2026): cómo usar estos datos y dón
 
 | Opción | A favor | En contra |
 |---|---|---|
-| En Research Lab, en Supabase: las auditorías como un tipo de investigación, con sus hallazgos y su nivel de evidencia | Siempre privado (solo la persona dueña puede leerlo) y comparable en la propia app, que es para esto | Un tipo de investigación nuevo, que decide la persona usuaria, y una migración. Podría ir junto al tipo de conocimiento pendiente |
+| En Research Lab, en Supabase: las auditorías como un tipo de investigación, con sus hallazgos y su nivel de evidencia | Siempre privado (solo la persona dueña puede leerlo) y comparable en la propia app, que es para esto | Un tipo de investigación nuevo, que decide la persona usuaria, y una migración. Podría ir junto al tipo de conocimiento (`CON`), que ya existe |
 | GitHub Issues del repositorio privado: uno por hallazgo, con etiquetas | Se sigue cada arreglo (abierto, cerrado, enlazado al commit) | Las notas y la tendencia no encajan, y es un sitio más que mirar |

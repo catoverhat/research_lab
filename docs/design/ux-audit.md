@@ -1,6 +1,6 @@
 # UX: estándares, agentes y auditoría
 
-Estado: **en revisión** (07/12/2026). Marca cada decisión con ✅ o cámbiala. Nada de esto está construido.
+Estado: **en revisión** (07/12/2026). Lo decidido y lo construido lleva ✅. Lo que queda por decidir son preguntas de CON-1 (Conocimiento), que se deciden una a una en la app, con su aplicación y su resultado (ver «Para decidir»).
 
 ## Por qué
 
@@ -54,8 +54,8 @@ El usuario eligió A + B el 07/12/2026: primero se evalúa Impeccable y después
 3. ✅ La rúbrica de `ux-auditor`, copiada de Impeccable y adaptada: [ux-rubric.md](ux-rubric.md) (el usuario, 07/12/2026: implementar los resultados obtenidos). Si le faltan puntos de evaluación, se decide tras el primer informe de `ux-auditor`.
 4. ☐ Una sección «Estados y respuesta» en DESIGN.md con el aspecto de cada estado. Qué debe ver la persona en cada uno ya está en la sección «Estados» de [ux-rubric.md](ux-rubric.md), que leen los dos agentes; DESIGN.md añadiría el aspecto cuando se decida la 6.
 5. ☐ La e2e captura los estados transitorios: retrasa con `page.route` las peticiones de navegación (RSC) para fotografiar el esqueleto, y comprueba que cada acción deja su aviso (`role="status"`).
-6. ☐ Cómo se confirma un éxito: toast, aviso en la página (como el de GOV.UK) o los dos (opciones abajo). Si hay toast, el de Base UI (`@base-ui/react/toast`, ya instalado en 1.9.0), no Sonner: shadcn usa Base UI por defecto desde julio de 2026 y su Toast nuevo se basa en él. Sonner (2.0.8) sigue bien en los proyectos que ya lo usan.
-7. ☐ La escala de gravedad: la de NN/g, de 0 a 4, en los dos agentes, o `ux-auditor` con la de NN/g y `ui-ux-reviewer` con la suya (bloquea, confunde, pulido). Opciones abajo. Por ahora, la segunda: `ux-auditor` con la de NN/g y `ui-ux-reviewer` sin cambios.
+6. ✅ Cómo se confirma un éxito: los dos (decidido por el usuario el 07/12/2026, pregunta 1 de CON-1). Aviso en la página tras redirigir (crear, borrar) y toast al guardar sin cambiar de página; hecho en `0311255`. Las opciones, abajo. Si hay toast, el de Base UI (`@base-ui/react/toast`, ya instalado en 1.9.0), no Sonner: shadcn usa Base UI por defecto desde julio de 2026 y su Toast nuevo se basa en él. Sonner (2.0.8) sigue bien en los proyectos que ya lo usan.
+7. ☐ La escala de gravedad (pregunta 10 de CON-1): la de NN/g, de 0 a 4, en los dos agentes, o `ux-auditor` con la de NN/g y `ui-ux-reviewer` con la suya (bloquea, confunde, pulido). Opciones abajo. Por ahora, la segunda: `ux-auditor` con la de NN/g y `ui-ux-reviewer` sin cambios.
 
 #### Opciones de las decisiones 6 y 7
 
@@ -76,7 +76,7 @@ Qué escala de gravedad usan los revisores:
 
 ### Resultado de las evaluaciones (07/12/2026)
 
-Registradas en HER-1 (`research/tools/2026-12-07_impeccable-ux-rubric.sql` y `research/tools/2026-12-07_nielsen-community-skills.sql`), cargadas en local el 07/12/2026; en hosted, pendientes de tu aprobación. Los estándares de la tabla «Estándares de referencia» se comprobaron en sus fuentes ese mismo día.
+Registradas en HER-1 (`research/tools/2026-12-07_impeccable-ux-rubric.sql` y `research/tools/2026-12-07_nielsen-community-skills.sql`), cargadas en local y en hosted el 07/12/2026. Los estándares de la tabla «Estándares de referencia» se comprobaron en sus fuentes ese mismo día.
 
 | Herramienta (commit) | Recomendación | Favorables | Por qué |
 |---|---|---|---|
@@ -125,30 +125,32 @@ Sus propuestas sobre la rúbrica (R1 a R9) ya están aplicadas: R1 a R8 en [ux-r
 
 ### Para decidir (de la auditoría con `ux-auditor`)
 
-1. **Corregir un precio (UX-014):** anularlo con motivo, borrarlo, o solo avisar si se aleja del último. Sea cual sea, la regla va a la base, como pide CLAUDE.md.
-2. **Sin red (UX-013):** atrapar el error junto al formulario, o activar `experimental.useOffline` con un aviso de «Esperando conexión».
-3. **Cómo se confirma un éxito** (decisión 6): casi todos los éxitos redirigen (crear y borrar), y ahí encaja el aviso en la página de GOV.UK. Los que no redirigen (precio, notas, evaluación) piden algo visible junto a su botón.
-4. **Validación del navegador o propia (UX-018):** GOV.UK la apaga; DESIGN.md no dice nada.
-5. **Borrar proyectos y proveedores (UX-021):** ¿archivar basta? ¿Cómo se corrige un proveedor?
-6. **Hipótesis (UX-023):** crearlas desde la app o explicar que se cargan por script.
-7. **Evaluación de herramienta:**
+Desde el 07/12/2026 cada punto es una pregunta de CON-1, con sus afirmaciones, sus opciones y la recomendación; el número entre paréntesis es el de la pregunta. Allí se registran la decisión, la aplicación y el resultado.
+
+1. **Corregir un precio (UX-014, pregunta 3):** anularlo con motivo, borrarlo, o solo avisar si se aleja del último. Sea cual sea, la regla va a la base, como pide CLAUDE.md.
+2. **Sin red (UX-013, pregunta 2):** atrapar el error junto al formulario, o activar `experimental.useOffline` con un aviso de «Esperando conexión».
+3. ✅ **Cómo se confirma un éxito** (decisión 6, pregunta 1): decidido y aplicado; falta su resultado. Casi todos los éxitos redirigen (crear y borrar), y ahí encaja el aviso en la página de GOV.UK. Los que no redirigen (precio, notas, evaluación) piden algo visible junto a su botón.
+4. **Validación del navegador o propia (UX-018, pregunta 4):** GOV.UK la apaga; DESIGN.md no dice nada.
+5. **Borrar proyectos y proveedores (UX-021, pregunta 5):** ¿archivar basta? ¿Cómo se corrige un proveedor?
+6. **Hipótesis (UX-023, pregunta 6):** crearlas desde la app o explicar que se cargan por script.
+7. **Evaluación de herramienta (pregunta 7):**
    - ¿la decisión va antes o después de las comprobaciones (UX-026)?
    - ¿se guarda un motivo cuando no coincide con la recomendación?
-8. **Cata a ciegas:** el formulario de evaluación va después de la tabla «Notas por evaluador» (`src/app/(app)/projects/[projectId]/experiments/[experimentId]/page.tsx:191-210`). Si el móvil pasa de mano en mano, quien prueba después ve lo que puntuaron los anteriores.
-9. **Escala de agrado:** va de 9 a 1, así que con las flechas, «abajo» es «peor». ¿Se queda así?
+8. **Cata a ciegas (pregunta 8):** el formulario de evaluación va después de la tabla «Notas por evaluador» (`src/app/(app)/projects/[projectId]/experiments/[experimentId]/page.tsx:191-210`). Si el móvil pasa de mano en mano, quien prueba después ve lo que puntuaron los anteriores.
+9. **Escala de agrado (pregunta 9):** va de 9 a 1, así que con las flechas, «abajo» es «peor». ¿Se queda así?
 
 ## Orden propuesto
 
-1. ✅ Agentes (07/12/2026): `ui-ux-reviewer` revisa los estados y lo que falta; `ux-auditor` audita contra [ux-rubric.md](ux-rubric.md). Las evaluaciones están en HER-1 local; falta hosted.
+1. ✅ Agentes (07/12/2026): `ui-ux-reviewer` revisa los estados y lo que falta; `ux-auditor` audita contra [ux-rubric.md](ux-rubric.md). Las evaluaciones están en HER-1, en local y en hosted.
 2. ✅ Primera auditoría con `ux-auditor` (07/12/2026), guardada en [audits/](audits/README.md) con su registro.
 3. ✅ La rúbrica: R1 a R8 añadidos y R9 en el agente (07/12/2026).
-4. Decidir los puntos de «Para decidir» y las decisiones 4 a 7.
+4. Decidir, una a una en CON-1, los puntos de «Para decidir» y las decisiones 4, 5 y 7. La 6 ya está decidida y aplicada (pregunta 1).
 5. DESIGN.md: la sección «Estados y respuesta». Si el toast o el esqueleto necesitan un aspecto propio, una ronda de Stitch antes del código.
 6. Construir, cada paso en su commit y con su e2e y sus capturas:
-   1. no perder trabajo sin red (UX-013, gravedad 4) y `error.tsx` (UX-002);
-   2. `loading.tsx` y `not-found.tsx`, con los ids validados (UX-001, UX-003 y UX-016);
-   3. avisos de éxito, también tras redirigir, y `SubmitButton` con icono (UX-004, UX-006 y UX-007);
-   4. la regla de los precios en la base y cómo corregir uno (UX-014), según se decida;
-   5. el diálogo de borrado, el foco tras borrar y al abrir un formulario (UX-008, UX-010 y UX-015);
-   6. búsqueda pendiente y cambios sin guardar (UX-005 y UX-009);
-   7. los hallazgos de gravedad 1 y 2 que queden (UX-017 a UX-033) y el progreso de las fotos (UX-011).
+   1. no perder trabajo sin red (UX-013, gravedad 4), según se decida (pregunta 2), y `error.tsx` (UX-002): `error.tsx` ✅ en `f905bce`;
+   2. ✅ `loading.tsx` y `not-found.tsx`, con los ids validados (UX-001, UX-003 y UX-016), en `f905bce`;
+   3. ✅ avisos de éxito, también tras redirigir, y `SubmitButton` con icono (UX-004, UX-006 y UX-007), en `f905bce` y `0311255`;
+   4. la regla de los precios en la base y cómo corregir uno (UX-014), según se decida (pregunta 3);
+   5. ✅ el diálogo de borrado, el foco tras borrar y al abrir un formulario (UX-008, UX-010 y UX-015), en `f905bce`;
+   6. ✅ búsqueda pendiente y cambios sin guardar (UX-005 y UX-009), en `f905bce`;
+   7. los hallazgos de gravedad 1 y 2 que queden (UX-017 a UX-033) y el progreso de las fotos (UX-011): en parte en `f905bce`; el progreso de las fotos, sin hacer.

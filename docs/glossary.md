@@ -10,7 +10,7 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Proyecto | `research_projects` | Una investigación con objetivo y alcance. Su `module` dice de qué tipo es (`food`, `tools` o `knowledge`). Estados: planificado, activo, en pausa, terminado y archivado. Lo normal es archivarlo, no borrarlo. Tiene una clave y puede tener un área. Su tipo no cambia |
 | Clave | `research_projects.key`, `key_number` | El código corto de un proyecto: `ALI-1`, `HER-1`, `CON-1` (y `COM-` cuando llegue compras). Prefijo del tipo y siguiente número del dueño en ese tipo. La asigna la base al crear el proyecto y no cambia nunca. Se cita en commits, conversaciones y en el contexto para la IA. Ver [nomenclature.md](nomenclature.md) |
 | Área | `areas`, `research_projects.area_id` | El tema con el que la persona usuaria agrupa sus proyectos («Comida y bebida», «Software»). Es un vocabulario propio y distinto del tipo (Módulo). Es opcional («Sin área»), su nombre no se repite (sin distinguir mayúsculas) y un área en uso no se borra. Ver [nomenclature.md](nomenclature.md) |
-| Módulo | `research_projects.module` | Lo propio de un tipo de investigación (alimentos y herramientas ahora, compras en el futuro). El resto es el núcleo común. Ver `architecture.md` |
+| Módulo | `research_projects.module` | Lo propio de un tipo de investigación (alimentos, herramientas y conocimiento ahora, compras en el futuro). El resto es el núcleo común. Ver `architecture.md` |
 | Ingrediente | `ingredients` | La materia genérica: cacao, leche, azúcar. No tiene precio ni etiqueta |
 | Producto | `products` | Una presentación comercial concreta de un ingrediente: marca, nombre, tamaño del envase y unidad. Munné 5 oz y Munné 16 oz son dos productos |
 | Unidad | `products.unit` | `g`, `ml` o `unit` (en la UI, "ud."). Las cantidades de las recetas van siempre en la unidad del producto |
@@ -21,7 +21,7 @@ Un término, un significado. La UI usa la columna "Término". El código y la ba
 | Ficha nutricional | `product_nutrition` | Los valores de la etiqueta (o de una referencia oficial) por la porción que declara (`basis_quantity`) |
 | Nota de excepción | `notes` | Lo que no siguió el proceso normal. Empieza con una etiqueta: `Referencia:`, `Derivado:`, `Máximo:`, `Confirmado por el usuario:`, `No importado:`, `Observación:` o `Pendiente:` |
 | Hipótesis | `hypotheses` | Lo que se cree y se quiere poner a prueba. Estados: pendiente, en prueba, respaldada, refutada e inconclusa |
-| Hallazgo | `findings` | Lo que se concluyó, con su nivel de evidencia |
+| Hallazgo | `findings` | Lo que se concluyó, con su nivel de evidencia. Un dato con su base no es un hallazgo: es una comprobación (herramientas) o una afirmación (conocimiento) |
 | Nivel de evidencia | `findings.evidence_level` | Confirmado (comprobado), preliminar (observado o derivado, sin confirmar) y anecdótico (no controlado) |
 | Adjunto | `attachments` | Una foto, etiqueta, factura o documento guardado en Storage |
 | Captura | `product_captures` | De 1 a 3 fotos de un producto (el producto, su etiqueta o el precio) guardadas para registrarlo después. Se llama «Producto N» hasta que tiene nombre. Las fotos van en el bucket `product-captures`; el agente las lee y crea el producto y su precio. Ver [product-capture.md](product-capture.md) |
@@ -90,7 +90,7 @@ Investigar para decidir a partir de teoría, pruebas y experiencia, no de códig
 
 | Término | En la base | Significado |
 |---|---|---|
-| Conocimiento | `research_projects.module = 'knowledge'` | El tipo de proyecto. Clave `CON`. Un proyecto agrupa las preguntas de un tema (por ejemplo, «UX de Research Lab») |
+| Conocimiento | `research_projects.module = 'knowledge'` | El tipo de proyecto. Clave `CON`. Un proyecto agrupa las preguntas de un tema general, que sirva a cualquier proyecto del usuario (por ejemplo, la UX de una app web); dónde se aplicó cada decisión lo dice su aplicación |
 | Pregunta | `knowledge_questions` | Lo que hay que decidir, con su contexto. Pasa por cuatro estados, que salen de lo registrado: Abierta, Decidida, Aplicada y Comprobada |
 | Afirmación | `knowledge_statements` | Lo que se sabe sobre la pregunta: una frase con su base, su fuente, la fecha de la fuente, dónde verlo y cuándo se anotó (`noted_on`). No es un «Hallazgo», que es lo que se concluye |
 | Base | `knowledge_statements.basis` | Los mismos valores que en herramientas: Observado (`observed`), Leído en la fuente original (`read`), Deducido (`inferred`) o Declarado por un tercero sin comprobar (`claimed`) |
