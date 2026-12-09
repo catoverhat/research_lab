@@ -43,6 +43,29 @@ type Run = ExperimentReport["summary"];
 export const runLabel = (r: Run) =>
   `${r.code} v${r.version} · ${date(r.performed_on, "sin fecha")} · ${label(experimentStatus, r.status)}`;
 
+/** A link that opens one of the page's «Registrar datos» panels (by its id) and lands on it. */
+function CaptureLink({
+  projectId,
+  r,
+  panel,
+  children,
+}: {
+  projectId: string;
+  r: ExperimentReport;
+  panel: "capture-evaluation" | "capture-conclusion" | "capture-edit";
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={
+        `/projects/${projectId}/experiments/${r.experiment.id}?abrir=${panel}#${panel}` as const
+      }
+    >
+      {children}
+    </Link>
+  );
+}
+
 export function Section({
   n,
   title,
@@ -69,7 +92,13 @@ const changeLabel = {
   same: "Igual",
 };
 
-export function HypothesisSection({ r }: { r: ExperimentReport }) {
+export function HypothesisSection({
+  r,
+  projectId,
+}: {
+  r: ExperimentReport;
+  projectId: string;
+}) {
   const h = r.hypothesis;
   return (
     <Section n={1} title="Objetivo e hipótesis">
@@ -87,7 +116,11 @@ export function HypothesisSection({ r }: { r: ExperimentReport }) {
           Este experimento no tiene una hipótesis vinculada.
           <span className="print:hidden">
             {" "}
-            Se elige en «Editar datos del experimento».
+            Se elige en{" "}
+            <CaptureLink projectId={projectId} r={r} panel="capture-edit">
+              Editar datos del experimento
+            </CaptureLink>
+            .
           </span>
         </p>
       )}
@@ -181,10 +214,26 @@ export function DesignSection({
   );
 }
 
+/** Name-value pairs without a header: one experiment, no reference to set against it. */
+function Pairs({ rows }: { rows: [string, string][] }) {
+  return (
+    <table className="tabular-nums">
+      <tbody>
+        {rows.map(([name, value]) => (
+          <tr key={name}>
+            <th>{name}</th>
+            <td>{value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /** Free text as written, or a plain "not recorded" (reads right on paper, unlike a lone dash). */
 function Prose({ value, empty }: { value: string | null; empty: string }) {
   return value ? (
-    <p className="whitespace-pre-line">{value}</p>
+    <p className="max-w-measure whitespace-pre-line">{value}</p>
   ) : (
     <p className="muted">{empty}</p>
   );
@@ -393,9 +442,11 @@ const prices = (withoutPrice: number | null) =>
 
 export function ResultsSection({
   r,
+  projectId,
   evaluationsTable,
 }: {
   r: ExperimentReport;
+  projectId: string;
   evaluationsTable: ReactNode;
 }) {
   const rows = sensoryRows(r.sensory, r.referenceSensory);
@@ -413,7 +464,15 @@ export function ResultsSection({
             Sin evaluaciones todavía.
             <span className="print:hidden">
               {" "}
-              Se registran en «Registrar evaluación sensorial».
+              Se registran en{" "}
+              <CaptureLink
+                projectId={projectId}
+                r={r}
+                panel="capture-evaluation"
+              >
+                Registrar evaluación sensorial
+              </CaptureLink>
+              .
             </span>
           </p>
         ) : (
@@ -445,24 +504,26 @@ export function ResultsSection({
             ref.performed_on !== r.summary.performed_on &&
             " La diferencia incluye los cambios de precio entre esas fechas, no solo los de la receta."}
         </p>
-        <Table
-          head={
-            <>
-              <th>
-                <span className="sr-only">Coste</span>
-              </th>
-              <th>Este experimento</th>
-              {ref && <th>Referencia</th>}
-              {ref && <th>Diferencia</th>}
-            </>
-          }
-          className="tabular-nums"
-        >
-          <Row>
-            <RowTitle as="th">Lote</RowTitle>
-            <Cell label="Este experimento">{money(r.summary.total_cost)}</Cell>
-            {ref && <Cell label="Referencia">{money(ref.total_cost)}</Cell>}
-            {ref && (
+        {ref ? (
+          <Table
+            head={
+              <>
+                <th>
+                  <span className="sr-only">Coste</span>
+                </th>
+                <th>Este experimento</th>
+                <th>Referencia</th>
+                <th>Diferencia</th>
+              </>
+            }
+            className="tabular-nums"
+          >
+            <Row>
+              <RowTitle as="th">Lote</RowTitle>
+              <Cell label="Este experimento">
+                {money(r.summary.total_cost)}
+              </Cell>
+              <Cell label="Referencia">{money(ref.total_cost)}</Cell>
               <Cell label="Diferencia">
                 <Diff
                   current={r.summary.total_cost}
@@ -470,17 +531,13 @@ export function ResultsSection({
                   money
                 />
               </Cell>
-            )}
-          </Row>
-          <Row>
-            <RowTitle as="th">Por ración</RowTitle>
-            <Cell label="Este experimento">
-              {money(r.summary.cost_per_serving)}
-            </Cell>
-            {ref && (
+            </Row>
+            <Row>
+              <RowTitle as="th">Por ración</RowTitle>
+              <Cell label="Este experimento">
+                {money(r.summary.cost_per_serving)}
+              </Cell>
               <Cell label="Referencia">{money(ref.cost_per_serving)}</Cell>
-            )}
-            {ref && (
               <Cell label="Diferencia">
                 <Diff
                   current={r.summary.cost_per_serving}
@@ -488,31 +545,49 @@ export function ResultsSection({
                   money
                 />
               </Cell>
-            )}
-          </Row>
-          <Row>
-            <RowTitle as="th">Precios</RowTitle>
-            <Cell label="Este experimento">
-              {prices(r.summary.ingredients_without_price)}
-            </Cell>
-            {ref && (
+            </Row>
+            <Row>
+              <RowTitle as="th">Precios</RowTitle>
+              <Cell label="Este experimento">
+                {prices(r.summary.ingredients_without_price)}
+              </Cell>
               <Cell label="Referencia">
                 {prices(ref.ingredients_without_price)}
               </Cell>
-            )}
-            {ref && <td className="max-sm:hidden" />}
-          </Row>
-        </Table>
+              <td className="max-sm:hidden" />
+            </Row>
+          </Table>
+        ) : (
+          <Pairs
+            rows={[
+              ["Lote", money(r.summary.total_cost)],
+              ["Por ración", money(r.summary.cost_per_serving)],
+              ["Precios", prices(r.summary.ingredients_without_price)],
+            ]}
+          />
+        )}
       </div>
 
       <div className="space-y-2">
         <h3>Nutrición por ración</h3>
-        {n && (
-          <p className="muted">
-            «—»: a algún ingrediente le falta ese dato, así que no se suma.
-          </p>
-        )}
-        {n ? (
+        {n &&
+          nutrients.some(
+            ([key]) =>
+              n[key] == null || (ref && r.referenceNutrition?.[key] == null),
+          ) && (
+            <p className="muted">
+              «—»: algún ingrediente no tiene ese dato en su ficha (o no tiene
+              ficha), así que no se suma.
+            </p>
+          )}
+        {n && !ref ? (
+          <Pairs
+            rows={nutrients.map(([key, name, unit]) => [
+              name,
+              `${num(n[key], 1)}${n[key] != null ? ` ${unit}` : ""}`,
+            ])}
+          />
+        ) : n ? (
           <Table
             head={
               <>
@@ -567,10 +642,12 @@ export function ObservationsSection({ r }: { r: ExperimentReport }) {
 
 export function ConclusionsSection({
   r,
+  projectId,
   findingActions,
   verdictForm,
 }: {
   r: ExperimentReport;
+  projectId: string;
   findingActions: (id: string) => ReactNode;
   verdictForm: ReactNode;
 }) {
@@ -581,7 +658,11 @@ export function ConclusionsSection({
           Sin conclusiones todavía.
           <span className="print:hidden">
             {" "}
-            Se añaden en «Añadir conclusión».
+            Se añaden en{" "}
+            <CaptureLink projectId={projectId} r={r} panel="capture-conclusion">
+              Añadir conclusión
+            </CaptureLink>
+            .
           </span>
         </p>
       ) : (

@@ -2,6 +2,7 @@ import { Link } from "@/shared/ui/link";
 import { Badge } from "@/shared/ui/badge";
 import { label, missing as missingText, money, text } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
+import { ArrivalHeading } from "@/shared/ui/arrival-heading";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { createFormulation } from "./actions";
@@ -55,7 +56,7 @@ export async function FormulationsSection({
 
   return (
     <section id="recetas" className="card scroll-mt-4">
-      <h2>Recetas</h2>
+      <ArrivalHeading anchor="recetas">Recetas</ArrivalHeading>
       {recipes.length === 0 ? (
         <p className="muted">
           Aún no hay recetas. Crea la primera con «Nueva receta».

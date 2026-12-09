@@ -2,12 +2,13 @@ import { Link } from "@/shared/ui/link";
 import { Badge } from "@/shared/ui/badge";
 import { date, label, num } from "@/shared/format";
 import { must, type Client } from "@/shared/supabase/server";
+import { ArrivalHeading } from "@/shared/ui/arrival-heading";
 import { ActionForm, SubmitButton } from "@/shared/ui/form";
 import { Cell, Row, RowTitle, Table } from "@/shared/ui/table";
 import { CostCell } from "@/modules/food/formulations/formulations-section";
 import { createExperiment } from "./actions";
 import { ExperimentFields } from "./experiment-fields";
-import { experimentStatus } from "./schema";
+import { experimentStatus, isRecorded } from "./schema";
 
 export async function ExperimentsSection({
   supabase,
@@ -44,7 +45,7 @@ export async function ExperimentsSection({
   return (
     <section id="experimentos" className="card scroll-mt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2>Experimentos</h2>
+        <ArrivalHeading anchor="experimentos">Experimentos</ArrivalHeading>
         {runs.length >= 2 && (
           <Link href={`/projects/${projectId}/compare`}>
             Comparar experimentos
@@ -65,7 +66,7 @@ export async function ExperimentsSection({
               <th>Receta</th>
               <th>Estado</th>
               <th>Coste del lote (precios de su fecha)</th>
-              <th>Nota global</th>
+              <th>Nota global (1 a 9)</th>
             </>
           }
         >
@@ -92,7 +93,11 @@ export async function ExperimentsSection({
                   missing={e.ingredients_without_price}
                 />
               </Cell>
-              <Cell label="Nota global">{num(e.overall_score, 1)}</Cell>
+              <Cell label="Nota global (1 a 9)">
+                {e.overall_score == null && isRecorded(e.status)
+                  ? "Sin evaluar"
+                  : num(e.overall_score, 1)}
+              </Cell>
             </Row>
           ))}
         </Table>

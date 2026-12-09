@@ -1,15 +1,34 @@
 import { notFound } from "next/navigation";
+import { loadProjectTitle } from "@/core/projects/data";
 import { Button } from "@/shared/ui/button";
 import { date, label } from "@/shared/format";
 import { isId } from "@/shared/ids";
 import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
+import { Link } from "@/shared/ui/link";
 import { PrintButton } from "@/shared/ui/print-button";
 import { Comparison } from "@/modules/food/experiments/comparison";
 import { loadComparison } from "@/modules/food/experiments/data";
 import { experimentStatus } from "@/modules/food/experiments/schema";
 
-export const metadata = { title: "Comparar experimentos" };
+const MAX_RUNS = 12;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ projectId: string }>;
+}) {
+  const { projectId } = await params;
+  const supabase = await requireUser();
+  const project = isId(projectId)
+    ? await loadProjectTitle(supabase, projectId)
+    : null;
+  return {
+    title: project
+      ? `${project.key} · Comparar experimentos`
+      : "Comparar experimentos",
+  };
+}
 
 export default async function ComparePage({
   params,
@@ -20,7 +39,8 @@ export default async function ComparePage({
 }) {
   const [{ projectId }, { e }] = await Promise.all([params, searchParams]);
   // The URL is outside input: keep only valid ids, and a sane number of them.
-  const selected = [...new Set([e ?? []].flat())].filter(isId).slice(0, 12);
+  const requested = [...new Set([e ?? []].flat())].filter(isId);
+  const selected = requested.slice(0, MAX_RUNS);
   const supabase = await requireUser();
   if (!isId(projectId)) notFound();
   // Chosen runs come in the order given; an id from another project is simply not found.
@@ -52,14 +72,18 @@ export default async function ComparePage({
           {runs.length === 0
             ? "Este proyecto no tiene experimentos todavía"
             : "Este proyecto tiene un solo experimento"}
-          : hacen falta dos para comparar.
+          : hacen falta dos para comparar.{" "}
+          <Link href={`/projects/${projectId}#experimentos`}>
+            Ir a Experimentos
+          </Link>
         </p>
       ) : (
         // A GET form: the selection lives in the URL, so a comparison can be bookmarked or shared.
         <form className="card print:hidden space-y-3">
           <fieldset className="grid gap-1 sm:grid-cols-2">
             <legend className="mb-2 text-sm font-semibold">
-              Experimentos (elige dos o más; en la gráfica, hasta cuatro)
+              Experimentos (elige de dos a {MAX_RUNS}; la gráfica muestra los
+              cuatro primeros)
             </legend>
             {runs.map((r) => (
               <label
@@ -82,6 +106,12 @@ export default async function ComparePage({
         </form>
       )}
 
+      {requested.length > MAX_RUNS && (
+        <p className="warning">
+          Se comparan los {MAX_RUNS} primeros de los {requested.length} que
+          elegiste.
+        </p>
+      )}
       {details ? (
         <Comparison projectId={projectId} runs={chosen} details={details} />
       ) : (

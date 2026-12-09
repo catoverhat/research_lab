@@ -52,6 +52,22 @@ export function Comparison({
   const key = (id: string) => `e${ids.indexOf(id)}`;
   const runName = (r: (typeof runs)[number]) =>
     `${r.code} v${r.version} · ${date(r.performed_on, "sin fecha")}`;
+  // A column header in two fixed lines, so a narrow column never leaves «F01 v1 ·» hanging.
+  const runHead = (r: (typeof runs)[number]) => (
+    <th key={r.experiment_id}>
+      <span className="block">
+        {r.code} v{r.version}
+      </span>
+      <span className="block font-normal">
+        {date(r.performed_on, "sin fecha")}
+      </span>
+    </th>
+  );
+  const nutrientOf = (
+    r: (typeof runs)[number],
+    k: (typeof nutrients)[number][0],
+  ) =>
+    nutrition.find((n) => n.formulation_id === r.formulation_id)?.[k] ?? null;
   const stat = (id: string, attribute: string) =>
     sensory.find((s) => s.experiment_id === id && s.attribute === attribute);
 
@@ -92,7 +108,7 @@ export function Comparison({
             <>
               <th>Experimento</th>
               <th>Estado</th>
-              <th>Nota global, de 1 a 9 (n = evaluadores)</th>
+              <th>Nota global, de 1 a 9 (n: cuántos evaluaron)</th>
               <th>Coste por ración (precios de su fecha)</th>
             </>
           }
@@ -138,7 +154,9 @@ export function Comparison({
         <h2 id="cmp-sensory">Evaluación sensorial</h2>
         {attributes.length === 0 ? (
           <p className="muted">
-            Ninguno de estos experimentos tiene evaluaciones todavía.
+            Ninguno de estos experimentos tiene evaluaciones todavía. Se
+            registran en el informe de cada uno: abre su enlace en «Cifras
+            clave».
           </p>
         ) : (
           <>
@@ -182,9 +200,7 @@ export function Comparison({
                     head={
                       <>
                         <th>Atributo</th>
-                        {runs.map((r) => (
-                          <th key={r.experiment_id}>{runName(r)}</th>
-                        ))}
+                        {runs.map(runHead)}
                       </>
                     }
                     className="tabular-nums"
@@ -223,16 +239,14 @@ export function Comparison({
       <section className="card" aria-labelledby="cmp-composition">
         <h2 id="cmp-composition">Composición</h2>
         <p className="muted">
-          Las filas marcadas «Cambia» son las que difieren entre los
-          experimentos.
+          Cantidades por lote, la receta entera. Las filas marcadas «Cambia» son
+          las que difieren entre los experimentos.
         </p>
         <Table
           head={
             <>
               <th>Producto</th>
-              {runs.map((r) => (
-                <th key={r.experiment_id}>{runName(r)}</th>
-              ))}
+              {runs.map(runHead)}
             </>
           }
           className="tabular-nums"
@@ -259,7 +273,10 @@ export function Comparison({
                   const v = values[i];
                   return (
                     <Cell label={runName(r)} key={r.experiment_id}>
-                      {v == null ? "—" : `${num(v)} ${unitLabel(row.unit)}`}
+                      {/* Not in that recipe: known, so not the «—» of an unknown value. */}
+                      {v == null
+                        ? "No lleva"
+                        : `${num(v)} ${unitLabel(row.unit)}`}
                     </Cell>
                   );
                 })}
@@ -271,18 +288,21 @@ export function Comparison({
 
       <section className="card" aria-labelledby="cmp-nutrition">
         <h2 id="cmp-nutrition">Nutrición por ración</h2>
-        <p className="muted">
-          «—»: a algún ingrediente le falta ese dato, así que no se suma.
-        </p>
+        {nutrients.some(([k]) =>
+          runs.some((r) => nutrientOf(r, k) == null),
+        ) && (
+          <p className="muted">
+            «—»: algún ingrediente no tiene ese dato en su ficha (o no tiene
+            ficha), así que no se suma.
+          </p>
+        )}
         <Table
           head={
             <>
               <th>
                 <span className="sr-only">Nutriente</span>
               </th>
-              {runs.map((r) => (
-                <th key={r.experiment_id}>{runName(r)}</th>
-              ))}
+              {runs.map(runHead)}
             </>
           }
           className="tabular-nums"
@@ -291,10 +311,7 @@ export function Comparison({
             <Row key={k}>
               <RowTitle as="th">{name}</RowTitle>
               {runs.map((r) => {
-                const v =
-                  nutrition.find(
-                    (n) => n.formulation_id === r.formulation_id,
-                  )?.[k] ?? null;
+                const v = nutrientOf(r, k);
                 return (
                   <Cell label={runName(r)} key={r.experiment_id}>
                     {num(v, 1)} {v != null && unit}

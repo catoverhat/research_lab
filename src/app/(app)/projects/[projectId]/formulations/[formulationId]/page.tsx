@@ -46,7 +46,30 @@ const nutrients = [
   ["sodium_mg", "Sodio", "mg"],
 ] as const;
 
-export const metadata = { title: "Receta" };
+// The tab names the recipe, so several can be told apart.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ projectId: string; formulationId: string }>;
+}) {
+  const { projectId, formulationId } = await params;
+  const supabase = await requireUser();
+  if (!isId(projectId) || !isId(formulationId)) return { title: "Receta" };
+  const { data: f } = await supabase
+    .from("formulations")
+    .select("code, version, name")
+    .eq("id", formulationId)
+    .eq("project_id", projectId)
+    .maybeSingle();
+  return {
+    title: f
+      ? `${f.code} v${f.version}${f.name ? ` · ${f.name}` : ""} · Receta`
+      : "Receta",
+  };
+}
+
+const newVersionHint =
+  "Copia esta receta, con sus ingredientes, como una versión nueva en borrador. Esta versión no cambia.";
 
 // A field's own label on a phone card; hidden on wider screens, where the column header names it.
 const rowLabel = "min-w-20 shrink-0 sm:sr-only";
@@ -129,6 +152,7 @@ export default async function FormulationPage({
                 Crear versión nueva
               </SubmitButton>
             </ActionForm>
+            <p className="muted basis-full">{newVersionHint}</p>
           </div>
         )}
         {ingredients.length === 0 ? (
@@ -172,13 +196,12 @@ export default async function FormulationPage({
                               name="quantity"
                               value={i.quantity}
                             />
-                            <span className="tabular-nums">
+                            <span className="whitespace-nowrap tabular-nums">
                               {num(i.quantity)} {unit}
                             </span>
+                            {/* The notice above says it is frozen; the lock repeats it without the word. */}
                             <LockIcon className="text-on-surface-variant" />
-                            <span className="text-xs text-on-surface-variant">
-                              congelada
-                            </span>
+                            <span className="sr-only">congelada</span>
                           </>
                         ) : (
                           <Field
@@ -291,7 +314,7 @@ export default async function FormulationPage({
             value={c?.total_cost ?? null}
             missing={c?.ingredients_without_price ?? null}
           />
-          {c?.cost_per_serving != null && (
+          {c?.cost_per_serving != null && (f.servings ?? 0) > 1 && (
             <>
               {" "}
               · por ración:{" "}
@@ -309,8 +332,20 @@ export default async function FormulationPage({
           {f.serving_size &&
             ` de ${num(f.serving_size)} ${unitLabel(f.serving_unit)}`}
         </p>
+        <h3>
+          {f.servings ? "Nutrición por ración" : "Nutrición del lote completo"}
+        </h3>
+        {!n && (
+          <p className="muted">Sin datos nutricionales para esta receta.</p>
+        )}
         {n && (
           <>
+            {nutrients.some(([key]) => n[key] == null) && (
+              <p className="muted">
+                «—»: algún ingrediente no tiene ese dato en su ficha (o no tiene
+                ficha), así que no se suma.
+              </p>
+            )}
             <table>
               <tbody>
                 {nutrients.map(([key, name, unit]) => (
@@ -338,7 +373,13 @@ export default async function FormulationPage({
       <section className="card">
         <h2>Experimentos con esta versión</h2>
         {runs.length === 0 ? (
-          <p className="muted">Ninguno.</p>
+          <p className="muted">
+            Aún no hay experimentos con esta versión. Se crean en{" "}
+            <Link href={`/projects/${projectId}#experimentos`}>
+              Experimentos del proyecto
+            </Link>
+            .
+          </p>
         ) : (
           <ul className="list-inside list-disc text-sm">
             {runs.map((e) => (
@@ -373,6 +414,7 @@ export default async function FormulationPage({
               <NewVersionIcon />
               Crear versión nueva
             </SubmitButton>
+            <p className="muted">{newVersionHint}</p>
           </ActionForm>
         )}
         {/* The database blocks it too: a recipe with experiments keeps its history. */}

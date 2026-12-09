@@ -7,6 +7,7 @@ import { displayName, sessionClaims } from "@/core/auth/user";
 import { isId } from "@/shared/ids";
 import { requireUser } from "@/shared/supabase/server";
 import { Breadcrumb } from "@/shared/ui/breadcrumb";
+import { ArrivalDetails } from "@/shared/ui/arrival-details";
 import { ActionForm, DeleteButton, SubmitButton } from "@/shared/ui/form";
 import { CompareIcon } from "@/shared/ui/icons";
 import { labelVariants } from "@/shared/ui/label";
@@ -42,7 +43,10 @@ import {
 } from "@/modules/food/experiments/schema";
 import { scaleRange } from "@/modules/food/experiments/sensory";
 
-type Props = { params: Promise<{ projectId: string; experimentId: string }> };
+type Props = {
+  params: Promise<{ projectId: string; experimentId: string }>;
+  searchParams?: Promise<{ abrir?: string | string[] }>;
+};
 
 // The tab and the printed/saved PDF are named after the run, so several reports can be told apart.
 export async function generateMetadata({ params }: Props) {
@@ -62,8 +66,10 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
-export default async function ExperimentPage({ params }: Props) {
+export default async function ExperimentPage({ params, searchParams }: Props) {
   const { projectId, experimentId } = await params;
+  // `?abrir=<panel id>`: a link in the report opens that «Registrar datos» panel.
+  const { abrir } = (await searchParams) ?? {};
   const supabase = await requireUser();
   if (!isId(projectId) || !isId(experimentId)) notFound();
   const [r, claims] = await Promise.all([
@@ -122,8 +128,16 @@ export default async function ExperimentPage({ params }: Props) {
           {f.name && <p className="text-on-surface-variant">{f.name}</p>}
           <p className="muted">Proyecto: {r.projectTitle}</p>
         </div>
-        {/* Two equal buttons across the phone; side by side with the title on wider screens. */}
-        <div className="print:hidden grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+        {/* The main action is what is still missing: the scores of a recorded run without any. */}
+        <div className="print:hidden flex flex-wrap gap-2">
+          {recorded && r.evaluations.length === 0 && (
+            <Link
+              href={`/projects/${projectId}/experiments/${experimentId}?abrir=capture-evaluation#capture-evaluation`}
+              className={buttonVariants()}
+            >
+              Registrar evaluación
+            </Link>
+          )}
           <Link
             href={compareHref}
             className={buttonVariants({ variant: "secondary" })}
@@ -131,7 +145,7 @@ export default async function ExperimentPage({ params }: Props) {
             <CompareIcon />
             Comparar
           </Link>
-          <PrintButton variant="primary" />
+          <PrintButton />
         </div>
       </header>
 
@@ -168,7 +182,17 @@ export default async function ExperimentPage({ params }: Props) {
         <StatTile
           label="Coste por ración"
           value={money(s.cost_per_serving)}
-          detail={`Precios del ${date(s.performed_on, "día de hoy")}${s.ingredients_without_price ? ` · ${missing(s.ingredients_without_price, "precio")} a esa fecha` : ""}`}
+          detail={
+            <>
+              Precios del {date(s.performed_on, "día de hoy")}
+              {!!s.ingredients_without_price && (
+                <span className="text-warning">
+                  {" "}
+                  · {missing(s.ingredients_without_price, "precio")} a esa fecha
+                </span>
+              )}
+            </>
+          }
           trend={trendOf(
             costDiff?.abs ?? null,
             money(Math.abs(costDiff?.abs ?? 0)),
@@ -178,7 +202,7 @@ export default async function ExperimentPage({ params }: Props) {
         />
         <StatTile
           label="Evaluadores"
-          value={evaluators || "—"}
+          value={evaluators}
           detail={`${r.evaluations.length} ${r.evaluations.length === 1 ? "nota registrada" : "notas registradas"}`}
         />
         <StatTile
@@ -188,11 +212,12 @@ export default async function ExperimentPage({ params }: Props) {
         />
       </section>
 
-      <HypothesisSection r={r} />
+      <HypothesisSection r={r} projectId={projectId} />
       <DesignSection r={r} projectId={projectId} />
       <MethodSection r={r} projectId={projectId} />
       <ResultsSection
         r={r}
+        projectId={projectId}
         evaluationsTable={
           <EvaluationsTable r={r} experimentId={experimentId} />
         }
@@ -200,6 +225,7 @@ export default async function ExperimentPage({ params }: Props) {
       <ObservationsSection r={r} />
       <ConclusionsSection
         r={r}
+        projectId={projectId}
         findingActions={(id) => <FindingDelete id={id} />}
         verdictForm={<VerdictForm r={r} />}
       />
@@ -208,25 +234,37 @@ export default async function ExperimentPage({ params }: Props) {
       <div className="print:hidden space-y-4">
         <h2>Registrar datos</h2>
         {recorded ? (
-          <details id="capture-evaluation" className="card">
+          <ArrivalDetails
+            id="capture-evaluation"
+            className="card"
+            open={abrir === "capture-evaluation"}
+          >
             <summary>Registrar evaluación sensorial</summary>
             <EvaluationForm r={r} experimentId={experimentId} me={me} />
-          </details>
+          </ArrivalDetails>
         ) : (
           <p className="muted">
             La evaluación sensorial se registra cuando el experimento está
             realizado o fallido.
           </p>
         )}
-        <details id="capture-conclusion" className="card">
+        <ArrivalDetails
+          id="capture-conclusion"
+          className="card"
+          open={abrir === "capture-conclusion"}
+        >
           <summary>Añadir conclusión</summary>
           <ConclusionForm
             r={r}
             projectId={projectId}
             experimentId={experimentId}
           />
-        </details>
-        <details id="capture-edit" className="card">
+        </ArrivalDetails>
+        <ArrivalDetails
+          id="capture-edit"
+          className="card"
+          open={abrir === "capture-edit"}
+        >
           <summary>Editar datos del experimento</summary>
           <ActionForm
             action={updateExperiment.bind(null, e.id)}
@@ -256,11 +294,11 @@ export default async function ExperimentPage({ params }: Props) {
             action={deleteExperiment.bind(null, e.id, projectId)}
             className="danger-zone"
             confirm="¿Borrar este experimento?"
-            consequence="También se borran las notas de sus evaluadores; sus conclusiones se conservan, sin experimento."
+            consequence={`También se borran las notas de sus evaluadores; sus conclusiones se conservan, sin experimento.${recorded ? " Si era el único experimento realizado o fallido de su receta, la receta vuelve a poder cambiar de ingredientes." : ""}`}
           >
             Borrar experimento
           </DeleteButton>
-        </details>
+        </ArrivalDetails>
       </div>
     </article>
   );

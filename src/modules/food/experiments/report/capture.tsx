@@ -169,7 +169,11 @@ export function EvaluationForm({
         {attributes.filter((a) => !isLiking(a)).map(scoreField)}
         {[1, 2].map((n) => (
           <div key={n} className="grid gap-2">
-            <Field label={`Otro atributo ${n}`} name={`extra_attribute_${n}`}>
+            <Field
+              label={`Otro atributo ${n}`}
+              name={`extra_attribute_${n}`}
+              hint={`Por ejemplo, Canela. Su ajuste se puntúa en «Ajuste del atributo ${n}».`}
+            >
               <Input name={`extra_attribute_${n}`} autoComplete="off" />
             </Field>
             <ChoiceField
@@ -266,7 +270,6 @@ export function VerdictForm({ r }: { r: ExperimentReport }) {
   return (
     <ActionForm
       action={updateHypothesisStatus.bind(null, r.hypothesis.id)}
-      warnUnsaved
       className="print:hidden flex flex-wrap items-end gap-2"
     >
       <Field label="Cambiar el veredicto de la hipótesis" name="status">
