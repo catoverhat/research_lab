@@ -29,7 +29,7 @@ Para saber de un vistazo qué pantalla está al día con la app:
 - **Título:** `<Pantalla> — <ruta de la app> (Móvil|Escritorio)`, por ejemplo `Productos — /products (Móvil)`.
 - **Metadatos del nodo** (`canvas_set`): `app_route`, `synced_commit` (el commit de la app con el que se comparó) y `synced_on`. `canvas_list` los devuelve, así que un agente sabe qué está sincronizado sin leer el HTML.
 - **Un hilo de comentarios** anclado a cada pantalla sincronizada (`comment_create_thread` con `anchorId` = el nodo): qué se sincronizó y las diferencias que quedan. La persona usuaria lo resuelve cuando la ha revisado. Una pantalla sin hilo, o con un `synced_commit` anterior al último cambio de su ruta, no está al día.
-- **Filas:** cada módulo tiene una fila de escritorio y debajo una de móvil (Productos: `y=12500` y `y=14250`), ordenadas por el flujo de navegación.
+- **Filas:** cada módulo tiene una fila de escritorio y debajo una de móvil (Productos: `y=12500` y `y=14250`), ordenadas por el flujo de navegación. Cada pantalla móvil va justo debajo de su versión de escritorio, con la misma `x` (las de escritorio van cada 1380 px: 1280 de ancho y 100 de separación). Los estados que solo existen en el móvil siguen a la derecha de su pantalla, cada 490 px. Se mueven con `canvas_set` (`updateMask: ["x", "y"]`), sin turno del agente. Comprobado el 08/12/2026. Que un hilo de comentarios anclado se mueva con su nodo está sin comprobar.
 
 ## Flujo para sincronizar una pantalla con la app
 
