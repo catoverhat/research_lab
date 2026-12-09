@@ -21,6 +21,9 @@ type Props = Readonly<{
 }>;
 
 export default function FilterForm({ filtro, orden, found, counts }: Props) {
+  // What differs from the default inside «Filtros»: its summary counts it, so a closed panel still says so.
+  const inUse =
+    Number(Boolean(filtro)) + Number(orden !== productFilters.parse({}).orden);
   return (
     <search>
       {/* replace: each filter applied would otherwise be a step back in the history. */}
@@ -38,11 +41,8 @@ export default function FilterForm({ filtro, orden, found, counts }: Props) {
           />
         </div>
         {/* On a phone the selects fold into «Filtros», so the first product is in view; open when one is in use. */}
-        <details
-          className="filters w-full"
-          open={Boolean(filtro) || orden !== productFilters.parse({}).orden}
-        >
-          <summary>Filtros</summary>
+        <details className="filters w-full" open={inUse > 0}>
+          <summary>{inUse > 0 ? `Filtros (${inUse})` : "Filtros"}</summary>
           <div className="grid gap-4 pt-2 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out starting:-translate-y-1 starting:opacity-0 sm:contents">
             <div className="sm:w-52">
               <Field label="Último precio" name="filtro">
