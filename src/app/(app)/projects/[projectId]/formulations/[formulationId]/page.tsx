@@ -30,7 +30,10 @@ import {
   updateFormulation,
   updateIngredient,
 } from "@/modules/food/formulations/actions";
-import { loadFormulation } from "@/modules/food/formulations/data";
+import {
+  loadFormulation,
+  loadFormulationTitle,
+} from "@/modules/food/formulations/data";
 import { FormulationFields } from "@/modules/food/formulations/formulation-fields";
 import { CostCell } from "@/modules/food/formulations/formulations-section";
 import { formulationStatus } from "@/modules/food/formulations/schema";
@@ -55,12 +58,7 @@ export async function generateMetadata({
   const { projectId, formulationId } = await params;
   const supabase = await requireUser();
   if (!isId(projectId) || !isId(formulationId)) return { title: "Receta" };
-  const { data: f } = await supabase
-    .from("formulations")
-    .select("code, version, name")
-    .eq("id", formulationId)
-    .eq("project_id", projectId)
-    .maybeSingle();
+  const f = await loadFormulationTitle(supabase, projectId, formulationId);
   return {
     title: f
       ? `${f.code} v${f.version}${f.name ? ` · ${f.name}` : ""} · Receta`
@@ -199,9 +197,11 @@ export default async function FormulationPage({
                             <span className="whitespace-nowrap tabular-nums">
                               {num(i.quantity)} {unit}
                             </span>
-                            {/* The notice above says it is frozen; the lock repeats it without the word. */}
+                            {/* On a wide screen the notice above says it; on a phone card the word stays. */}
                             <LockIcon className="text-on-surface-variant" />
-                            <span className="sr-only">congelada</span>
+                            <span className="text-xs text-on-surface-variant sm:sr-only">
+                              congelada
+                            </span>
                           </>
                         ) : (
                           <Field

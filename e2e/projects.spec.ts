@@ -405,6 +405,13 @@ test("hypotheses: create, edit, delete; one tested by a performed experiment is 
     // Empty: it says how they are added.
     await expect(section).toContainText("Una hipótesis es lo que esperas");
 
+    // Without recipes, «Ir a Recetas» (a link on this page) takes the focus to that section.
+    await page.getByRole("link", { name: "Ir a Recetas" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Recetas", level: 2 }),
+      "the section the link leads to takes the focus",
+    ).toBeFocused();
+
     // A project with no hypotheses: the new experiment form links to the section instead of a select.
     await openDetails(page, "Nueva receta");
     await fill(page.locator("#recetas details form"), { code: "HIP-E2E" });

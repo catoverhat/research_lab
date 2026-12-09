@@ -43,29 +43,6 @@ type Run = ExperimentReport["summary"];
 export const runLabel = (r: Run) =>
   `${r.code} v${r.version} · ${date(r.performed_on, "sin fecha")} · ${label(experimentStatus, r.status)}`;
 
-/** A link that opens one of the page's «Registrar datos» panels (by its id) and lands on it. */
-function CaptureLink({
-  projectId,
-  r,
-  panel,
-  children,
-}: {
-  projectId: string;
-  r: ExperimentReport;
-  panel: "capture-evaluation" | "capture-conclusion" | "capture-edit";
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      href={
-        `/projects/${projectId}/experiments/${r.experiment.id}?abrir=${panel}#${panel}` as const
-      }
-    >
-      {children}
-    </Link>
-  );
-}
-
 export function Section({
   n,
   title,
@@ -92,13 +69,7 @@ const changeLabel = {
   same: "Igual",
 };
 
-export function HypothesisSection({
-  r,
-  projectId,
-}: {
-  r: ExperimentReport;
-  projectId: string;
-}) {
+export function HypothesisSection({ r }: { r: ExperimentReport }) {
   const h = r.hypothesis;
   return (
     <Section n={1} title="Objetivo e hipótesis">
@@ -117,10 +88,8 @@ export function HypothesisSection({
           <span className="print:hidden">
             {" "}
             Se elige en{" "}
-            <CaptureLink projectId={projectId} r={r} panel="capture-edit">
-              Editar datos del experimento
-            </CaptureLink>
-            .
+            {/* A link to a panel of this page: ArrivalDetails opens it. */}
+            <a href="#capture-edit">Editar datos del experimento</a>.
           </span>
         </p>
       )}
@@ -221,7 +190,7 @@ function Pairs({ rows }: { rows: [string, string][] }) {
       <tbody>
         {rows.map(([name, value]) => (
           <tr key={name}>
-            <th>{name}</th>
+            <th scope="row">{name}</th>
             <td>{value}</td>
           </tr>
         ))}
@@ -442,11 +411,9 @@ const prices = (withoutPrice: number | null) =>
 
 export function ResultsSection({
   r,
-  projectId,
   evaluationsTable,
 }: {
   r: ExperimentReport;
-  projectId: string;
   evaluationsTable: ReactNode;
 }) {
   const rows = sensoryRows(r.sensory, r.referenceSensory);
@@ -465,14 +432,7 @@ export function ResultsSection({
             <span className="print:hidden">
               {" "}
               Se registran en{" "}
-              <CaptureLink
-                projectId={projectId}
-                r={r}
-                panel="capture-evaluation"
-              >
-                Registrar evaluación sensorial
-              </CaptureLink>
-              .
+              <a href="#capture-evaluation">Registrar evaluación sensorial</a>.
             </span>
           </p>
         ) : (
@@ -569,7 +529,12 @@ export function ResultsSection({
       </div>
 
       <div className="space-y-2">
-        <h3>Nutrición por ración</h3>
+        {/* Without servings, the recipe's nutrition is that of the whole batch. */}
+        <h3>
+          {r.formulation.servings
+            ? "Nutrición por ración"
+            : "Nutrición del lote completo"}
+        </h3>
         {n &&
           nutrients.some(
             ([key]) =>
@@ -642,12 +607,10 @@ export function ObservationsSection({ r }: { r: ExperimentReport }) {
 
 export function ConclusionsSection({
   r,
-  projectId,
   findingActions,
   verdictForm,
 }: {
   r: ExperimentReport;
-  projectId: string;
   findingActions: (id: string) => ReactNode;
   verdictForm: ReactNode;
 }) {
@@ -658,11 +621,7 @@ export function ConclusionsSection({
           Sin conclusiones todavía.
           <span className="print:hidden">
             {" "}
-            Se añaden en{" "}
-            <CaptureLink projectId={projectId} r={r} panel="capture-conclusion">
-              Añadir conclusión
-            </CaptureLink>
-            .
+            Se añaden en <a href="#capture-conclusion">Añadir conclusión</a>.
           </span>
         </p>
       ) : (

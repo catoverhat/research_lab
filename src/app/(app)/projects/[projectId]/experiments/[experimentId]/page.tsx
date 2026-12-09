@@ -43,10 +43,7 @@ import {
 } from "@/modules/food/experiments/schema";
 import { scaleRange } from "@/modules/food/experiments/sensory";
 
-type Props = {
-  params: Promise<{ projectId: string; experimentId: string }>;
-  searchParams?: Promise<{ abrir?: string | string[] }>;
-};
+type Props = { params: Promise<{ projectId: string; experimentId: string }> };
 
 // The tab and the printed/saved PDF are named after the run, so several reports can be told apart.
 export async function generateMetadata({ params }: Props) {
@@ -66,10 +63,8 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
-export default async function ExperimentPage({ params, searchParams }: Props) {
+export default async function ExperimentPage({ params }: Props) {
   const { projectId, experimentId } = await params;
-  // `?abrir=<panel id>`: a link in the report opens that «Registrar datos» panel.
-  const { abrir } = (await searchParams) ?? {};
   const supabase = await requireUser();
   if (!isId(projectId) || !isId(experimentId)) notFound();
   const [r, claims] = await Promise.all([
@@ -131,12 +126,10 @@ export default async function ExperimentPage({ params, searchParams }: Props) {
         {/* The main action is what is still missing: the scores of a recorded run without any. */}
         <div className="print:hidden flex flex-wrap gap-2">
           {recorded && r.evaluations.length === 0 && (
-            <Link
-              href={`/projects/${projectId}/experiments/${experimentId}?abrir=capture-evaluation#capture-evaluation`}
-              className={buttonVariants()}
-            >
+            // A link to a panel of this page: ArrivalDetails opens it, also on a second click.
+            <a href="#capture-evaluation" className={buttonVariants()}>
               Registrar evaluación
-            </Link>
+            </a>
           )}
           <Link
             href={compareHref}
@@ -212,12 +205,11 @@ export default async function ExperimentPage({ params, searchParams }: Props) {
         />
       </section>
 
-      <HypothesisSection r={r} projectId={projectId} />
+      <HypothesisSection r={r} />
       <DesignSection r={r} projectId={projectId} />
       <MethodSection r={r} projectId={projectId} />
       <ResultsSection
         r={r}
-        projectId={projectId}
         evaluationsTable={
           <EvaluationsTable r={r} experimentId={experimentId} />
         }
@@ -225,7 +217,6 @@ export default async function ExperimentPage({ params, searchParams }: Props) {
       <ObservationsSection r={r} />
       <ConclusionsSection
         r={r}
-        projectId={projectId}
         findingActions={(id) => <FindingDelete id={id} />}
         verdictForm={<VerdictForm r={r} />}
       />
@@ -234,11 +225,7 @@ export default async function ExperimentPage({ params, searchParams }: Props) {
       <div className="print:hidden space-y-4">
         <h2>Registrar datos</h2>
         {recorded ? (
-          <ArrivalDetails
-            id="capture-evaluation"
-            className="card"
-            open={abrir === "capture-evaluation"}
-          >
+          <ArrivalDetails id="capture-evaluation" className="card">
             <summary>Registrar evaluación sensorial</summary>
             <EvaluationForm r={r} experimentId={experimentId} me={me} />
           </ArrivalDetails>
@@ -248,11 +235,7 @@ export default async function ExperimentPage({ params, searchParams }: Props) {
             realizado o fallido.
           </p>
         )}
-        <ArrivalDetails
-          id="capture-conclusion"
-          className="card"
-          open={abrir === "capture-conclusion"}
-        >
+        <ArrivalDetails id="capture-conclusion" className="card">
           <summary>Añadir conclusión</summary>
           <ConclusionForm
             r={r}
@@ -260,11 +243,7 @@ export default async function ExperimentPage({ params, searchParams }: Props) {
             experimentId={experimentId}
           />
         </ArrivalDetails>
-        <ArrivalDetails
-          id="capture-edit"
-          className="card"
-          open={abrir === "capture-edit"}
-        >
+        <ArrivalDetails id="capture-edit" className="card">
           <summary>Editar datos del experimento</summary>
           <ActionForm
             action={updateExperiment.bind(null, e.id)}

@@ -2,6 +2,22 @@
 import { byProduct } from "@/shared/format";
 import { type Client, must } from "@/shared/supabase/server";
 
+/** The recipe's code, version and name, for the tab title; null when it is not in that project. */
+export async function loadFormulationTitle(
+  supabase: Client,
+  projectId: string,
+  formulationId: string,
+) {
+  return must(
+    await supabase
+      .from("formulations")
+      .select("code, version, name")
+      .eq("id", formulationId)
+      .eq("project_id", projectId)
+      .maybeSingle(),
+  );
+}
+
 /**
  * One recipe with its project key, ingredients (by product), cost, nutrition, experiments, sibling
  * versions and the products to add; null when the recipe or its project does not exist.

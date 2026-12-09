@@ -287,7 +287,11 @@ export function Comparison({
       </section>
 
       <section className="card" aria-labelledby="cmp-nutrition">
-        <h2 id="cmp-nutrition">Nutrición por ración</h2>
+        <h2 id="cmp-nutrition">Nutrición</h2>
+        {/* Each recipe gives it per serving, or for the whole batch when it has no servings. */}
+        <p className="muted">
+          Por ración; si una receta no indica raciones, del lote completo.
+        </p>
         {nutrients.some(([k]) =>
           runs.some((r) => nutrientOf(r, k) == null),
         ) && (

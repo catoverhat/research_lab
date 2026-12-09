@@ -62,8 +62,9 @@ export default async function ComparePage({
       >
         Comparar experimentos
       </Breadcrumb>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <h1>Comparar experimentos</h1>
+      {/* No wrap: on a phone the print button (only its icon there) stays beside the title. */}
+      <header className="flex items-start justify-between gap-3">
+        <h1 className="min-w-0">Comparar experimentos</h1>
         <PrintButton />
       </header>
 
@@ -83,7 +84,7 @@ export default async function ComparePage({
           <fieldset className="grid gap-1 sm:grid-cols-2">
             <legend className="mb-2 text-sm font-semibold">
               Experimentos (elige de dos a {MAX_RUNS}; la gráfica muestra los
-              cuatro primeros)
+              cuatro primeros de la tabla)
             </legend>
             {runs.map((r) => (
               <label
