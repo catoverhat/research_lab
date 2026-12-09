@@ -30,12 +30,16 @@ test("tools project: evaluations, inventory, the 8 criteria and the decision", a
     page.locator("#evaluaciones tbody tr").first(),
     "the project lists its evaluations",
   ).toBeVisible();
+  // The inventory is folded: it is about every repository, not this project.
+  await page.locator("#inventario > summary").click();
   await expect(
     page.locator("#inventario tbody tr").first(),
     "the inventory lists what is in use",
   ).toBeVisible();
+  // One row per tool; only an evaluation that is not completed shows its status.
   await page
-    .locator("#evaluaciones tbody tr", { hasText: /Realizada/ })
+    .locator("#evaluaciones tbody tr")
+    .filter({ hasNotText: /Planificada|Cancelada/ })
     .first()
     .locator("a")
     .first()
@@ -83,9 +87,9 @@ test("tools project: evaluations, inventory, the 8 criteria and the decision", a
     await fill(form, { decision: newDecision });
     await save();
     await expect(
-      page.locator("section[aria-labelledby=decision]"),
-      "the saved decision is shown",
-    ).toContainText(new RegExp(`${newLabel} · [0-9]{2}/[0-9]{2}/[0-9]{4}`), {
+      summary.nth(1),
+      "the saved decision is shown, with its date",
+    ).toContainText(new RegExp(`${newLabel}\\s+[0-9]{2}/[0-9]{2}/[0-9]{4}`), {
       useInnerText: true,
     });
     await fill(form, { decision: "" });

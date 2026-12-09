@@ -23,6 +23,10 @@ export const num = (value: number | null | undefined, digits = 2) =>
 
 export const text = (value: string | null | undefined) => value || dash;
 
+/** A 40-hex commit shows as its first 7 characters; a version or anything else as it came. */
+export const shortRevision = (value: string | null) =>
+  value && /^[0-9a-f]{40}$/i.test(value) ? value.slice(0, 7) : value;
+
 /** A difference with its sign: "+1,5" / "−0,5" / "0" (true minus sign, readable at a glance). */
 export const signed = (value: number | null | undefined, digits = 1) => {
   if (value == null) return dash;

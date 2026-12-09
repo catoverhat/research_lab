@@ -5,8 +5,22 @@ import {
   checksSummary,
   criterionSummary,
   groupByCriterion,
-  shortRevision,
+  undeterminedOnly,
 } from "./checks.ts";
+
+test("a criterion counts as undetermined only when none of its checks has a result", () => {
+  assert.equal(
+    undeterminedOnly([
+      { criterion: "license", result: null },
+      { criterion: "license", result: null },
+      { criterion: "fit", result: null },
+      { criterion: "fit", result: "favorable" },
+      { criterion: "cost", result: "blocking" },
+    ]),
+    1,
+  );
+  assert.equal(undeterminedOnly([]), 0);
+});
 
 test("checks are grouped in the criteria's order and empty criteria stay", () => {
   const groups = groupByCriterion([
@@ -31,15 +45,6 @@ test("checks are grouped in the criteria's order and empty criteria stay", () =>
     groups.map((g) => g.checks.length),
     [1, 0, 0, 0, 0, 0, 0, 2],
   );
-});
-
-test("a commit shows short, a version as it is", () => {
-  assert.equal(
-    shortRevision("0123456789abcdef0123456789abcdef01234567"),
-    "0123456",
-  );
-  assert.equal(shortRevision("v1.2.3"), "v1.2.3");
-  assert.equal(shortRevision(null), null);
 });
 
 test("the breakdown under the total", () => {

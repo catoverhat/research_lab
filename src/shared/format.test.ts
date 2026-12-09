@@ -10,9 +10,19 @@ import {
   money,
   percent,
   productLabel,
+  shortRevision,
   signed,
   unitLabel,
 } from "./format.ts";
+
+test("a commit shows short, a version as it is", () => {
+  assert.equal(
+    shortRevision("0123456789abcdef0123456789abcdef01234567"),
+    "0123456",
+  );
+  assert.equal(shortRevision("v1.2.3"), "v1.2.3");
+  assert.equal(shortRevision(null), null);
+});
 
 test("a file size in KB below a megabyte, in MB with one decimal above", () => {
   assert.equal(fileSize(350_000), "342 KB");

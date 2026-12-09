@@ -14,14 +14,22 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
   );
 
   return (
-    <section id="inventario" className="card">
-      <h2>Inventario</h2>
+    // Folded: it is not about this project but about every repository, so it stays out of the way.
+    <details id="inventario" className="card scroll-mt-4">
+      <summary>
+        <h2 className="inline">Inventario</h2>{" "}
+        <span className="muted">
+          ({inventory.length} en uso, en todos tus repositorios)
+        </span>
+      </summary>
       <p className="muted">
         Lo que usas hoy y dónde, en todos tus repositorios y de forma global. No
         es una copia de package.json.
       </p>
       {inventory.length === 0 ? (
-        <p className="muted">Aún no hay herramientas en uso.</p>
+        <p className="muted">
+          Aún no hay herramientas en uso. Se registran junto con su evaluación.
+        </p>
       ) : (
         <Table
           head={
@@ -65,6 +73,6 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
           ))}
         </Table>
       )}
-    </section>
+    </details>
   );
 }

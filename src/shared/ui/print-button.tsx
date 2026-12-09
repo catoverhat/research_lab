@@ -21,7 +21,8 @@ export function PrintButton({
       onClick={() => window.print()}
     >
       <PrintIcon />
-      {children}
+      {/* Only the icon on a phone, so it sits beside the title instead of taking a row; the name stays. */}
+      <span className="max-sm:sr-only">{children}</span>
     </Button>
   );
 }

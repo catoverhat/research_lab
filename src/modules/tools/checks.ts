@@ -8,9 +8,13 @@ export function groupByCriterion<T extends { criterion: string }>(checks: T[]) {
   }));
 }
 
-/** A 40-hex commit shows as its first 7 characters; a version or anything else as it came. */
-export const shortRevision = (value: string | null) =>
-  value && /^[0-9a-f]{40}$/i.test(value) ? value.slice(0, 7) : value;
+/** Criteria whose every check is «Sin determinar»: checked on paper, still unknown in fact. */
+export const undeterminedOnly = (
+  checks: { criterion: string; result: string | null }[],
+) =>
+  groupByCriterion(checks).filter(
+    (g) => g.checks.length > 0 && g.checks.every((c) => c.result === null),
+  ).length;
 
 type Counts = {
   favorable: number | null;
