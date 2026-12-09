@@ -14,14 +14,8 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
   );
 
   return (
-    // Folded: it is not about this project but about every repository, so it stays out of the way.
-    <details id="inventario" className="card scroll-mt-4">
-      <summary>
-        <h2 className="inline">Inventario</h2>{" "}
-        <span className="muted">
-          ({inventory.length} en uso, en todos tus repositorios)
-        </span>
-      </summary>
+    <section id="inventario" className="card scroll-mt-4">
+      <h2>Inventario</h2>
       <p className="muted">
         Lo que usas hoy y dónde, en todos tus repositorios y de forma global. No
         es una copia de package.json.
@@ -31,48 +25,52 @@ export async function InventorySection({ supabase }: { supabase: Client }) {
           Aún no hay herramientas en uso. Se registran junto con su evaluación.
         </p>
       ) : (
-        <Table
-          head={
-            <>
-              <th>Herramienta</th>
-              <th>Tipo</th>
-              <th>Ámbito</th>
-              <th>Uso</th>
-              <th>Versión</th>
-              <th>Desde</th>
-            </>
-          }
-        >
-          {inventory.map((a) => (
-            <Row key={a.adoption_id}>
-              <RowTitle className="sm:whitespace-nowrap">
-                {a.tool_name}
-              </RowTitle>
-              <Cell label="Tipo">{label(toolKind, a.tool_kind)}</Cell>
-              <Cell label="Ámbito">{a.workspace_name ?? "Global"}</Cell>
-              <Cell label="Uso">{label(adoptionExtent, a.extent)}</Cell>
-              <Cell label="Versión">
-                {a.version ? (
-                  <code className="block max-w-56 break-all font-mono text-xs">
-                    {a.version}
-                  </code>
-                ) : (
-                  "—"
-                )}
-              </Cell>
-              <Cell label="Desde">
-                {a.adopted_on ? (
-                  <span className="font-mono text-xs tabular-nums">
-                    {date(a.adopted_on)}
-                  </span>
-                ) : (
-                  "—"
-                )}
-              </Cell>
-            </Row>
-          ))}
-        </Table>
+        // Folded: it is not about this project but about every repository, so it stays out of the way.
+        <details>
+          <summary>Ver las {inventory.length} en uso</summary>
+          <Table
+            head={
+              <>
+                <th>Herramienta</th>
+                <th>Tipo</th>
+                <th>Ámbito</th>
+                <th>Uso</th>
+                <th>Versión</th>
+                <th>Desde</th>
+              </>
+            }
+          >
+            {inventory.map((a) => (
+              <Row key={a.adoption_id}>
+                <RowTitle className="sm:whitespace-nowrap">
+                  {a.tool_name}
+                </RowTitle>
+                <Cell label="Tipo">{label(toolKind, a.tool_kind)}</Cell>
+                <Cell label="Ámbito">{a.workspace_name ?? "Global"}</Cell>
+                <Cell label="Uso">{label(adoptionExtent, a.extent)}</Cell>
+                <Cell label="Versión">
+                  {a.version ? (
+                    <code className="block max-w-56 break-all font-mono text-xs">
+                      {a.version}
+                    </code>
+                  ) : (
+                    "—"
+                  )}
+                </Cell>
+                <Cell label="Desde">
+                  {a.adopted_on ? (
+                    <span className="font-mono text-xs tabular-nums">
+                      {date(a.adopted_on)}
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </Cell>
+              </Row>
+            ))}
+          </Table>
+        </details>
       )}
-    </details>
+    </section>
   );
 }

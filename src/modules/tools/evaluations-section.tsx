@@ -70,14 +70,13 @@ export async function EvaluationsSection({
             {tools.length} {tools.length === 1 ? "herramienta" : "herramientas"}{" "}
             · {evaluations.length}{" "}
             {evaluations.length === 1 ? "evaluación" : "evaluaciones"}. Cada
-            fila es la evaluación vigente de una herramienta.
+            fila es una herramienta, con su última evaluación realizada.
           </span>
         )}
       </div>
       {tools.length === 0 ? (
         <p className="muted">
-          Aún no hay evaluaciones. Por ahora se registran fuera de la app, con
-          los scripts de research/tools/.
+          Aún no hay evaluaciones. Por ahora se registran fuera de la app.
         </p>
       ) : (
         <Table

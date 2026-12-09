@@ -190,9 +190,11 @@ export default async function EvaluationPage({ params }: Props) {
         </div>
       </header>
 
+      {/* On a phone the two verdict tiles take the whole width (a badge such as «Adoptar con
+          condiciones» does not fit half of it); the two figures share a row. */}
       <section
         aria-label="Resumen de la evaluación"
-        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-3 max-sm:[&>:nth-child(-n+2)]:col-span-2 lg:grid-cols-4"
       >
         <StatTile
           label="Recomendación"
@@ -287,19 +289,12 @@ export default async function EvaluationPage({ params }: Props) {
       <section className="card report-section" aria-labelledby="ficha">
         <h2 id="ficha">Ficha</h2>
         <dl className="grid gap-4 md:grid-cols-2">
-          <Fact name="Condiciones" wide>
-            {text(e.conditions)}
-          </Fact>
-          {/* One column: long limitations read at a measure, not across the card. */}
+          {/* One column each: long conditions and limitations read at a measure, not across the card. */}
+          <Fact name="Condiciones">{text(e.conditions)}</Fact>
           <Fact name="Limitaciones">{text(e.limitations)}</Fact>
           <Fact name="Ámbito">{e.workspaces?.name ?? "Global"}</Fact>
           <Fact name="Revisión">
             {e.revision ? <code className="break-all">{e.revision}</code> : "—"}
-          </Fact>
-          <Fact name="Fecha de la evaluación">
-            <span className="font-mono tabular-nums">
-              {date(e.evaluated_on)}
-            </span>
           </Fact>
           <Fact name="Evaluación anterior">
             {previous ? (
@@ -330,9 +325,10 @@ export default async function EvaluationPage({ params }: Props) {
       <section className="space-y-4" aria-labelledby="comprobaciones">
         <h2 id="comprobaciones">Comprobaciones</h2>
         {r.checks.length === 0 ? (
+          // How checks arrive; for a completed evaluation, the notice above says what it means.
           <p className="muted">
-            Aún no hay comprobaciones: los {criteriaCount} criterios están sin
-            comprobar.
+            Las comprobaciones se registran fuera de la app, junto con la
+            evaluación.
           </p>
         ) : (
           groupByCriterion(r.checks).map((g, i) => (

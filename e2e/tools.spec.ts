@@ -31,7 +31,7 @@ test("tools project: evaluations, inventory, the 8 criteria and the decision", a
     "the project lists its evaluations",
   ).toBeVisible();
   // The inventory is folded: it is about every repository, not this project.
-  await page.locator("#inventario > summary").click();
+  await page.locator("#inventario summary").click();
   await expect(
     page.locator("#inventario tbody tr").first(),
     "the inventory lists what is in use",

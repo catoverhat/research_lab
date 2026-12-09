@@ -19,13 +19,14 @@ export function byTool<T extends Evaluation>(evaluations: T[]) {
     groups.set(e.tool_id, [...(groups.get(e.tool_id) ?? []), e]);
   }
   return [...groups.values()]
-    .map((list) => {
+    .flatMap((list) => {
       const [current, ...others] = list.toSorted(
         (a, b) =>
           (rank[a.status ?? ""] ?? 3) - (rank[b.status ?? ""] ?? 3) ||
           newerFirst(a, b),
-      ) as [T, ...T[]];
-      return { current, others: others.toSorted(newerFirst) };
+      );
+      // A group always has one: the guard is for the type, not a real case.
+      return current ? [{ current, others: others.toSorted(newerFirst) }] : [];
     })
     .toSorted(
       (a, b) =>
