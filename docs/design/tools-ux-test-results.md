@@ -5,7 +5,7 @@ Prueba del [plan](tools-project-plan.md) («Prueba de plataformas»), hecha el 0
 **Decidido por el usuario el 09/12/2026 (paso 5):**
 - `clarify`, `distill`, `layout` y `typeset` (sin el mínimo de 16 px) entran en `ui-ux-reviewer`, resumidos en «Estructura, textos y tipografía», con su atribución en `.claude/skills/NOTICE.md`.
 - `adapt`, `shape` y `polish` no entran.
-- Registrado en HER-1 (local) con `research/tools/2026-12-09_impeccable-reviewer-criteria.sql`: la tercera evaluación de Impeccable, comparada con la del 07/12, y su hallazgo. En el proyecto alojado, pendiente de aprobación.
+- Registrado en HER-1 (local) con `research/tools/2026-12-09_impeccable-reviewer-criteria.sql`: la tercera evaluación de Impeccable, comparada con la del 07/12, y su hallazgo. También en el proyecto alojado desde el 09/12/2026, con la aprobación del usuario.
 
 La columna «Aceptas» queda para marcar hallazgo por hallazgo, si se quiere.
 

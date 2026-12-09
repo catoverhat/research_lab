@@ -11,7 +11,7 @@ Dos objetivos en uno:
 
 | Página | Producción | Local |
 |---|---|---|
-| Proyecto de Herramientas | `/projects/5651a82d-0fbf-449f-8961-95f35a4c325a` (se supone HER-1, ver D1) | `/projects/08793e9b-a48c-4e37-af32-ef487f601801` (HER-1, «Validación de herramientas») |
+| Proyecto de Herramientas | `/projects/5651a82d-0fbf-449f-8961-95f35a4c325a` (HER-1, ver D1) | `/projects/08793e9b-a48c-4e37-af32-ef487f601801` (HER-1, «Validación de herramientas») |
 | Detalle de una evaluación | `/projects/<id>/evaluations/<evaluationId>` | Dos casos: la última de Impeccable (compara con una anterior) y una evaluación sencilla |
 
 - **Datos de prueba**, para los casos que HER-1 no tiene: la cuenta local `mock@research-lab.test` (contraseña `local-dev-password`), con herramientas inventadas y aparte de los datos reales. Se carga, o se vuelve a cargar desde cero, con `node research/mock/load.mjs`, también tras un `db reset`. Los id cambian en cada carga: se busca el proyecto por su clave.
@@ -137,7 +137,7 @@ Decide el usuario (D5): qué filtros y qué orden por defecto.
 
 | | Decisión |
 |---|---|
-| D1 | ¿El proyecto de producción `5651a82d-…` es HER-1? |
+| D1 | Resuelto (09/12/2026): el proyecto de producción `5651a82d-…` es HER-1, de tipo Herramientas (comprobado en la base alojada). |
 | D2 | Los 4 hallazgos sueltos (en local): ¿se enlazan a su evaluación o se quitan? ¿Regla en la base? |
 | D3 | La página de una herramienta: ¿dentro del proyecto o global? ¿Qué evaluación es la vigente? |
 | D4 | El dato del inventario: ¿pasa a la página de la herramienta o deja de mostrarse? |
