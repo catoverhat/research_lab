@@ -6,7 +6,7 @@ import { PendingReporter } from "@/shared/ui/pending-results";
 import {
   priceFilter,
   priceFilters,
-  type productFilters,
+  productFilters,
   type listProducts,
   productOrder,
 } from "@/core/products/list";
@@ -37,25 +37,34 @@ export default function FilterForm({ filtro, orden, found, counts }: Props) {
             submitButton
           />
         </div>
-        <div className="w-full sm:w-52">
-          <Field label="Último precio" name="filtro">
-            <FilterSelect name="filtro" defaultValue={filtro ?? ""}>
-              <option value="">{`Todos (${found})`}</option>
-              {priceFilters.map((f) => (
-                <option key={f} value={f}>
-                  {`${priceFilter[f]} (${counts[f]})`}
-                </option>
-              ))}
-            </FilterSelect>
-          </Field>
-        </div>
-        <div className="w-full sm:w-64">
-          <Field label="Ordenar" name="orden">
-            <FilterSelect name="orden" defaultValue={orden}>
-              <Options labels={productOrder} />
-            </FilterSelect>
-          </Field>
-        </div>
+        {/* On a phone the selects fold into «Filtros», so the first product is in view; open when one is in use. */}
+        <details
+          className="filters w-full"
+          open={Boolean(filtro) || orden !== productFilters.parse({}).orden}
+        >
+          <summary>Filtros</summary>
+          <div className="grid gap-4 pt-2 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out starting:-translate-y-1 starting:opacity-0 sm:contents">
+            <div className="sm:w-52">
+              <Field label="Último precio" name="filtro">
+                <FilterSelect name="filtro" defaultValue={filtro ?? ""}>
+                  <option value="">{`Todos (${found})`}</option>
+                  {priceFilters.map((f) => (
+                    <option key={f} value={f}>
+                      {`${priceFilter[f]} (${counts[f]})`}
+                    </option>
+                  ))}
+                </FilterSelect>
+              </Field>
+            </div>
+            <div className="sm:w-64">
+              <Field label="Ordenar" name="orden">
+                <FilterSelect name="orden" defaultValue={orden}>
+                  <Options labels={productOrder} />
+                </FilterSelect>
+              </Field>
+            </div>
+          </div>
+        </details>
         <PendingReporter />
       </Form>
     </search>

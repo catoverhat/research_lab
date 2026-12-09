@@ -65,22 +65,29 @@ export default async function ProductsPage({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1>Productos</h1>
-        <div className="flex flex-wrap gap-3">
+        {/* Phone: equal halves and the primary across, in reading order; a narrow phone wraps the text instead of overflowing. */}
+        <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap">
           <Link
             href="/products/suppliers"
-            className={buttonVariants({ variant: "secondary" })}
+            className={cn(
+              buttonVariants({ variant: "secondary" }),
+              "text-center max-sm:whitespace-normal",
+            )}
           >
             Proveedores
           </Link>
           <Link
             href="/products/capture"
-            className={buttonVariants({ variant: "secondary" })}
+            className={cn(
+              buttonVariants({ variant: "secondary" }),
+              "text-center max-sm:whitespace-normal",
+            )}
           >
             Capturar con fotos
           </Link>
           <Link
             href="/products?nuevo=1#nuevo-producto"
-            className={buttonVariants()}
+            className={cn(buttonVariants(), "col-span-2")}
           >
             Nuevo producto
           </Link>
@@ -130,7 +137,11 @@ export default async function ProductsPage({
               }
             >
               {shown.map((p) => (
-                <Row key={p.id}>
+                // A row new to the list (first load, or a filter that brings it in) fades in; one that stays does not move.
+                <Row
+                  key={p.id}
+                  className="motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out starting:translate-y-1 starting:opacity-0"
+                >
                   <RowTitle>
                     <Link href={`/products/${p.id}`}>{p.label}</Link>
                   </RowTitle>
