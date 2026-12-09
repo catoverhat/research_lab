@@ -33,7 +33,8 @@ export function StatTile({ label, value, detail, trend }: StatTileProps) {
     <div className="space-y-1 rounded-md border border-outline-variant bg-surface-container-lowest p-4">
       <p className={labelVariants()}>{label}</p>
 
-      <p className="font-mono text-2xl font-medium text-on-surface tabular-nums">
+      {/* Smaller on a phone, where tiles sit two across: «RD$1,234.50» fits half a 390 px screen. */}
+      <p className="font-mono text-xl font-medium text-on-surface tabular-nums sm:text-2xl">
         {value}
       </p>
       {detail && <p className="text-xs text-on-surface-variant">{detail}</p>}
