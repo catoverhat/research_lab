@@ -1,5 +1,12 @@
 import { z } from "zod";
+import { type EvidenceWords, findingWords } from "@/core/findings/schema";
 import { oneOf, optionalDate, optionalText } from "@/shared/forms";
+
+// A tool's findings are recorded with its evaluation.
+export const toolFindingWords: EvidenceWords = {
+  ...findingWords,
+  whereFrom: "Los hallazgos se registran con su evaluación.",
+};
 
 // Glossary, "Módulo de herramientas": the UI uses these words.
 export const toolKind = {

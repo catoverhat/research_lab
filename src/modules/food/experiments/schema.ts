@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { EvidenceWords } from "@/core/findings/schema";
 import {
   oneOf,
   optionalDate,
@@ -6,6 +7,18 @@ import {
   optionalText,
   requiredId,
 } from "@/shared/forms";
+
+// Glossary: a finding that comes from an experiment is a «Conclusión».
+export const conclusionWords: EvidenceWords = {
+  plural: "conclusiones",
+  byLevel: {
+    confirmed: "Conclusiones confirmadas",
+    preliminary: "Conclusiones preliminares",
+    anecdotal: "Conclusiones anecdóticas",
+  },
+  whereFrom: "Las conclusiones se añaden desde el informe de un experimento.",
+  citing: "Las conclusiones que la citan",
+};
 
 export const experimentStatus = {
   planned: "Planificado",

@@ -15,7 +15,12 @@ import {
   updateHypothesis,
 } from "./actions";
 import { loadEvidence } from "./data";
-import { evidenceLevel, hypothesisStatus } from "./schema";
+import {
+  type EvidenceWords,
+  evidenceLevel,
+  findingWords,
+  hypothesisStatus,
+} from "./schema";
 
 function HypothesisFields({
   hypothesis,
@@ -48,46 +53,17 @@ function HypothesisFields({
   );
 }
 
-// Glossary: a finding from an experiment is a «Conclusión» (food); elsewhere it is a «Hallazgo».
-// Each heading is written out, so the adjective agrees with its noun.
-const nouns = {
-  food: {
-    plural: "conclusiones",
-    byLevel: {
-      confirmed: "Conclusiones confirmadas",
-      preliminary: "Conclusiones preliminares",
-      anecdotal: "Conclusiones anecdóticas",
-    } as Record<string, string>,
-    whereFrom: "Las conclusiones se añaden desde el informe de un experimento.",
-    citing: "Las conclusiones que la citan",
-  },
-  other: {
-    plural: "hallazgos",
-    byLevel: {
-      confirmed: "Hallazgos confirmados",
-      preliminary: "Hallazgos preliminares",
-      anecdotal: "Hallazgos anecdóticos",
-    } as Record<string, string>,
-    whereFrom: "",
-    citing: "Los hallazgos que la citan",
-  },
-};
-
 /** The project's state of knowledge: each hypothesis with its verdict, the conclusions by strength of evidence. */
 export async function EvidenceSection({
   supabase,
   projectId,
-  module,
+  words: noun = findingWords,
 }: {
   supabase: Client;
   projectId: string;
-  module: string;
+  words?: EvidenceWords;
 }) {
-  const noun = module === "food" ? nouns.food : nouns.other;
-  const whereFrom =
-    module === "tools"
-      ? "Los hallazgos se registran con su evaluación."
-      : noun.whereFrom;
+  const { whereFrom } = noun;
   const { hypotheses: hs, findings: fs } = await loadEvidence(
     supabase,
     projectId,
@@ -193,7 +169,8 @@ export async function EvidenceSection({
           </ul>
         </div>
       )}
-      <details open={hs.length === 0 || undefined}>
+      {/* Open only on an empty section: with findings, an empty form would push them down. */}
+      <details open={(hs.length === 0 && fs.length === 0) || undefined}>
         <summary>Nueva hipótesis</summary>
         <ActionForm
           action={createHypothesis.bind(null, projectId)}

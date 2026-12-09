@@ -1,6 +1,7 @@
 import { Badge } from "@/shared/ui/badge";
 import { notFound } from "next/navigation";
 import { EvidenceSection } from "@/core/findings/evidence-section";
+import type { EvidenceWords } from "@/core/findings/schema";
 import { listAreas } from "@/core/areas/data";
 import { deleteProject, updateProject } from "@/core/projects/actions";
 import { loadProject, loadProjectTitle } from "@/core/projects/data";
@@ -13,11 +14,13 @@ import { Breadcrumb } from "@/shared/ui/breadcrumb";
 import { Fact } from "@/shared/ui/fact";
 import { ActionForm, DeleteButton, SubmitButton } from "@/shared/ui/form";
 import { ExperimentsSection } from "@/modules/food/experiments/experiments-section";
+import { conclusionWords } from "@/modules/food/experiments/schema";
 import { FormulationsSection } from "@/modules/food/formulations/formulations-section";
 import { QuestionsSection } from "@/modules/knowledge/questions-section";
 import { questionFilters } from "@/modules/knowledge/schema";
 import { EvaluationsSection } from "@/modules/tools/evaluations-section";
 import { InventorySection } from "@/modules/tools/inventory-section";
+import { toolFindingWords } from "@/modules/tools/schema";
 
 export async function generateMetadata({
   params,
@@ -129,11 +132,17 @@ export default async function ProjectPage({
       <EvidenceSection
         supabase={supabase}
         projectId={project.id}
-        module={project.module}
+        words={evidenceWords[project.module]}
       />
     </>
   );
 }
+
+// How each research type names its findings; without one, the general «hallazgos».
+const evidenceWords: Record<string, EvidenceWords> = {
+  food: conclusionWords,
+  tools: toolFindingWords,
+};
 
 // What keeps a project from being deleted, in the words of its research type.
 const contents: Record<string, string> = {
