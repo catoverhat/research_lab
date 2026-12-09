@@ -102,14 +102,13 @@ export default async function ProjectPage({
           </DeleteButton>
         ) : (
           <p className="danger-zone muted">
-            Tiene datos (recetas, hipótesis, conclusiones…), por eso no se puede
-            borrar. Para dejar de usarlo, abre «Editar proyecto» y cambia el
-            estado a «Archivado».
+            Tiene datos ({contents[project.module] ?? "hipótesis, hallazgos"}…),
+            por eso no se puede borrar. Para dejar de usarlo, abre «Editar
+            proyecto» y cambia el estado a «Archivado».
           </p>
         )}
       </details>
-      <EvidenceSection supabase={supabase} projectId={project.id} />
-      {/* Each research type shows its own sections here: knowledge (questions), tools (evaluations, inventory) or food (recipes, experiments). */}
+      {/* Each research type shows its own sections first, the work of the project: knowledge (questions), tools (evaluations, inventory) or food (recipes, experiments). */}
       {project.module === "knowledge" ? (
         <QuestionsSection
           supabase={supabase}
@@ -127,6 +126,18 @@ export default async function ProjectPage({
           <ExperimentsSection supabase={supabase} projectId={project.id} />
         </>
       )}
+      <EvidenceSection
+        supabase={supabase}
+        projectId={project.id}
+        module={project.module}
+      />
     </>
   );
 }
+
+// What keeps a project from being deleted, in the words of its research type.
+const contents: Record<string, string> = {
+  food: "recetas, hipótesis, conclusiones",
+  tools: "evaluaciones, hipótesis, hallazgos",
+  knowledge: "preguntas, hipótesis, hallazgos",
+};

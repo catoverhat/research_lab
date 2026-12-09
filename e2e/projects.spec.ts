@@ -461,7 +461,8 @@ test("hypotheses: create, edit, delete; one tested by a performed experiment is 
     await phone(page, () => shot(page, "hypotheses-movil"));
     await dark(page, () => shot(page, "hypotheses-dark"));
 
-    // Without experiments it is deleted.
+    // Without experiments it is deleted, from inside «Editar».
+    await item(secondHypothesis).getByText("Editar").click();
     await confirmDelete(
       page,
       item(secondHypothesis).getByRole("button", { name: /^Borrar/ }),
@@ -543,11 +544,19 @@ test("hypotheses: create, edit, delete; one tested by a performed experiment is 
     if (projectUrl) {
       await step(async () => {
         await go(page, projectUrl);
-        const remove = section.getByRole("button", { name: /^Borrar/ });
-        while (await remove.count()) {
-          const left = await remove.count();
-          await confirmDelete(page, remove.first(), /^¿Borrar la hipótesis/);
-          await expect(remove).toHaveCount(left - 1);
+        // With the experiment gone, every hypothesis can be deleted, each from inside its «Editar».
+        const items = section.locator("li", {
+          has: page.locator("summary", { hasText: "Editar" }),
+        });
+        while (await items.count()) {
+          const left = await items.count();
+          await items.first().getByText("Editar").click();
+          await confirmDelete(
+            page,
+            items.first().getByRole("button", { name: /^Borrar/ }),
+            /^¿Borrar la hipótesis/,
+          );
+          await expect(items).toHaveCount(left - 1);
         }
       });
       await step(async () => {

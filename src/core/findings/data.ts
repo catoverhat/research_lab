@@ -12,7 +12,7 @@ export async function loadEvidence(supabase: Client, projectId: string) {
     supabase
       .from("findings")
       .select(
-        "id, statement, evidence_level, experiment_id, tool_evaluation_id, tool_evaluations(tools(name)), hypotheses(statement), experiments(formulations(code, version))",
+        "id, statement, evidence_level, experiment_id, tool_evaluation_id, tool_evaluations(revision, evaluated_on, tools(name)), hypotheses(statement), experiments(formulations(code, version))",
       )
       .eq("project_id", projectId)
       .order("created_at")

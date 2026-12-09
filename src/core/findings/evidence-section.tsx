@@ -1,6 +1,6 @@
 import { Link } from "@/shared/ui/link";
 import { Badge } from "@/shared/ui/badge";
-import { label } from "@/shared/format";
+import { date, label, shortRevision } from "@/shared/format";
 import type { Client } from "@/shared/supabase/server";
 import {
   ActionForm,
@@ -48,14 +48,46 @@ function HypothesisFields({
   );
 }
 
+// Glossary: a finding from an experiment is a «Conclusión» (food); elsewhere it is a «Hallazgo».
+// Each heading is written out, so the adjective agrees with its noun.
+const nouns = {
+  food: {
+    plural: "conclusiones",
+    byLevel: {
+      confirmed: "Conclusiones confirmadas",
+      preliminary: "Conclusiones preliminares",
+      anecdotal: "Conclusiones anecdóticas",
+    } as Record<string, string>,
+    whereFrom: "Las conclusiones se añaden desde el informe de un experimento.",
+    citing: "Las conclusiones que la citan",
+  },
+  other: {
+    plural: "hallazgos",
+    byLevel: {
+      confirmed: "Hallazgos confirmados",
+      preliminary: "Hallazgos preliminares",
+      anecdotal: "Hallazgos anecdóticos",
+    } as Record<string, string>,
+    whereFrom: "",
+    citing: "Los hallazgos que la citan",
+  },
+};
+
 /** The project's state of knowledge: each hypothesis with its verdict, the conclusions by strength of evidence. */
 export async function EvidenceSection({
   supabase,
   projectId,
+  module,
 }: {
   supabase: Client;
   projectId: string;
+  module: string;
 }) {
+  const noun = module === "food" ? nouns.food : nouns.other;
+  const whereFrom =
+    module === "tools"
+      ? "Los hallazgos se registran con su evaluación."
+      : noun.whereFrom;
   const { hypotheses: hs, findings: fs } = await loadEvidence(
     supabase,
     projectId,
@@ -76,14 +108,13 @@ export async function EvidenceSection({
       className="card scroll-mt-4"
       aria-labelledby="evidence"
     >
-      <h2 id="evidence">Hipótesis y conclusiones</h2>
+      <h2 id="evidence">Hipótesis y {noun.plural}</h2>
       {hs.length === 0 && (
         <p className="muted">
-          {fs.length === 0 && "Aún no hay hipótesis ni conclusiones. "}
+          {fs.length === 0 && `Aún no hay hipótesis ni ${noun.plural}. `}
           Una hipótesis es lo que esperas que pase y quieres poner a prueba;
           escríbela antes del resultado.
-          {fs.length === 0 &&
-            " Las conclusiones se añaden desde el informe de un experimento."}
+          {fs.length === 0 && whereFrom && ` ${whereFrom}`}
         </p>
       )}
       {hs.length > 0 && (
@@ -124,39 +155,39 @@ export async function EvidenceSection({
                     </p>
                   )
                 )}
-                <div className="flex flex-wrap items-start gap-3">
-                  {!h.frozen && (
-                    <details className="min-w-0 flex-1 basis-40 open:basis-full">
-                      <summary>
-                        Editar
-                        <span className="sr-only">
-                          {" "}
-                          la hipótesis «{h.statement.slice(0, 60)}»
-                        </span>
-                      </summary>
-                      <ActionForm
-                        action={updateHypothesis.bind(null, h.id)}
-                        warnUnsaved
-                        className="form-grid pt-3"
-                      >
-                        <HypothesisFields hypothesis={h} />
-                        <div>
-                          <SubmitButton>Guardar</SubmitButton>
-                        </div>
-                      </ActionForm>
-                    </details>
-                  )}
-                  {!h.hasExperiments && (
-                    <DeleteButton
-                      action={deleteHypothesis.bind(null, h.id)}
-                      confirm={`¿Borrar la hipótesis «${h.statement}»?`}
-                      consequence="Las conclusiones que la citan se quedan sin hipótesis."
-                      target={`la hipótesis ${h.statement}`}
+                {/* Deleting sits inside «Editar»: a frozen hypothesis has an experiment, so it is never deleted. */}
+                {!h.frozen && (
+                  <details>
+                    <summary>
+                      Editar
+                      <span className="sr-only">
+                        {" "}
+                        la hipótesis «{h.statement.slice(0, 60)}»
+                      </span>
+                    </summary>
+                    <ActionForm
+                      action={updateHypothesis.bind(null, h.id)}
+                      warnUnsaved
+                      className="form-grid pt-3"
                     >
-                      Borrar
-                    </DeleteButton>
-                  )}
-                </div>
+                      <HypothesisFields hypothesis={h} />
+                      <div>
+                        <SubmitButton>Guardar</SubmitButton>
+                      </div>
+                    </ActionForm>
+                    {!h.hasExperiments && (
+                      <DeleteButton
+                        action={deleteHypothesis.bind(null, h.id)}
+                        confirm={`¿Borrar la hipótesis «${h.statement}»?`}
+                        consequence={`${noun.citing} se quedan sin hipótesis.`}
+                        target={`la hipótesis ${h.statement}`}
+                        className="mt-4"
+                      >
+                        Borrar hipótesis
+                      </DeleteButton>
+                    )}
+                  </details>
+                )}
               </li>
             ))}
           </ul>
@@ -179,12 +210,13 @@ export async function EvidenceSection({
       {byLevel.map(([level, list]) => (
         <div key={level} className="space-y-2">
           <h3>
-            Conclusiones: {label(evidenceLevel, level).toLowerCase()}{" "}
+            {noun.byLevel[level]}{" "}
             <span className="text-sm font-normal text-on-surface-variant">
               ({list.length})
             </span>
           </h3>
-          <ul className="max-w-measure space-y-2 text-sm">
+          {/* wrap-anywhere: a revision can be a long hash with nowhere to break. */}
+          <ul className="max-w-measure space-y-2 text-sm wrap-anywhere">
             {list.map((f) => {
               const run = f.experiments?.formulations;
               return (
@@ -206,9 +238,17 @@ export async function EvidenceSection({
                       <Link
                         href={`/projects/${projectId}/evaluations/${f.tool_evaluation_id}`}
                       >
+                        {/* A tool can have several evaluations: name which one. */}
                         (ver evaluación
-                        {f.tool_evaluations?.tools &&
-                          ` de ${f.tool_evaluations.tools.name}`}
+                        {f.tool_evaluations &&
+                          ` de ${[
+                            f.tool_evaluations.tools?.name,
+                            shortRevision(f.tool_evaluations.revision),
+                            f.tool_evaluations.evaluated_on &&
+                              date(f.tool_evaluations.evaluated_on),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}`}
                         )
                       </Link>
                     </>
