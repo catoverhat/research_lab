@@ -121,6 +121,7 @@ Versiones: usa siempre la última versión estable de cada herramienta y depende
   - Mientras se itera: `pnpm test` y solo el archivo de la e2e afectado (`pnpm test:e2e products`).
   - Una vez, antes de entregar: la e2e completa (`pnpm test:e2e`) y después los revisores. Los revisores van una vez por entrega, no por iteración.
   - Si falla, lee primero el error y su `error-context.md` en `test-results/` (texto con lo que había en la página). Abre una captura solo si el texto no basta.
+  - La e2e sirve para comprobar que todo funciona como se espera, no para sacar imágenes. Para la captura de una pantalla que no cambió (para un revisor o para Stitch), no se ejecuta: se captura con `playwright-cli` contra `pnpm dev`, sin compilar (decidido por el usuario el 2026-12-08).
 - Para mirar o manejar la app mientras se trabaja (una comprobación que no se repite), usa la skill `playwright-cli` (`npx playwright cli`, la que trae la versión fija de Playwright del proyecto), no un script suelto. Lee la instantánea, que es texto, y busca en ella con `find`; una captura solo para ver el aspecto. Está en prueba desde el 2026-12-05 (decidido por el usuario), con estas condiciones:
   - el perfil va en memoria y con Edge (`.playwright/cli.config.json`): nada de `--persistent`;
   - nunca contra producción ni con cuentas reales;
