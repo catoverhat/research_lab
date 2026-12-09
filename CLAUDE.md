@@ -14,6 +14,7 @@ Lee antes de trabajar:
 - [docs/scales.md](docs/scales.md): qué escala responde cada pregunta (agrado, ajuste, decisión). Léelo antes de tocar la evaluación sensorial.
 - [docs/examples.md](docs/examples.md): un ejercicio completo por tipo de investigación (inventado, no son datos).
 - [docs/nomenclature.md](docs/nomenclature.md): claves de proyecto y áreas, y por qué se eligieron. Léelo antes de crear un área o un tipo de proyecto.
+- [docs/design/stitch.md](docs/design/stitch.md): cómo sacar de Stitch (por MCP) el mejor resultado con el menor gasto de tokens. Léelo antes de cualquier ronda con Stitch y, al terminarla, añade lo aprendido, diciendo si se comprobó (decidido por el usuario el 2026-12-08).
 
 ## Forma de trabajar
 

@@ -237,7 +237,7 @@ Clases en `src/app/globals.css`:
 - **Botones:** `Button` (`src/shared/ui/button.tsx`) con la variante `primary` (relleno `primary`), `secondary` (borde `outline`, fondo de tarjeta) o `danger` (borde y texto `error`); un enlace con aspecto de botón usa `buttonVariants`. Altura mínima de `44px`.
 - **Campos:** etiqueta siempre visible encima, ayuda debajo en `on-surface-variant`, error debajo en `error` con borde `error`. Altura mínima de `44px`; foco con anillo `primary`.
 - **Validación:** propia, no la burbuja del navegador (está en su idioma y estilo, no crece con el zoom y muestra solo el primer error). Se comprueba al enviar, no al salir de cada campo; el foco va al primer campo con error y cada error sale debajo de su campo, en el idioma de la app, diciendo qué hacer («Escribe un número.», no «Obligatorio» ni «inválido»). Los errores del servidor salen en el mismo sitio y con las mismas palabras: imperativo, «tú», con punto final (`texts`, en `src/shared/ui/field-messages.ts`, que usan el navegador y Zod).
-- **Tarjeta:** `card` (borde `outline-variant`, fondo `surface-container-lowest`, relleno `24px`).
+- **Tarjeta:** `card` (borde `outline-variant`, fondo `surface-container-lowest`, relleno `16px` en el móvil y `24px` desde `640px`).
 - **Tabla:** marco con borde, cabecera `surface-container-low` en `label-md`, filas separadas por `outline-variant`. El marco se queda también dentro de una tarjeta, porque marca el área que se desplaza en horizontal: sin él, una columna cortada parece un error. Un aviso, en cambio, dentro de una tarjeta conserva su tono sin borde: la tarjeta ya enmarca.
 - **Insignia:** `Badge` (`src/shared/ui/badge.tsx`), neutra, con los tonos `success`, `warning` y `error`; el tono sale del estado y el texto siempre lo nombra.
 - **Panel plegable:** `details` con `summary` de `44px`.
@@ -260,6 +260,8 @@ Clases en `src/app/globals.css`:
 Objetivo: **WCAG 2.2, nivel AA** (Recomendación del W3C, versión del 12/12/2024). Lo que cumple la 2.2 cumple también la 2.1 y la 2.0: los criterios nuevos se añaden al final de su pauta y los demás conservan su número. La única excepción es el 4.1.1 (*Parsing*), que la 2.2 retiró. Por eso un criterio se cita por número y nombre, en inglés como en la norma: SC 2.5.3 *Label in Name*.
 
 Donde este documento pide más que el mínimo AA, manda este documento: los objetivos táctiles de `44px` en el móvil son el nivel AAA (SC 2.5.5 *Target Size (Enhanced)*); el mínimo AA es de 24 px (SC 2.5.8 *Target Size (Minimum)*).
+
+Cada página empieza con el enlace «Saltar al contenido», y el foco siempre se ve.
 
 La e2e lo comprueba con axe-core en cada pantalla que captura, en claro, oscuro y móvil. Lo que axe no puede ver (el orden del foco, cómo suena en un lector de pantalla, Voice Control) lo revisa `ui-ux-reviewer`.
 
