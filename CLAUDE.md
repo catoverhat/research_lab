@@ -75,7 +75,7 @@ Co-Authored-By: … (solo si lo escribió un agente)
 
 ## Alcance actual
 
-Fases 3 (frontend: auth y CRUD) y 4 (experimentación y análisis: informe de experimento, comparador y gráficas) publicadas en Vercel. El rediseño visual con Stitch (4b) está publicado: el kit y su estado, en [docs/design/stitch-kit.md](docs/design/stitch-kit.md); el sistema visual, en [docs/design/DESIGN.md](docs/design/DESIGN.md); las pantallas de referencia, en `docs/design/stitch/` (no se copian a la app). **No** construyas integración con IA (fase 5) hasta que el plan lo indique. No añadas dependencias que la fase actual no necesite. Las gráficas siguen la skill de visualización de datos (`dataviz`): cárgala antes de tocar `src/shared/charts/`.
+Fases 3 (frontend: auth y CRUD) y 4 (experimentación y análisis: informe de experimento, comparador y gráficas) publicadas en Vercel. El rediseño visual con Stitch (4b) está publicado: el sistema visual, en [docs/design/DESIGN.md](docs/design/DESIGN.md); las pantallas de referencia, en `docs/design/stitch/` (no se copian a la app). **No** construyas integración con IA (fase 5) hasta que el plan lo indique. No añadas dependencias que la fase actual no necesite. Las gráficas siguen la skill de visualización de datos (`dataviz`): cárgala antes de tocar `src/shared/charts/`.
 
 Versiones: usa siempre la última versión estable de cada herramienta y dependencia (Next.js, Supabase CLI, TypeScript, pnpm…). Antes de subir una versión mayor, lee su guía oficial de migración. Dependabot (`.github/dependabot.yml`) abre cada semana un PR con las menores y los parches, y uno aparte por cada mayor; la CI los valida.
 

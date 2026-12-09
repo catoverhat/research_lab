@@ -209,7 +209,7 @@ Fuentes: [caniuse: WebP en `toDataURL`](https://caniuse.com/mdn-api_htmlcanvasel
 - El subtítulo es distinto en escritorio y en móvil.
 - Faltan los estados: con fotos, preparando, guardando, error y guardada. También faltan el aviso en Productos y la pantalla Capturas.
 
-Este prompt lo corrige. **Borrador 2 recibido** (06/12/2026): ronda 6 de [stitch-kit.md](design/stitch-kit.md), con las 11 pantallas en `design/stitch/` y lo que la app hará distinto.
+Este prompt lo corrige. **Borrador 2 recibido** (06/12/2026), con las 11 pantallas en `design/stitch/`.
 
 ```text
 Ajusta la pantalla «Capturar producto» (escritorio y móvil, 390 px) y añade el aviso y la lista de capturas. Mantén el sistema visual, las migas de pan, los tres campos opcionales y el botón desactivado con su ayuda al lado. Los productos no son solo comida: también limpieza, herramientas o aparatos.

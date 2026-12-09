@@ -198,7 +198,7 @@ spacing:
 
 # Research Lab — Cuaderno de Laboratorio
 
-Generado con Google Stitch (rondas 1 y 2, 01/12/2026; ver [stitch-kit.md](stitch-kit.md)) y normalizado al formato `DESIGN.md`: tokens en el encabezado, colores en un mapa plano. La app lo aplica en `src/app/globals.css`, la única fuente de los estilos.
+Generado con Google Stitch (01/12/2026) y normalizado al formato `DESIGN.md`: tokens en el encabezado, colores en un mapa plano. La app lo aplica en `src/app/globals.css`, la única fuente de los estilos.
 
 ## Overview
 
