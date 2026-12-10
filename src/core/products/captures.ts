@@ -71,7 +71,10 @@ export function listCaptures<T extends CaptureRow>(
   };
 }
 
-/** «3 capturas pendientes · 1 incompleta · 1 por revisar», or null when nothing waits. */
+/**
+ * The parts of «3 pendientes · 1 incompleta · 1 por revisar», or null when nothing waits. `warning`
+ * marks an incomplete upload: it needs the person, so it stands out.
+ */
 export function captureNotice(rows: CaptureRow[], now: number) {
   const states = rows.map((row) => stateOf(row, now));
   const count = (state: CaptureState) =>
@@ -80,12 +83,16 @@ export function captureNotice(rows: CaptureRow[], now: number) {
   const incomplete = count("incomplete");
   const review = count("needs_review");
   const parts = [
-    pending > 0 &&
-      `${pending} ${pending === 1 ? "captura pendiente" : "capturas pendientes"}`,
-    incomplete > 0 &&
-      `${incomplete} ${incomplete === 1 ? "incompleta" : "incompletas"}`,
+    pending > 0 && {
+      text: `${pending} ${pending === 1 ? "pendiente" : "pendientes"}`,
+      warning: false,
+    },
+    incomplete > 0 && {
+      text: `${incomplete} ${incomplete === 1 ? "incompleta" : "incompletas"}`,
+      warning: true,
+    },
     // These wait for the person, not the agent.
-    review > 0 && `${review} por revisar`,
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(" · ") : null;
+    review > 0 && { text: `${review} por revisar`, warning: false },
+  ].filter((p) => p !== false);
+  return parts.length > 0 ? parts : null;
 }

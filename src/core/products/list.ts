@@ -18,8 +18,6 @@ export const priceFilter = {
   "mas-90-dias": "Más de 90 días",
 };
 type PriceFilter = keyof typeof priceFilter;
-/** The filters in their display order. */
-export const priceFilters = Object.keys(priceFilter) as PriceFilter[];
 
 /** The list options in the URL. An unknown value is ignored, as if there were none. */
 export const productFilters = z.object({

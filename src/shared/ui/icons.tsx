@@ -24,6 +24,10 @@ import {
   Trash2,
   User,
   X,
+  Plus,
+  ScanLine,
+  ChevronRight,
+  ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
 
@@ -68,3 +72,11 @@ export const GalleryIcon = icon(Images);
 export const VoidIcon = icon(Ban);
 /** Merges a supplier into the right one: its prices move and it disappears. */
 export const MergeIcon = icon(Merge);
+/** Creates or adds something: a product, a price. */
+export const AddIcon = icon(Plus);
+/** Captures with photos that wait to be processed or reviewed. */
+export const CapturesIcon = icon(ScanLine);
+/** Opens the page the link names («Revisar»). */
+export const OpenIcon = icon(ChevronRight);
+/** A link to another section of the app (another site is ExternalLinkIcon). */
+export const OtherSectionIcon = icon(ArrowUpRight);
