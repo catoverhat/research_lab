@@ -34,6 +34,7 @@ Dos objetivos en uno:
   - 0 hipótesis.
   - 7 hallazgos: 3 enlazados a su evaluación (`findings.tool_evaluation_id`) y 4 sueltos en el proyecto.
   - 17 adopciones en uso. 6 son de herramientas sin ninguna evaluación, y hoy solo se ven en «Inventario»: vercel-labs/agent-skills, unclebob/ub-mode (en dos ámbitos), security-review, biomejs/biome y dependabot (comprobado el 10/12/2026).
+  - 13 de las 17 adopciones no tienen evaluación enlazada (`evaluation_id` vacío): 7 son de herramientas que sí tienen una, y 6 de las de arriba. Ninguna enlaza la evaluación de otra herramienta (comprobado el 10/12/2026).
 - **No hay página por herramienta.** Cada evaluación tiene la suya, y ese detalle ya muestra sus hallazgos.
 - **Se mantiene la regla de datos de CLAUDE.md:** una evaluación realizada no cambia de herramienta, revisión ni ámbito; si la herramienta cambia, se evalúa otra vez. Lo que cambia es cómo se presentan las evaluaciones, no que pueda haber varias.
 
@@ -50,24 +51,37 @@ Entran tres cambios:
    | Todas | Todas las herramientas del proyecto | — |
    | Sin decidir | La evaluación vigente está realizada y no tiene decisión | Ya existe: la insignia «Sin decidir» de la fila |
    | Planificadas | La evaluación vigente está planificada | `status = 'planned'` |
-   | Por reevaluar | Por definir (D8) | — |
-   | En uso pero rechazada | En uso, y la evaluación vigente dice «No adoptar» (D9) | `tool_adoptions` sin `removed_on` |
+   | En uso pero rechazada | En uso, y la evaluación vigente dice «No adoptar»: la decisión del usuario o, si aún no decidió, la recomendación del agente (D9) | `tool_adoptions` sin `removed_on` |
    | En uso | Con una adopción vigente | El inventario (punto 3) |
+
+   No hay chip «Por reevaluar» (D8). En su lugar, la fila lleva una insignia cuando hay una versión más nueva que la evaluada (punto 2).
 
 2. **Una fila por herramienta, con búsqueda y orden.** La fila por herramienta ya existe (`90760b1`). Falta lo de Productos:
    - la búsqueda por nombre (`SearchField`);
    - los chips del punto 1;
-   - «Ordenar» (`FilterSelect`), en un `FilterForm` con `PendingScope`;
+   - «Ordenar» (`FilterSelect`), en un `FilterForm` con `PendingScope`. Por defecto, por el número de comprobaciones a favor de la evaluación vigente, de más a menos (D5);
    - los filtros en la URL (`?q=`, `?filtro=`, `?orden=`), para compartirlos y volver atrás.
+
+   La fila lleva la insignia «Nueva versión» cuando existe una versión más nueva que la evaluada: es el aviso de que toca reevaluarla. Al reevaluar con esa versión, la insignia desaparece. La versión nueva sale de la última versión conocida de cada herramienta, que rellena un script (D8, opción A).
 
    Mientras no haya página de herramienta, la fila enlaza a su evaluación vigente, cuyo detalle ya compara con la anterior.
 
 3. **El inventario pasa a la fila.** Se quita la sección «Inventario».
    - Bajo el nombre, como hoy la revisión y la fecha, cada fila dice dónde se usa la herramienta: «En uso: research_lab 4.13.3 · Global».
    - En la lista queda el chip «En uso».
-   - Cada adopción sale en la fila de su herramienta (por `tool_id`) en cada proyecto donde se evaluó. Las de herramientas sin ninguna evaluación no tendrían fila: ver D10, que va antes de quitar la sección.
+   - Cada adopción sale en la fila de su herramienta (por `tool_id`) en cada proyecto donde se evaluó.
+   - Toda adopción tiene su evaluación (D10): las herramientas en uso sin ninguna reciben una evaluación planificada en HER-1, y la base lo exige desde entonces.
 
-Además, en un proyecto de Herramientas no se muestra «Hipótesis y hallazgos» (P2). Los hallazgos siguen en el detalle de su evaluación. Antes de quitarla hay que resolver D2: si no, los hallazgos sueltos de HER-1 dejan de verse.
+Además, en un proyecto de Herramientas no se muestra «Hipótesis y hallazgos» (P2). Los hallazgos siguen en el detalle de su evaluación: cada hallazgo de un proyecto de Herramientas se enlaza a su evaluación, y la base lo exige (D2).
+
+**Las reglas de la base** (D2 y D10), cada una con su test pgTAP escrito antes y visto fallar:
+- Una adopción tiene evaluación: `tool_adoptions.evaluation_id` pasa a `not null`.
+- La evaluación de una adopción es de la misma herramienta (trigger, D10).
+- La herramienta guarda su última versión conocida y la fecha en que se consultó (dos columnas nuevas en `tools`, D8).
+- Un proyecto de Herramientas no tiene hipótesis (trigger, D11).
+- En un proyecto de Herramientas, un hallazgo tiene su evaluación: `findings.tool_evaluation_id` obligatorio cuando el proyecto es de tipo `tools` (trigger, porque depende de otra tabla).
+
+Las migraciones van después de corregir los datos, en local y en el proyecto alojado (con la aprobación del usuario): si no, fallan al aplicarse. También hay que adaptar la carga de prueba (`research/mock/load.mjs`): su HER-1 tiene 3 hallazgos sueltos y 2 hipótesis.
 
 **Quedan para después**, cuando se haya usado el catálogo un tiempo:
 - La página de cada herramienta (la segunda parte de P3, con la ruta de D3).
@@ -83,10 +97,10 @@ Además, en un proyecto de Herramientas no se muestra «Hipótesis y hallazgos»
 
 Estado tras el 10/12/2026:
 - P1: decidido, el catálogo.
-- P2: decidido; pendiente de D2.
+- P2: decidido, con la regla en la base (D2).
 - P3: la lista está hecha (`90760b1`); la página de la herramienta, aplazada.
 - P4: decidido (D4).
-- P5: en parte (D5).
+- P5: decidido (D5).
 
 ### P1. La página se organiza por lo que muestra y por cómo se llega a cada dato
 
@@ -174,27 +188,33 @@ Decide el usuario (D5): qué filtros y qué orden por defecto.
 
 1. ✅ La prueba de plataformas (09/12/2026, [tools-ux-test-results.md](tools-ux-test-results.md)), con su evaluación en HER-1.
 2. ✅ El rumbo (10/12/2026): el catálogo, con los cambios 1 a 3.
-3. Decidir D2, D5, D8, D9 y D10.
-4. Primero los datos, con su script de correcciones y, si se decide, la regla de la base con su test pgTAP:
-   - los hallazgos sueltos (D2);
-   - las herramientas en uso sin evaluación (D10).
-5. Después las pantallas:
-   - los chips, la búsqueda y el orden;
-   - la línea «En uso» en la fila;
-   - quitar «Inventario» e «Hipótesis y hallazgos» en los proyectos de Herramientas.
-6. Capturas después de los cambios, y revisión del usuario en `pnpm dev`. Después, la e2e y los revisores.
+3. ✅ D2, D5, D8, D9, D10 y D11 (10/12/2026). No queda nada abierto para construir.
+4. Primero los datos, con un script de correcciones en `research/tools/`, en local y, con la aprobación del usuario, en el proyecto alojado:
+   - una evaluación planificada en HER-1 por cada herramienta en uso sin ninguna, y en ub-mode una por ámbito (D10), más una de Next.js (D2);
+   - comprobar que ningún proyecto de Herramientas tiene hipótesis, también en el alojado (D11);
+   - cada adopción enlazada a su evaluación (D10);
+   - cada hallazgo suelto enlazado a su evaluación, salvo el del SC 2.5.3, que pasa a enunciado de la pregunta 12 de CON-1 (D2);
+   - la carga de prueba (`research/mock/load.mjs`) adaptada a las reglas.
+5. Las reglas de la base: tests pgTAP primero, luego la migración (ver «Las reglas de la base»).
+6. Después las pantallas:
+   - los chips, la búsqueda y el orden por comprobaciones a favor;
+   - la línea «En uso» y la insignia «Nueva versión» en la fila;
+   - el script que consulta la última versión de cada herramienta en npm o GitHub (`research/tools/`), que se ejecuta cuando el usuario lo pide (D8);
+   - quitar «Inventario» e «Hipótesis y hallazgos» en los proyectos de Herramientas, y dejar de nombrar las hipótesis en el aviso de que el proyecto tiene datos.
+7. Capturas después de los cambios, y revisión del usuario en `pnpm dev`. Después, la e2e y los revisores.
 
-## Decisiones abiertas
+## Decisiones
 
 | | Decisión |
 |---|---|
 | D1 | Resuelto (09/12/2026): el proyecto de producción `5651a82d-…` es HER-1, de tipo Herramientas (comprobado en la base alojada). |
-| D2 | Los 4 hallazgos sueltos (en local): ¿se enlazan a su evaluación o se quitan? ¿Regla en la base? Va antes de quitar «Hipótesis y hallazgos». |
+| D2 | Decidido (10/12/2026): los hallazgos sueltos se enlazan a su evaluación, y la base exige la evaluación en los proyectos de Herramientas. Por hallazgo, también decidido el 10/12/2026 (en HER-1 no había evaluación de esas herramientas, comprobado en local):<br>• Dependabot y pnpm 12: a la evaluación planificada de Dependabot (D10).<br>• ESLint no analiza TypeScript 7: a la evaluación planificada de Biome (D10), que lo sustituyó.<br>• create-next-app 16.5.0 y `cacheComponents`: a una evaluación nueva de Next.js en HER-1, planificada porque aún no tiene comprobaciones.<br>• No hay una skill dedicada al SC 2.5.3 (Label in Name): pasa a Conocimiento, como enunciado de la pregunta 12 de CON-1 «UX de apps web» («¿Contra qué estándares se revisa la UX de la app, y con qué agentes?»), y sale de HER-1. |
 | D3 | Qué evaluación es la vigente: resuelto en `90760b1` (ver «Estado actual»). La ruta de la página de una herramienta (dentro del proyecto o global): aplazada con esa página. |
 | D4 | Decidido (10/12/2026): el dato del inventario pasa a la fila, con la línea «En uso», y al chip «En uso» (punto 3). |
-| D5 | En parte (10/12/2026): la búsqueda por nombre y los chips del punto 1. Falta: qué órdenes y cuál por defecto (hoy, las realizadas primero y la más reciente arriba), y los nombres finales de los chips. |
-| D8 | «Por reevaluar»: ¿cuándo cuenta una herramienta? Por la antigüedad de su evaluación vigente (¿cuántos meses?), porque la versión en uso no es la evaluada (`tool_adoptions.version` frente a `revision`, que no siempre tienen el mismo formato), o las dos. Sin decidirlo, el chip no se construye. |
-| D9 | «En uso pero rechazada»: ¿cuenta solo la decisión del usuario, o también la recomendación cuando aún no hay decisión? |
-| D10 | Las herramientas en uso sin ninguna evaluación (6 en local) no tendrían fila al quitar «Inventario». ¿Se les crea una evaluación planificada en HER-1 para que entren en el catálogo, o se aceptan fuera? ¿La base debe exigir la evaluación (`tool_adoptions.evaluation_id` hoy admite null)? Va antes de quitar la sección. |
+| D5 | Decidido (10/12/2026): la búsqueda por nombre, los chips del punto 1 y, por defecto, el orden por el número de comprobaciones a favor de la evaluación vigente, de más a menos. Las planificadas, sin comprobaciones, quedan al final. |
+| D8 | Decidido (10/12/2026): no hay chip «Por reevaluar». La fila lleva una insignia cuando existe una versión más nueva que la evaluada, el caso en que toca reevaluar. De dónde sale, decidido (10/12/2026), opción A: la herramienta guarda su última versión conocida y la fecha de la consulta, que rellena un script que consulta npm o GitHub cuando el usuario lo pide. Vale para todas, estén en uso o no. Para poder compararlas, el script guarda la misma clase de referencia que usan las evaluaciones de esa herramienta: la versión de un paquete, o el commit de un repositorio sin versiones. Se descartó la opción B (comparar con la versión en uso de `tool_adoptions`): dependía de actualizar las adopciones a mano y solo valía para las que están en uso. |
+| D9 | Decidido (10/12/2026): cuenta la decisión del usuario y, si aún no decidió, la recomendación del agente. |
+| D10 | Decidido (10/12/2026): cada herramienta en uso sin ninguna evaluación (6 en local) recibe una evaluación planificada en HER-1, y la base exige que toda adopción tenga su evaluación, de la misma herramienta. unclebob/ub-mode, en uso en dos ámbitos, recibe una evaluación planificada por ámbito. |
+| D11 | Decidido (10/12/2026): un proyecto de Herramientas no tiene hipótesis, y la base lo impide. Hoy hay 0 en el HER-1 real (en local) y 2 en el de prueba. |
 | D6 | Decidido (09/12/2026): las de prioridad alta y las de media, en dos pasadas aparte; `onboard` queda fuera. |
 | D7 | Decidido (09/12/2026): Stitch no entra en esta prueba; se usa al elegir el rediseño (P1 a P5). |
