@@ -42,8 +42,9 @@ export function FilterChips({
       }}
       // One row that scrolls sideways on a phone (the first chips in view); it wraps on a wider screen.
       // min-w-0: a fieldset is as wide as its content by default, so it would widen the page instead.
-      // The padding keeps the focus ring inside the scrolling box.
-      className="-mx-1 flex min-w-0 gap-2 overflow-x-auto p-1 sm:flex-wrap"
+      // The padding keeps the focus ring inside the scrolling box; -ml-1 lines the first chip up with
+      // the search. Left only: a right overhang would stick out of the form on a phone.
+      className="-ml-1 flex min-w-0 gap-2 overflow-x-auto p-1 sm:flex-wrap"
     >
       <legend className="sr-only">{legend}</legend>
       {options.map((o) => (

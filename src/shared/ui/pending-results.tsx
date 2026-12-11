@@ -68,7 +68,8 @@ export function PendingList({ className, ...props }: ComponentProps<"div">) {
       aria-busy={pending || undefined}
       className={cn(
         "motion-safe:transition-opacity motion-safe:duration-200",
-        pending && "opacity-80",
+        // 90, not less: text-warning («Sin precio») keeps 4.5:1 on the page (at 80 it dropped to 4.1:1).
+        pending && "opacity-90",
         className,
       )}
       {...props}
