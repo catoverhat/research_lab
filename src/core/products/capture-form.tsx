@@ -18,7 +18,13 @@ import { fileSize } from "@/shared/format";
 import { createClient } from "@/shared/supabase/browser";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { ActionForm, Field, Input, SubmitButton } from "@/shared/ui/form";
-import { CameraIcon, DeleteIcon, GalleryIcon } from "@/shared/ui/icons";
+import {
+  CameraIcon,
+  DeleteIcon,
+  GalleryIcon,
+  LoadingIcon,
+  SavedIcon,
+} from "@/shared/ui/icons";
 import { useUnsavedChanges } from "@/shared/ui/unsaved-changes";
 
 type Slot =
@@ -179,16 +185,19 @@ export function CaptureForm({
 
   if (saved !== null)
     return (
-      <div className="space-y-3">
-        <p
-          ref={savedMessage}
-          tabIndex={-1}
-          className="text-lg font-semibold focus:outline-none"
-        >
-          Guardado como {saved}
-        </p>
-        <p className="muted">Queda pendiente en Capturas.</p>
-        <div className="flex flex-wrap gap-3">
+      <div className="notice space-y-4 border-success bg-success-container text-on-success-container">
+        <div className="space-y-1">
+          <p
+            ref={savedMessage}
+            tabIndex={-1}
+            className="flex items-center gap-2 text-lg font-semibold focus:outline-none"
+          >
+            <SavedIcon />
+            Guardado como {saved}
+          </p>
+          <p className="text-sm">Queda pendiente en Capturas.</p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
           <Button type="button" onClick={captureAnother}>
             Capturar otro
           </Button>
@@ -239,30 +248,32 @@ export function CaptureForm({
         </div>
       </fieldset>
 
-      <div className="form-grid">
-        <Field
-          label="Nombre (opcional)"
-          name="name"
-          hint={`Si lo dejas vacío, se guarda como Producto ${next}.`}
-        >
-          <Input name="name" maxLength={120} autoComplete="off" />
-        </Field>
-        <Field label="Proveedor (opcional)" name="supplier">
-          <Input
-            name="supplier"
-            list="capture-suppliers"
-            maxLength={120}
-            autoComplete="off"
-          />
-        </Field>
-        <datalist id="capture-suppliers">
-          {supplierNames.map((name) => (
-            <option key={name} value={name} />
-          ))}
-        </datalist>
-        <Field label="Nota (opcional)" name="notes" wide>
-          <Input name="notes" maxLength={500} autoComplete="off" />
-        </Field>
+      <div className="card">
+        <div className="form-grid">
+          <Field
+            label="Nombre (opcional)"
+            name="name"
+            hint={`Si lo dejas vacío, se guarda como Producto ${next}.`}
+          >
+            <Input name="name" maxLength={120} autoComplete="off" />
+          </Field>
+          <Field label="Proveedor (opcional)" name="supplier">
+            <Input
+              name="supplier"
+              list="capture-suppliers"
+              maxLength={120}
+              autoComplete="off"
+            />
+          </Field>
+          <datalist id="capture-suppliers">
+            {supplierNames.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+          <Field label="Nota (opcional)" name="notes" wide>
+            <Input name="notes" maxLength={500} autoComplete="off" />
+          </Field>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -357,7 +368,8 @@ function PhotoSlot({
           </div>
         )}
         {slot.state === "preparing" && (
-          <p className="flex size-full items-center justify-center rounded-md border border-dashed border-outline bg-surface-container-low text-sm text-on-surface-variant">
+          <p className="flex size-full flex-col items-center justify-center gap-1 rounded-md border border-dashed border-outline bg-surface-container-low text-sm text-on-surface-variant">
+            <LoadingIcon className="motion-safe:animate-spin" />
             Preparando…
           </p>
         )}
@@ -365,7 +377,7 @@ function PhotoSlot({
           <>
             <PhotoPicker
               label={`Cambiar ${name}`}
-              className="relative flex size-full cursor-pointer overflow-hidden rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+              className="relative flex size-full cursor-pointer overflow-hidden rounded-md border border-outline-variant has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
               onChoose={onChoose}
             >
               <Image

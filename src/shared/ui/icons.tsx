@@ -6,6 +6,7 @@ import {
   ArrowRightLeft,
   Ban,
   Camera,
+  CircleCheck,
   Contrast,
   CopyPlus,
   ExternalLink,
@@ -55,6 +56,8 @@ export const PrintIcon = icon(Printer);
 /** A frozen recipe: its composition no longer changes. */
 export const LockIcon = icon(Lock);
 export const SaveIcon = icon(Save);
+/** Something was saved: the message next to it says what. */
+export const SavedIcon = icon(CircleCheck);
 export const DeleteIcon = icon(Trash2);
 export const NewVersionIcon = icon(CopyPlus);
 /** A link that opens in another tab. */
