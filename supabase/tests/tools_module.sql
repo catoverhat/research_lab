@@ -2,7 +2,7 @@
 -- Completed evaluations are history, the rules live in checks/triggers, owners only see their rows.
 begin;
 
-select plan(38);
+select plan(51);
 
 insert into auth.users (id, raw_app_meta_data, raw_user_meta_data) values
   ('10000000-0000-0000-0000-0000000000e1', '{}', '{}'),
@@ -29,13 +29,15 @@ insert into public.tool_evaluations (id, project_id, tool_id, question, status, 
   ('70000000-0000-0000-0000-0000000000e3', '20000000-0000-0000-0000-0000000000e2',
    '30000000-0000-0000-0000-0000000000e1', 'Sin comprobaciones', 'planned', null, null, null),
   ('70000000-0000-0000-0000-0000000000e4', '20000000-0000-0000-0000-0000000000e2',
-   '30000000-0000-0000-0000-0000000000e2', 'Para borrar', 'completed', 'v1', '2026-12-01', 'reject');
+   '30000000-0000-0000-0000-0000000000e2', 'Para borrar', 'completed', 'v1', '2026-12-01', 'reject'),
+  ('70000000-0000-0000-0000-0000000000e6', '20000000-0000-0000-0000-0000000000e2',
+   '30000000-0000-0000-0000-0000000000e2', 'Para adoptar', 'planned', null, null, null);
 insert into public.tool_checks (id, evaluation_id, criterion, result, statement, basis) values
   ('80000000-0000-0000-0000-0000000000e1', '70000000-0000-0000-0000-0000000000e2', 'license', 'favorable', 'MIT', 'claimed'),
   ('80000000-0000-0000-0000-0000000000e2', '70000000-0000-0000-0000-0000000000e2', 'license', 'unfavorable', 'Doble licencia', 'claimed'),
   ('80000000-0000-0000-0000-0000000000e3', '70000000-0000-0000-0000-0000000000e2', 'maintenance', null, 'Sin mirar', 'inferred');
-insert into public.tool_adoptions (id, tool_id, workspace_id) values
-  ('90000000-0000-0000-0000-0000000000e1', '30000000-0000-0000-0000-0000000000e1', null);
+insert into public.tool_adoptions (id, tool_id, workspace_id, evaluation_id) values
+  ('90000000-0000-0000-0000-0000000000e1', '30000000-0000-0000-0000-0000000000e1', null, '70000000-0000-0000-0000-0000000000e1');
 
 -- 1-2: project module
 select is((select module from public.research_projects where id = '20000000-0000-0000-0000-0000000000e1'),
@@ -181,20 +183,43 @@ select throws_ok(
 
 -- 24-26: adoptions
 select throws_ok(
-  $$ insert into public.tool_adoptions (tool_id, workspace_id) values ('30000000-0000-0000-0000-0000000000e1', null) $$,
+  $$ insert into public.tool_adoptions (tool_id, workspace_id, evaluation_id)
+     values ('30000000-0000-0000-0000-0000000000e1', null, '70000000-0000-0000-0000-0000000000e1') $$,
   '23505', null, 'a tool has one active global adoption'
 );
 select lives_ok(
   $$ update public.tool_adoptions set adopted_on = '2026-01-01', removed_on = '2026-06-01'
        where id = '90000000-0000-0000-0000-0000000000e1';
-     insert into public.tool_adoptions (tool_id, workspace_id) values ('30000000-0000-0000-0000-0000000000e1', null) $$,
+     insert into public.tool_adoptions (tool_id, workspace_id, evaluation_id)
+       values ('30000000-0000-0000-0000-0000000000e1', null, '70000000-0000-0000-0000-0000000000e1') $$,
   'once removed, the tool can be adopted again'
 );
 select lives_ok(
-  $$ insert into public.tool_adoptions (tool_id, workspace_id) values
-       ('30000000-0000-0000-0000-0000000000e2', '60000000-0000-0000-0000-0000000000e1'),
-       ('30000000-0000-0000-0000-0000000000e2', '60000000-0000-0000-0000-0000000000e2') $$,
+  $$ insert into public.tool_adoptions (tool_id, workspace_id, evaluation_id) values
+       ('30000000-0000-0000-0000-0000000000e2', '60000000-0000-0000-0000-0000000000e1', '70000000-0000-0000-0000-0000000000e6'),
+       ('30000000-0000-0000-0000-0000000000e2', '60000000-0000-0000-0000-0000000000e2', '70000000-0000-0000-0000-0000000000e6') $$,
   'a tool can be active in two repositories'
+);
+
+-- Catalog rules: an adoption comes from an evaluation of its own tool
+select throws_ok(
+  $$ insert into public.tool_adoptions (tool_id, workspace_id)
+     values ('30000000-0000-0000-0000-0000000000e3', '60000000-0000-0000-0000-0000000000e1') $$,
+  '23502', null, 'an adoption needs its evaluation'
+);
+select throws_ok(
+  $$ insert into public.tool_adoptions (tool_id, workspace_id, evaluation_id)
+     values ('30000000-0000-0000-0000-0000000000e3', '60000000-0000-0000-0000-0000000000e1', '70000000-0000-0000-0000-0000000000e1') $$,
+  '23514', null, 'an adoption cannot come from the evaluation of another tool'
+);
+select throws_ok(
+  $$ update public.tool_adoptions set evaluation_id = '70000000-0000-0000-0000-0000000000e6'
+     where id = '90000000-0000-0000-0000-0000000000e1' $$,
+  '23514', null, 'an adoption cannot move to the evaluation of another tool'
+);
+select throws_ok(
+  $$ delete from public.tool_evaluations where id = '70000000-0000-0000-0000-0000000000e1' $$,
+  '23503', null, 'an evaluation with adoptions cannot be deleted'
 );
 
 -- 27-28: history is not deleted by cascade
@@ -226,10 +251,10 @@ select is(
 select is(
   (select jsonb_array_length(context -> 'tool_evaluations') from public.v_research_context
    where project_id = '20000000-0000-0000-0000-0000000000e2'),
-  3, 'the research context carries the evaluations of a tools project'
+  4, 'the research context carries the evaluations of a tools project'
 );
 
--- findings link to an evaluation and survive its deletion
+-- findings of a tools project hang from an evaluation, which then cannot be deleted
 insert into public.tool_evaluations (id, project_id, tool_id, question)
 values ('70000000-0000-0000-0000-0000000000e5', '20000000-0000-0000-0000-0000000000e2',
         '30000000-0000-0000-0000-0000000000e3', 'Para el hallazgo');
@@ -239,11 +264,54 @@ select lives_ok(
              '70000000-0000-0000-0000-0000000000e5') $$,
   'a finding can point to a tool evaluation'
 );
-delete from public.tool_evaluations where id = '70000000-0000-0000-0000-0000000000e5';
-select is(
-  (select array[count(*), count(tool_evaluation_id)]::int[] from public.findings
-   where id = 'a0000000-0000-0000-0000-0000000000e1'),
-  array[1, 0], 'deleting the evaluation keeps the finding and clears the link'
+select throws_ok(
+  $$ insert into public.findings (project_id, statement, evidence_level)
+     values ('20000000-0000-0000-0000-0000000000e2', 'suelto', 'preliminary') $$,
+  '23514', null, 'a finding of a tools project needs its evaluation'
+);
+select throws_ok(
+  $$ update public.findings set tool_evaluation_id = null where id = 'a0000000-0000-0000-0000-0000000000e1' $$,
+  '23514', null, 'a finding of a tools project cannot lose its evaluation'
+);
+select lives_ok(
+  $$ insert into public.findings (project_id, statement, evidence_level)
+     values ('20000000-0000-0000-0000-0000000000e1', 'sin herramienta', 'preliminary') $$,
+  'a finding of a food project needs no evaluation'
+);
+select throws_ok(
+  $$ update public.findings set project_id = '20000000-0000-0000-0000-0000000000e2'
+     where statement = 'sin herramienta' $$,
+  '23514', null, 'a finding without evaluation cannot move into a tools project'
+);
+select throws_ok(
+  $$ delete from public.tool_evaluations where id = '70000000-0000-0000-0000-0000000000e5' $$,
+  '23503', null, 'an evaluation with findings cannot be deleted'
+);
+
+-- hypotheses do not exist in a tools project
+select throws_ok(
+  $$ insert into public.hypotheses (project_id, statement) values ('20000000-0000-0000-0000-0000000000e2', 'h') $$,
+  '23514', null, 'a tools project has no hypotheses'
+);
+select lives_ok(
+  $$ insert into public.hypotheses (project_id, statement) values ('20000000-0000-0000-0000-0000000000e1', 'h') $$,
+  'a food project has hypotheses'
+);
+select throws_ok(
+  $$ update public.hypotheses set project_id = '20000000-0000-0000-0000-0000000000e2'
+     where project_id = '20000000-0000-0000-0000-0000000000e1' $$,
+  '42501', null, 'a hypothesis cannot move to another project: project_id is not updatable (column grants)'
+);
+
+-- latest version and the day it was checked go together
+select throws_ok(
+  $$ update public.tools set latest_version = '2.0.0' where id = '30000000-0000-0000-0000-0000000000e1' $$,
+  '23514', null, 'the latest version needs the day it was checked'
+);
+select lives_ok(
+  $$ update public.tools set latest_version = '2.0.0', latest_checked_on = '2026-12-10'
+     where id = '30000000-0000-0000-0000-0000000000e1' $$,
+  'the latest version is saved with its check date'
 );
 
 -- 33: deleting the user deletes everything

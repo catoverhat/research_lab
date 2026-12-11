@@ -15,7 +15,7 @@ Dos objetivos en uno:
 | Detalle de una evaluación | `/projects/<id>/evaluations/<evaluationId>` | Dos casos: la última de Impeccable (compara con una anterior) y una evaluación sencilla |
 
 - **Datos de prueba**, para los casos que HER-1 no tiene: la cuenta local `mock@research-lab.test` (contraseña `local-dev-password`), con herramientas inventadas y aparte de los datos reales. Se carga, o se vuelve a cargar desde cero, con `node research/mock/load.mjs`, también tras un `db reset`. Los id cambian en cada carga: se busca el proyecto por su clave.
-  - HER-1 «Elegir dependencias (prueba)»: 33 evaluaciones de 21 herramientas. Incluye una herramienta con 5 evaluaciones en dos ámbitos, reevaluaciones con su evaluación anterior, herramientas con solo planificadas o solo canceladas, una en uso cuya última evaluación la rechaza, una adopción quitada, una evaluación sin comprobaciones, 7 hallazgos enlazados, 3 sueltos y 2 hipótesis.
+  - HER-1 «Elegir dependencias (prueba)»: 34 evaluaciones de 21 herramientas. Incluye una herramienta con 6 evaluaciones en tres ámbitos, reevaluaciones con su evaluación anterior, herramientas con solo planificadas o solo canceladas, una en uso cuya última evaluación la rechaza, una adopción quitada, una evaluación sin comprobaciones, 11 hallazgos, todos enlazados a su evaluación, y ninguna hipótesis. Las 12 adopciones salen de una evaluación de su misma herramienta.
   - HER-2 «Herramientas de diseño (prueba)»: 6 evaluaciones; 2 de sus herramientas también están en HER-1 (para D3).
   - HER-3 «Proyecto vacío (prueba)»: sin evaluaciones (para el estado vacío).
 - En escritorio (1280 px) y en móvil (390 px).

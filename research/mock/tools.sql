@@ -3,7 +3,7 @@
 -- URL is example.com: nothing here describes a real tool. Load it with `node research/mock/load.mjs`.
 -- Cases: a tool with 5 evaluations in two scopes, re-evaluations with their baseline, a tool in two
 -- projects, only planned, only cancelled, in use while its latest evaluation rejects, a removed
--- adoption, an evaluation without checks, linked and loose findings, and an empty project.
+-- adoption, an evaluation without checks, findings linked to their evaluation, and an empty project.
 declare
   area uuid;
   p_main uuid;
@@ -80,6 +80,7 @@ begin
     ('m', 'lintwise', 'tienda-web', '¿Ha mejorado en la versión 2?', 'completed', '2.0.0', '2026-08-05', 'partial', 'partial', 'Solo las reglas de formato.', null),
     ('m', 'lintwise', 'tienda-web', '¿Puede sustituir ya al linter actual?', 'completed', '3.0.0', '2026-10-12', 'adopt_with_conditions', 'adopt_with_conditions', 'Con la versión fija y sin plugins de terceros.', null),
     ('m', 'lintwise', 'tienda-web', '¿Se mantiene en la 3.1?', 'completed', '3.1.0', '2026-11-20', 'adopt', 'adopt', null, null),
+    ('m', 'lintwise', 'app-movil', '¿Sirve en la app móvil?', 'planned', null, null, null, null, null, null),
     ('m', 'lintwise', null, '¿Sirve en el resto de repos?', 'completed', '3.1.0', '2026-11-22', 'adopt_with_conditions', null, 'Solo en repos con TypeScript.', null),
     ('m', 'chartlet', 'tienda-web', '¿Cubre las gráficas de la tienda?', 'completed', '0.9.0', '2026-07-10', 'partial', 'partial', 'Solo las de barras.', null),
     ('m', 'chartlet', 'tienda-web', '¿Cubre ya las de líneas?', 'completed', '1.0.0', '2026-09-02', 'adopt', 'adopt', null, null),
@@ -118,7 +119,7 @@ begin
   ) as v(proj, tool, ws, question, status, revision, evaluated_on, rec, decision, conditions, notes)
   join public.tools t on t.name = v.tool
   left join public.workspaces w on w.name = v.ws;
-  get diagnostics n = row_count; if n <> 39 then raise exception 'evaluations: % rows', n; end if;
+  get diagnostics n = row_count; if n <> 40 then raise exception 'evaluations: % rows', n; end if;
 
   -- A long text, to see how the detail wraps it.
   update public.tool_evaluations e
@@ -180,11 +181,11 @@ begin
   where t.name = 'tablecraft' and e.revision = '5.0.0';
   get diagnostics n = row_count; if n <> 1 then raise exception 'overlap check: % rows', n; end if;
 
-  -- rev: the evaluation the adoption came from, in the same scope.
+  -- rev: the evaluation the adoption came from, of the same tool and scope (null = the planned one).
   insert into public.tool_adoptions (tool_id, workspace_id, extent, version, adopted_on, removed_on, evaluation_id, notes)
   select t.id, w.id, v.extent, v.version, v.adopted_on::date, v.removed_on::date,
          (select e.id from public.tool_evaluations e
-          where e.tool_id = t.id and e.revision = v.rev and e.workspace_id is not distinct from w.id),
+          where e.tool_id = t.id and e.revision is not distinct from v.rev and e.workspace_id is not distinct from w.id),
          v.notes
   from (values
     ('lintwise', 'tienda-web', 'full', '3.1.0', '2026-11-21', null, '3.1.0', null),
@@ -192,7 +193,7 @@ begin
     ('chartlet', 'tienda-web', 'full', '1.0.0', '2026-09-03', null, '1.0.0', null),
     ('tablecraft', 'tienda-web', 'full', '4.2.0', '2026-07-23', '2026-11-05', '4.2.0', 'Se quitó al rechazar la 5.0.'),
     ('datebox', 'scripts-datos', 'full', '2.3.1', '2026-08-15', null, '2.3.1', null),
-    ('formkit-lite', 'tienda-web', 'full', null, null, null, null, 'Versión y fecha sin anotar.'),
+    ('formkit-lite', 'tienda-web', 'full', null, null, null, '0.4.0', 'Versión y fecha sin anotar.'),
     ('gesture-kit', 'app-movil', 'full', '2.2.0', '2026-10-31', null, '2.2.0', null),
     ('notepad-sync', null, 'full', '12.0', '2026-07-02', null, '12.0', null),
     ('review-buddy', null, 'full', 'a1b2c3d', '2026-08-29', null, 'a1b2c3d', null),
@@ -204,36 +205,29 @@ begin
   left join public.workspaces w on w.name = v.ws;
   get diagnostics n = row_count; if n <> 12 then raise exception 'adoptions: % rows', n; end if;
 
-  insert into public.hypotheses (project_id, statement, rationale, status) values
-    (p_main, 'Dato de prueba: una sola biblioteca de tablas basta para todas las pantallas.',
-     'Las tablas de la tienda comparten el mismo marco.', 'testing'),
-    (p_main, 'Dato de prueba: un servidor MCP de documentación reduce las búsquedas a mano.', null, 'pending');
-  get diagnostics n = row_count; if n <> 2 then raise exception 'hypotheses: % rows', n; end if;
-
-  -- Without tool: a loose finding, as the 4 of the real HER-1 (decision D2 of the plan).
-  insert into public.findings (project_id, statement, evidence_level, tool_evaluation_id, hypothesis_id)
+  -- Every finding hangs from an evaluation of its project (a tools project has no loose findings).
+  insert into public.findings (project_id, statement, evidence_level, tool_evaluation_id)
   select case v.proj when 'm' then p_main else p_design end, v.statement, v.level,
          (select e.id from public.tool_evaluations e join public.tools t on t.id = e.tool_id
           where t.name = v.tool and e.revision = v.rev
-            and e.workspace_id is not distinct from (select id from public.workspaces where name = v.ws)),
-         (select id from public.hypotheses where statement like v.hyp)
+            and e.workspace_id is not distinct from (select id from public.workspaces where name = v.ws))
   from (values
-    ('m', 'lintwise', '1.0.0', 'tienda-web', 'Dato de prueba: la 1.0 marcó 140 falsos positivos en 30 archivos.', 'confirmed', null),
-    ('m', 'lintwise', '3.1.0', 'tienda-web', 'Dato de prueba: la 3.1 no dio falsos positivos en los mismos 30 archivos.', 'confirmed', null),
-    ('m', 'lintwise', '3.1.0', 'tienda-web', 'Dato de prueba: la 3.1 tarda la mitad que el linter anterior.', 'preliminary', null),
-    ('m', 'chartlet', '1.0.0', 'tienda-web', 'Dato de prueba: la 1.0 dibuja las 6 gráficas de la tienda.', 'confirmed', null),
-    ('m', 'tablecraft', '5.0.0', 'tienda-web', 'Dato de prueba: la 5.0 quita la cabecera fija que usan 4 pantallas.', 'confirmed', null),
-    ('m', 'notepad-sync', '13.0', null, 'Dato de prueba: la 13 no abre sin iniciar sesión.', 'preliminary', null),
-    ('m', 'review-buddy', 'e4f5a6b', 'tienda-web', 'Dato de prueba: repite avisos que ya da el linter.', 'anecdotal', null),
-    ('d', 'a11y-scout', '0.8.0', 'tienda-web', 'Dato de prueba: en modo oscuro encontró 3 contrastes bajos.', 'preliminary', null),
-    ('m', null, null, null, 'Dato de prueba: las tablas de la tienda caben en una sola biblioteca.', 'preliminary', '%una sola biblioteca de tablas%'),
-    ('m', null, null, null, 'Dato de prueba: las acciones de GitHub fijadas por versión no fallaron en 3 meses.', 'confirmed', null),
-    ('m', null, null, null, 'Dato de prueba: nadie del equipo usó las skills de textos.', 'anecdotal', null)
-  ) as v(proj, tool, rev, ws, statement, level, hyp);
+    ('m', 'lintwise', '1.0.0', 'tienda-web', 'Dato de prueba: la 1.0 marcó 140 falsos positivos en 30 archivos.', 'confirmed'),
+    ('m', 'lintwise', '3.1.0', 'tienda-web', 'Dato de prueba: la 3.1 no dio falsos positivos en los mismos 30 archivos.', 'confirmed'),
+    ('m', 'lintwise', '3.1.0', 'tienda-web', 'Dato de prueba: la 3.1 tarda la mitad que el linter anterior.', 'preliminary'),
+    ('m', 'chartlet', '1.0.0', 'tienda-web', 'Dato de prueba: la 1.0 dibuja las 6 gráficas de la tienda.', 'confirmed'),
+    ('m', 'tablecraft', '5.0.0', 'tienda-web', 'Dato de prueba: la 5.0 quita la cabecera fija que usan 4 pantallas.', 'confirmed'),
+    ('m', 'notepad-sync', '13.0', null, 'Dato de prueba: la 13 no abre sin iniciar sesión.', 'preliminary'),
+    ('m', 'review-buddy', 'e4f5a6b', 'tienda-web', 'Dato de prueba: repite avisos que ya da el linter.', 'anecdotal'),
+    ('d', 'a11y-scout', '0.8.0', 'tienda-web', 'Dato de prueba: en modo oscuro encontró 3 contrastes bajos.', 'preliminary'),
+    ('m', 'tablecraft', '4.2.0', 'tienda-web', 'Dato de prueba: las tablas de la tienda caben en una sola biblioteca.', 'preliminary'),
+    ('m', 'cache-action', 'v4', 'scripts-datos', 'Dato de prueba: las acciones de GitHub fijadas por versión no fallaron en 3 meses.', 'confirmed'),
+    ('m', 'copy-editor', '9f8e7d6', null, 'Dato de prueba: nadie del equipo usó las skills de textos.', 'anecdotal')
+  ) as v(proj, tool, rev, ws, statement, level);
   get diagnostics n = row_count; if n <> 11 then raise exception 'findings: % rows', n; end if;
 
   -- Final check (RLS limits every count to this account).
-  if (select count(*) from public.tool_evaluations where project_id = p_main) <> 33
+  if (select count(*) from public.tool_evaluations where project_id = p_main) <> 34
      or (select count(*) from public.tool_evaluations where project_id = p_design) <> 6
      or exists (select 1 from public.tool_evaluations where project_id = p_empty) then
     raise exception 'evaluations per project do not match';
@@ -247,8 +241,8 @@ begin
   if (select count(*) from public.v_tool_inventory) <> 11 then
     raise exception 'active adoptions do not match';
   end if;
-  if (select count(*) from public.findings where tool_evaluation_id is null) <> 3
-     or (select count(*) from public.findings where hypothesis_id is not null) <> 1 then
+  if exists (select 1 from public.findings where tool_evaluation_id is null)
+     or exists (select 1 from public.hypotheses) then
     raise exception 'findings do not match';
   end if;
 end;

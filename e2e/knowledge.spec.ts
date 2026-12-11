@@ -64,9 +64,10 @@ test("knowledge project: the questions, their status filter and a question with 
   await expect(
     page.locator("section[aria-labelledby=resultado] [name=outcome]"),
   ).toHaveValue("worked");
+  // The 8th is the SC 2.5.3 statement, moved here from HER-1 on 2026-12-10.
   await expect(
     page.locator("section[aria-labelledby=conocido] li"),
-  ).toHaveCount(7);
+  ).toHaveCount(8);
   await shot(page, "knowledge-question");
   await phone(page, () => shot(page, "knowledge-question-movil"));
   await dark(page, () => shot(page, "knowledge-question-dark"));

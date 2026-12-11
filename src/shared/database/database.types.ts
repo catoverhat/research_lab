@@ -655,14 +655,14 @@ isOneToOne: false
                   ]
                 },"tool_adoptions": {
                   Row: {
-                    "adopted_on": string | null,"created_at": string,"evaluation_id": string | null,"extent": string,"id": string,"notes": string | null,"owner_id": string,"removed_on": string | null,"tool_id": string,"version": string | null,"workspace_id": string | null
+                    "adopted_on": string | null,"created_at": string,"evaluation_id": string,"extent": string,"id": string,"notes": string | null,"owner_id": string,"removed_on": string | null,"tool_id": string,"version": string | null,"workspace_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adopted_on"?: string | null,"created_at"?: string,"evaluation_id"?: string | null,"extent"?: string,"id"?: string,"notes"?: string | null,"owner_id"?: string,"removed_on"?: string | null,"tool_id": string,"version"?: string | null,"workspace_id"?: string | null
+                    "adopted_on"?: string | null,"created_at"?: string,"evaluation_id": string,"extent"?: string,"id"?: string,"notes"?: string | null,"owner_id"?: string,"removed_on"?: string | null,"tool_id": string,"version"?: string | null,"workspace_id"?: string | null
                   }
                   Update: {
-                    "adopted_on"?: string | null,"created_at"?: string,"evaluation_id"?: string | null,"extent"?: string,"id"?: string,"notes"?: string | null,"owner_id"?: string,"removed_on"?: string | null,"tool_id"?: string,"version"?: string | null,"workspace_id"?: string | null
+                    "adopted_on"?: string | null,"created_at"?: string,"evaluation_id"?: string,"extent"?: string,"id"?: string,"notes"?: string | null,"owner_id"?: string,"removed_on"?: string | null,"tool_id"?: string,"version"?: string | null,"workspace_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -781,14 +781,14 @@ isOneToOne: false
                   ]
                 },"tools": {
                   Row: {
-                    "created_at": string,"id": string,"kind": string,"license": string | null,"maintainer": string | null,"name": string,"notes": string | null,"owner_id": string,"repo_url": string | null
+                    "created_at": string,"id": string,"kind": string,"latest_checked_on": string | null,"latest_version": string | null,"license": string | null,"maintainer": string | null,"name": string,"notes": string | null,"owner_id": string,"repo_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind": string,"license"?: string | null,"maintainer"?: string | null,"name": string,"notes"?: string | null,"owner_id"?: string,"repo_url"?: string | null
+                    "created_at"?: string,"id"?: string,"kind": string,"latest_checked_on"?: string | null,"latest_version"?: string | null,"license"?: string | null,"maintainer"?: string | null,"name": string,"notes"?: string | null,"owner_id"?: string,"repo_url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: string,"license"?: string | null,"maintainer"?: string | null,"name"?: string,"notes"?: string | null,"owner_id"?: string,"repo_url"?: string | null
+                    "created_at"?: string,"id"?: string,"kind"?: string,"latest_checked_on"?: string | null,"latest_version"?: string | null,"license"?: string | null,"maintainer"?: string | null,"name"?: string,"notes"?: string | null,"owner_id"?: string,"repo_url"?: string | null
                   }
                   Relationships: [
                     
@@ -1086,7 +1086,7 @@ isOneToOne: false
                   ]
                 },"v_tool_inventory": {
                   Row: {
-                    "adopted_on": string | null,"adoption_id": string,"evaluation_id": string | null,"extent": string,"tool_id": string,"tool_kind": string,"tool_name": string,"version": string | null,"workspace_id": string | null,"workspace_name": string | null
+                    "adopted_on": string | null,"adoption_id": string,"evaluation_id": string,"extent": string,"tool_id": string,"tool_kind": string,"tool_name": string,"version": string | null,"workspace_id": string | null,"workspace_name": string | null
                   }
                   ComputedFields: never
                   Relationships: [
