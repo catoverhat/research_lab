@@ -1,12 +1,5 @@
 import { z } from "zod";
-import { type EvidenceWords, findingWords } from "@/core/findings/schema";
 import { oneOf, optionalDate, optionalText } from "@/shared/forms";
-
-// A tool's findings are recorded with its evaluation.
-export const toolFindingWords: EvidenceWords = {
-  ...findingWords,
-  whereFrom: "Los hallazgos se registran con su evaluación.",
-};
 
 // Glossary, "Módulo de herramientas": the UI uses these words.
 export const toolKind = {
@@ -58,11 +51,6 @@ export const criterion = {
   cost: "Coste",
   overlap: "Solapamiento",
   fit: "Encaje",
-};
-
-export const adoptionExtent = {
-  full: "Completa",
-  partial: "En parte",
 };
 
 // Empty = not decided yet (null). A decision without a date is rejected by the database.

@@ -11,7 +11,7 @@ import {
   toastShown,
 } from "./fixtures";
 
-test("tools project: evaluations, inventory, the 8 criteria and the decision", async ({
+test("tools project: catalog, evaluations, the 8 criteria and the decision", async ({
   page,
 }) => {
   const decision = page.locator('[name="decision"]');
@@ -24,18 +24,43 @@ test("tools project: evaluations, inventory, the 8 criteria and the decision", a
     page.locator("#recetas"),
     "a tools project has no recipes",
   ).toHaveCount(0);
+  await expect(
+    page.locator("#hipotesis, #inventario"),
+    "a tools project has no hypotheses and no inventory",
+  ).toHaveCount(0);
+  const rows = page.locator("#evaluaciones tbody tr");
+  await expect(rows.first(), "the project lists its tools").toBeVisible();
+  const total = await rows.count();
+  const chips = page.getByRole("group", { name: "Estado de la herramienta" });
+  await expect(chips, "the chips show with their counts").toContainText(
+    /Todas\s*\d+/,
+  );
+  await expect(chips).toContainText(/Sin decidir\s*\d+/);
+  await expect(chips).toContainText(/En uso\s*\d+/);
   await shot(page, "tools-project");
   await phone(page, () => shot(page, "tools-project-movil"));
-  await expect(
-    page.locator("#evaluaciones tbody tr").first(),
-    "the project lists its evaluations",
-  ).toBeVisible();
-  // The inventory is folded: it is about every repository, not this project.
-  await page.locator("#inventario summary").click();
-  await expect(
-    page.locator("#inventario tbody tr").first(),
-    "the inventory lists what is in use",
-  ).toBeVisible();
+  await dark(page, () => shot(page, "tools-project-dark"));
+
+  // «En uso» filters in the URL, and every row says where.
+  await page
+    .locator("label")
+    .filter({ has: page.getByRole("radio", { name: /^En uso \d+$/ }) })
+    .click();
+  await expect(page).toHaveURL(/filtro=en-uso(&|$)/);
+  await expect(rows.first()).toBeVisible();
+  for (const row of await rows.all())
+    await expect(row, "every row is in use").toContainText("En uso:");
+
+  // Searching a tool by name keeps it in the list; «Limpiar» brings everything back.
+  const name = (await rows.first().locator("a").first().innerText()).trim();
+  await page.getByRole("searchbox", { name: "Buscar herramienta" }).fill(name);
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(page).toHaveURL(/q=/);
+  await expect(rows.first()).toContainText(name);
+  await page.getByRole("link", { name: "Limpiar" }).click();
+  await expect(page).not.toHaveURL(/filtro=|q=/);
+  await expect(rows, "«Limpiar» shows every tool again").toHaveCount(total);
+
   // One row per tool; only an evaluation that is not completed shows its status.
   await page
     .locator("#evaluaciones tbody tr")

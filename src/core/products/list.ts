@@ -1,6 +1,7 @@
 // The product list: search, price filters and order, applied to the rows the page has loaded.
 import { z } from "zod";
 import { oneOf } from "@/shared/forms";
+import { plain } from "@/shared/text";
 
 /** Orders of the list; the first is the default. */
 export const productOrder = {
@@ -34,8 +35,6 @@ type ListRow = {
 };
 type Value = string | number | null | undefined;
 
-const plain = (s: string) =>
-  s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 // numeric: "80 g" before "141.8 g".
 const collator = new Intl.Collator("es", { numeric: true });
 // Unknown values go last, whatever the direction.

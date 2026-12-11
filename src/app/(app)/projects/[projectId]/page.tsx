@@ -19,8 +19,8 @@ import { FormulationsSection } from "@/modules/food/formulations/formulations-se
 import { QuestionsSection } from "@/modules/knowledge/questions-section";
 import { questionFilters } from "@/modules/knowledge/schema";
 import { EvaluationsSection } from "@/modules/tools/evaluations-section";
-import { InventorySection } from "@/modules/tools/inventory-section";
-import { toolFindingWords } from "@/modules/tools/schema";
+import { loadToolCatalog } from "@/modules/tools/data";
+import { toolFilters } from "@/modules/tools/list";
 
 export async function generateMetadata({
   params,
@@ -50,7 +50,6 @@ export default async function ProjectPage({
   ]);
   if (!loaded) notFound();
   const { project, empty } = loaded;
-  const { estado } = questionFilters.parse(await searchParams);
   const area = areas.find((a) => a.id === project.area_id);
 
   return (
@@ -111,29 +110,33 @@ export default async function ProjectPage({
           </p>
         )}
       </details>
-      {/* Each research type shows its own sections first, the work of the project: knowledge (questions), tools (evaluations, inventory) or food (recipes, experiments). */}
+      {/* Each research type shows its own sections first, the work of the project: knowledge (questions), tools (evaluations) or food (recipes, experiments). */}
       {project.module === "knowledge" ? (
         <QuestionsSection
           supabase={supabase}
           projectId={project.id}
-          estado={estado}
+          estado={questionFilters.parse(await searchParams).estado}
         />
       ) : project.module === "tools" ? (
-        <>
-          <EvaluationsSection supabase={supabase} projectId={project.id} />
-          <InventorySection supabase={supabase} />
-        </>
+        // The conclusions of a tools project are each evaluation's findings: no hypotheses, no findings section.
+        <EvaluationsSection
+          projectId={project.id}
+          catalog={await loadToolCatalog(supabase, project.id)}
+          filters={toolFilters.parse(await searchParams)}
+        />
       ) : (
         <>
           <FormulationsSection supabase={supabase} projectId={project.id} />
           <ExperimentsSection supabase={supabase} projectId={project.id} />
         </>
       )}
-      <EvidenceSection
-        supabase={supabase}
-        projectId={project.id}
-        words={evidenceWords[project.module]}
-      />
+      {project.module !== "tools" && (
+        <EvidenceSection
+          supabase={supabase}
+          projectId={project.id}
+          words={evidenceWords[project.module]}
+        />
+      )}
     </>
   );
 }
@@ -141,12 +144,11 @@ export default async function ProjectPage({
 // How each research type names its findings; without one, the general «hallazgos».
 const evidenceWords: Record<string, EvidenceWords> = {
   food: conclusionWords,
-  tools: toolFindingWords,
 };
 
 // What keeps a project from being deleted, in the words of its research type.
 const contents: Record<string, string> = {
   food: "recetas, hipótesis, conclusiones",
-  tools: "evaluaciones, hipótesis, hallazgos",
+  tools: "evaluaciones y sus hallazgos",
   knowledge: "preguntas, hipótesis, hallazgos",
 };
