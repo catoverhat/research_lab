@@ -47,7 +47,7 @@ test("a capture: photos reduced in the browser, saved, listed, then deleted with
   test.setTimeout(90_000);
   try {
     await go(page, "/products");
-    await page.getByRole("link", { name: "Capturar con fotos" }).click();
+    await page.getByRole("link", { name: "Capturar", exact: true }).click();
     await expect(page).toHaveURL("/products/capture");
     await expect(page.locator("h1")).toHaveText("Capturar producto");
     await shot(page, "capture");
@@ -113,12 +113,12 @@ test("a capture: photos reduced in the browser, saved, listed, then deleted with
 
     // Productos says something is waiting.
     await go(page, "/products");
-    await expect(page.locator("main .notice")).toContainText(/pendiente/);
+    const notice = page.locator("main .card", {
+      hasText: "Capturas por revisar",
+    });
+    await expect(notice).toContainText(/pendiente/);
     await shot(page, "products-capture-notice");
-    await page
-      .locator("main .notice")
-      .getByRole("link", { name: "Ver capturas" })
-      .click();
+    await notice.getByRole("link", { name: "Revisar capturas" }).click();
     await expect(page).toHaveURL("/products/captures");
 
     // Deleted with its photos, after asking. Cancelar and Esc leave the data as it was.

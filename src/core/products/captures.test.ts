@@ -54,7 +54,7 @@ test("the list filters by state and counts each one", () => {
 });
 
 test("the notice says what waits and what did not finish uploading, or nothing", () => {
-  assert.equal(
+  assert.deepEqual(
     captureNotice(
       [
         row("pending"),
@@ -66,8 +66,14 @@ test("the notice says what waits and what did not finish uploading, or nothing",
       ],
       now,
     ),
-    "3 capturas pendientes · 1 incompleta · 1 por revisar",
+    [
+      { text: "3 pendientes", warning: false },
+      { text: "1 incompleta", warning: true },
+      { text: "1 por revisar", warning: false },
+    ],
   );
-  assert.equal(captureNotice([row("pending")], now), "1 captura pendiente");
+  assert.deepEqual(captureNotice([row("pending")], now), [
+    { text: "1 pendiente", warning: false },
+  ]);
   assert.equal(captureNotice([row("processed"), row("uploading")], now), null);
 });

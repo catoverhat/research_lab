@@ -16,6 +16,10 @@ import {
 } from "./fixtures";
 import type { Page } from "@playwright/test";
 
+// A filter chip, clicked as a person does: its radio is visually hidden, the label is what is seen.
+const chip = (page: Page, name: RegExp) =>
+  page.locator("label").filter({ has: page.getByRole("radio", { name }) });
+
 test("the list shows imported products with their latest price", async ({
   page,
 }) => {
@@ -54,7 +58,7 @@ test("the field's button or Enter searches; a filter applies when chosen", async
   const rows = page.locator("tbody tr");
   const allProducts = await rows.count();
   const box = page.locator('input[name="q"]');
-  const filter = page.locator('select[name="filtro"]');
+  const noPrice = chip(page, /^Sin precio/);
   const clear = page.locator('button[aria-label="Borrar la búsqueda"]');
   const param = (key: string) => new URL(page.url()).searchParams.get(key);
   const inUrl = (key: string, value: string) =>
@@ -78,7 +82,7 @@ test("the field's button or Enter searches; a filter applies when chosen", async
   await box.press("Enter");
   await inUrl("q", "fecula");
   await expect(rows).toHaveCount(1);
-  await filter.selectOption("sin-precio");
+  await noPrice.click();
   await expect(page.locator("body")).toContainText("Ningún producto coincide");
   expect(param("filtro"), "choosing a filter applies it").toBe("sin-precio");
   // × searches again without the text but keeps the filter; then some text typed and not searched.
@@ -92,7 +96,10 @@ test("the field's button or Enter searches; a filter applies when chosen", async
     box,
     "«Limpiar» empties the search (even text not searched)...",
   ).toHaveValue("");
-  await expect(filter, "...and the filter").toHaveValue("");
+  await expect(
+    page.getByRole("radio", { name: /^Todos/ }),
+    "...and the filter",
+  ).toBeChecked();
 });
 
 // The dialog fades in: axe would measure the contrast of a half-transparent button.
@@ -239,7 +246,7 @@ test("a product: create, reject a duplicate, find, price, edit, delete", async (
     await go(page, "/products?q=azucar+SMOKE");
     await expect(rows).toHaveCount(1);
     await expect(body).toContainText(/Sin precio/);
-    await page.locator('select[name="filtro"]').selectOption("sin-precio");
+    await chip(page, /^Sin precio/).click();
     await expect(page).toHaveURL(
       (u) => u.searchParams.get("filtro") === "sin-precio",
     );
