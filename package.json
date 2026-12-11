@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --import ./test-hooks.mjs --test \"src/**/*.test.ts\" \".claude/hooks/*.test.mjs\" \"research/**/*.test.mjs\"",
+    "test": "node --import ./test-hooks.mjs --test \"src/**/*.test.ts\" \".claude/hooks/*.test.mjs\"",
     "test:e2e": "playwright test",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "biome check",

@@ -62,7 +62,7 @@ Entran tres cambios:
    - «Ordenar» (`FilterSelect`), en un `FilterForm` con `PendingScope`. Por defecto, por el número de comprobaciones a favor de la evaluación vigente, de más a menos (D5);
    - los filtros en la URL (`?q=`, `?filtro=`, `?orden=`), para compartirlos y volver atrás.
 
-   La fila lleva la insignia «Nueva versión» cuando existe una versión más nueva que la evaluada: es el aviso de que toca reevaluarla. Al reevaluar con esa versión, la insignia desaparece. La versión nueva sale de la última versión conocida de cada herramienta, que rellena un script (D8, opción A).
+   La fila lleva la insignia «Nueva versión» cuando existe una versión más nueva que la evaluada: es el aviso de que toca reevaluarla. Al reevaluar con esa versión, la insignia desaparece. La versión nueva sale de la última versión conocida de cada herramienta, que anota el agente cuando va a hacer una evaluación (D8 y D12).
 
    Mientras no haya página de herramienta, la fila enlaza a su evaluación vigente, cuyo detalle ya compara con la anterior.
 
@@ -189,19 +189,19 @@ Decide el usuario (D5): qué filtros y qué orden por defecto.
 1. ✅ La prueba de plataformas (09/12/2026, [tools-ux-test-results.md](tools-ux-test-results.md)), con su evaluación en HER-1.
 2. ✅ El rumbo (10/12/2026): el catálogo, con los cambios 1 a 3.
 3. ✅ D2, D5, D8, D9, D10 y D11 (10/12/2026). No queda nada abierto para construir.
-4. Primero los datos, con un script de correcciones en `research/tools/`, en local y, con la aprobación del usuario, en el proyecto alojado:
+4. ✅ (10/12/2026: `research/tools/2026-12-10_catalog-data.sql`, en local y en el alojado) Primero los datos, con un script de correcciones en `research/tools/`, en local y, con la aprobación del usuario, en el proyecto alojado:
    - una evaluación planificada en HER-1 por cada herramienta en uso sin ninguna, y en ub-mode una por ámbito (D10), más una de Next.js (D2);
    - comprobar que ningún proyecto de Herramientas tiene hipótesis, también en el alojado (D11);
    - cada adopción enlazada a su evaluación (D10);
    - cada hallazgo suelto enlazado a su evaluación, salvo el del SC 2.5.3, que pasa a enunciado de la pregunta 12 de CON-1 (D2);
    - la carga de prueba (`research/mock/load.mjs`) adaptada a las reglas.
-5. Las reglas de la base: tests pgTAP primero, luego la migración (ver «Las reglas de la base»).
+5. ✅ (10/12/2026: migración `tools_catalog_rules`, en local y en el alojado) Las reglas de la base: tests pgTAP primero, luego la migración (ver «Las reglas de la base»).
 6. Después las pantallas:
-   - los chips, la búsqueda y el orden por comprobaciones a favor;
-   - la línea «En uso» y la insignia «Nueva versión» en la fila;
-   - el script que consulta la última versión de cada herramienta en npm o GitHub (`research/tools/`), que se ejecuta cuando el usuario lo pide (D8);
-   - quitar «Inventario» e «Hipótesis y hallazgos» en los proyectos de Herramientas, y dejar de nombrar las hipótesis en el aviso de que el proyecto tiene datos.
-7. Capturas después de los cambios, y revisión del usuario en `pnpm dev`. Después, la e2e y los revisores.
+   - ✅ los chips, la búsqueda y el orden por comprobaciones a favor;
+   - ✅ la línea «En uso» y la insignia «Nueva versión» en la fila;
+   - ~~el script que consulta la última versión de cada herramienta en GitHub~~ y ~~el botón «Comprobar versiones»~~: retirados (D12). Lo hace el agente al preparar cada evaluación.
+   - ✅ quitar «Inventario» e «Hipótesis y hallazgos» en los proyectos de Herramientas, y dejar de nombrar las hipótesis en el aviso de que el proyecto tiene datos.
+7. ✅ (10/12/2026, salvo el botón) Capturas después de los cambios, y revisión del usuario en `pnpm dev`. Después, la e2e y los revisores.
 
 ## Decisiones
 
@@ -214,6 +214,7 @@ Decide el usuario (D5): qué filtros y qué orden por defecto.
 | D5 | Decidido (10/12/2026): la búsqueda por nombre, los chips del punto 1 y, por defecto, el orden por el número de comprobaciones a favor de la evaluación vigente, de más a menos. Las planificadas, sin comprobaciones, quedan al final. |
 | D8 | Decidido (10/12/2026): no hay chip «Por reevaluar». La fila lleva una insignia cuando existe una versión más nueva que la evaluada, el caso en que toca reevaluar. De dónde sale, decidido (10/12/2026), opción A: la herramienta guarda su última versión conocida y la fecha de la consulta, que rellena un script que consulta npm o GitHub cuando el usuario lo pide. Vale para todas, estén en uso o no. Para poder compararlas, el script guarda la misma clase de referencia que usan las evaluaciones de esa herramienta: la versión de un paquete, o el commit de un repositorio sin versiones. Se descartó la opción B (comparar con la versión en uso de `tool_adoptions`): dependía de actualizar las adopciones a mano y solo valía para las que están en uso. |
 | D9 | Decidido (10/12/2026): cuenta la decisión del usuario y, si aún no decidió, la recomendación del agente. |
+| D12 | Decidido (10/12/2026): la consulta de D8 no puede depender de recordar un script, y un botón en la app es más complejo de lo que hace falta. Ni script ni botón: cuando el agente va a hacer una evaluación de una herramienta, compara su versión actual con la guardada (la revisión de su evaluación vigente) y anota la que encontró en `tools.latest_version` y `latest_checked_on`, que alimentan la insignia «Nueva versión». `research/tools/latest-versions.mjs` se retiró; su única ejecución fue en local (datos de prueba). |
 | D10 | Decidido (10/12/2026): cada herramienta en uso sin ninguna evaluación (6 en local) recibe una evaluación planificada en HER-1, y la base exige que toda adopción tenga su evaluación, de la misma herramienta. unclebob/ub-mode, en uso en dos ámbitos, recibe una evaluación planificada por ámbito. |
 | D11 | Decidido (10/12/2026): un proyecto de Herramientas no tiene hipótesis, y la base lo impide. Hoy hay 0 en el HER-1 real (en local) y 2 en el de prueba. |
 | D6 | Decidido (09/12/2026): las de prioridad alta y las de media, en dos pasadas aparte; `onboard` queda fuera. |

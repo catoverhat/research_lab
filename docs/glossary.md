@@ -85,7 +85,7 @@ Validar una herramienta o dependencia frente a lo que ya se usa. Detalle en `dat
 | Adopción | `tool_adoptions` | Que una herramienta se usa, en un ámbito: Completa (`full`) o En parte (`partial`), con su versión y fechas. Solo una activa por herramienta y ámbito |
 | Inventario | `v_tool_inventory` | Las adopciones activas: qué se usa y dónde. No copia `package.json`: solo lo evaluado o lo que sirve para comparar. En la app no es una sección: cada herramienta dice dónde está en uso en su fila del catálogo |
 | En uso | `tool_adoptions` sin `removed_on` | Una herramienta con una adopción vigente. La fila del catálogo lo dice («En uso: research_lab 4.13.3 · Global») y un filtro la reúne. «En uso pero rechazada» es la que, además, tiene como decisión «No adoptar»; mientras el usuario no decide, cuenta la recomendación del agente |
-| Nueva versión | `tools.latest_version` | Existe una versión más nueva que la de la evaluación vigente: toca evaluarla otra vez. La última versión conocida la rellena `research/tools/latest-versions.mjs`, con la misma clase de referencia que la revisión (versión o commit); `latest_checked_on` dice cuándo se consultó |
+| Nueva versión | `tools.latest_version` | Existe una versión más nueva que la de la evaluación vigente: toca evaluarla otra vez. La última versión conocida la anota el agente cuando va a hacer una evaluación, con la misma clase de referencia que la revisión (versión o commit); `latest_checked_on` dice cuándo se consultó |
 
 ## Módulo de conocimiento
 
