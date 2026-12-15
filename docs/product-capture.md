@@ -103,7 +103,7 @@ sequenceDiagram
 
 Por cada captura:
 
-1. **Lee** qué muestra cada foto: el producto, una etiqueta (nutricional o técnica) o un precio.
+1. **Lee** qué muestra cada foto: el producto, una etiqueta (nutricional o técnica) o un precio. Todas las fotos de una captura son del mismo producto (decidido por el usuario el 14/12/2026): no hay que comprobar que la etiqueta de la góndola o su código de barras corresponden al paquete.
 2. **Busca** si el producto ya existe, por código de barras o por marca, nombre y tamaño. Si existe, solo añade el precio.
 3. **Propone**, en una tabla:
    - el producto: marca, nombre, tamaño, unidad y código de barras; el ingrediente solo si es comida. Lo que se vende al peso es el producto por libra (453.6 g), como Munné 16 oz;
@@ -124,7 +124,7 @@ Por cada captura:
 | 2 | Fotos | **3 huecos iguales** (Foto 1, 2 y 3), sin significado fijo. Mínimo 1. Una ayuda dice qué sirve: el producto, su etiqueta y el precio | No siempre hay frente ni etiqueta: de un queso al corte solo hay etiquetas de precio. El agente reconoce qué muestra cada foto. | |
 | 3 | Cámara o galería | **Dos botones por hueco vacío** (decidido por el usuario el 06/12/2026): «Cámara» (`capture="environment"`, abre la cámara trasera) y «Galería» (sin `capture`). Tocar una foto ya puesta la cambia desde la galería | La persona elige siempre, sin depender del navegador. Un solo `<input accept="image/*">` dejaba la decisión al móvil: desde Android 14, Chrome y Edge abren el selector de fotos, que no tiene cámara (probado en la app el 06/12/2026; [AddPipe](https://blog.addpipe.com/html-file-input-accept-video-camera-option-is-missing-android-14-15/), julio de 2025). Los trucos en `accept` (`android/allowCamera`, añadir `text/plain`) no son estándar, dejan elegir archivos que no son fotos y pueden dejar de funcionar. Con `capture="environment"`, Chrome 151 en Android 16 abre la cámara ([prueba de agosto de 2026](https://gist.github.com/danawoodman/4788404bc620d5392d111dba98c73873)). Así se pueden hacer las fotos en la tienda y crear las capturas después, desde la galería. | ✅ |
 | 4 | Nombre | Opcional, solo para reconocerla. Sin nombre, **«Producto N»**: un número por persona que asigna la base, como las claves de proyecto | El nombre no evita duplicados: eso lo hacen la base (una captura se procesa una vez) y la clave única de `products` (ver «Por qué no se procesa dos veces»). | |
-| 5 | Proveedor y fecha | Proveedor opcional (con las sugerencias de siempre). La fecha es la de la captura, salvo que la etiqueta diga otra | El precio necesita proveedor y fecha. Las etiquetas de Nacional llevan el logo y la fecha del precio, pero no todas las tiendas. | |
+| 5 | Proveedor y fecha | Proveedor opcional (con las sugerencias de siempre). La fecha es la de la captura | El precio necesita proveedor y fecha. Las etiquetas de Nacional llevan el logo y el precio, pero no todas las tiendas. | |
 | 6 | Dónde van las fotos | **Bucket privado `product-captures`**, solo para capturas, con RLS por la carpeta del usuario (como `attachments`), archivos de hasta 10 MB, solo fotos (también HEIC, el formato del iPhone). Una carpeta por captura, que no se mueve | Un sitio para todas las fotos de capturas, aparte de los adjuntos. El estado va en la tabla, así que mover carpetas no hace falta. | |
 | 7 | Registro | **Tabla `product_captures`**: número, nombre, proveedor, nota, número de fotos, estado (los cinco de arriba), producto creado, lo que falta o el motivo, y fechas. Con RLS, como todas | Para filtrar lo pendiente, lo incompleto y lo perdido, y para el aviso. Supabase registra los archivos, no las capturas. La regla de no procesar dos veces vive aquí. | |
 | 8 | Subida | **Primero las fotos, después la subida.** Elegir una foto no sube nada. «Guardar captura» crea la fila, sube las fotos directo al bucket y pasa la captura a `pending`. Si algo falla, un solo mensaje, las fotos siguen en el formulario y «Reintentar» vuelve a subir | Sin subidas a medias mientras se hacen las fotos. Directo al bucket porque una foto de móvil pesa 3-6 MB y una Server Action admite 1 MB. La fila va primero para que una subida que falla se vea (Incompleta) en vez de perderse. | |
@@ -180,8 +180,9 @@ Fuentes: [caniuse: WebP en `toDataURL`](https://caniuse.com/mdn-api_htmlcanvasel
 - **En Productos**, el botón «Capturar con fotos» y el aviso de lo pendiente.
 - **Local:** Storage arranca con `pnpm supabase:start`.
 - **Pruebas:** unitarias de la reducción, los estados y el aviso; la e2e `captures.spec.ts` recorre el flujo entero, con una foto del tamaño de una de móvil generada en el navegador.
+- **Skill** `/capturas` (`.claude/skills/capturas/`, 14/12/2026): los pasos de «Cómo se procesa» con sus comandos, y `pendientes.sql`, que lista lo pendiente y lo perdido. Se escribió tras procesar a mano los Productos 2 a 4.
 
-**Falta:** la skill `/capturas` (mientras, «lee los productos nuevos»), las miniaturas en la lista, la conservación (9), validar Squoosh (11) y probar en el móvil de verdad que las fotos salen derechas y sin la ubicación GPS. Que una captura procesada no se borre lo impide hoy la app; si debe protegerlo la base, va en una migración.
+**Falta:** las miniaturas en la lista, la conservación (9), validar Squoosh (11) y probar en el móvil de verdad que las fotos salen derechas y sin la ubicación GPS. Que una captura procesada no se borre lo impide hoy la app; si debe protegerlo la base, va en una migración.
 
 ## MVP y qué queda fuera
 
